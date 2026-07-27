@@ -41,7 +41,7 @@ export default function Footer() {
               <div className="bg-primary-dark/20 p-1.5 rounded-lg border border-primary-dark/30">
                 <Leaf className="h-6 w-6 text-secondary-dark" />
               </div>
-              <span>AgroVision</span>
+              <span>Fruitelligence</span>
             </div>
             <p className="font-body text-[15px] text-foreground-dark-muted leading-relaxed">
               Digitizing the date supply chain across Pakistan, empowering local orchard farmers, and providing transparency directly to consumers.
@@ -120,7 +120,7 @@ export default function Footer() {
         <hr className="border-border-dark my-10" />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 font-body text-xs text-foreground-dark-muted">
-          <p>© {new Date().getFullYear()} AgroVision. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Fruitelligence. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a href="#" className="hover:text-secondary-dark transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-secondary-dark transition-colors">Terms of Service</a>

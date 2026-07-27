@@ -88,7 +88,7 @@ export default function Navbar({ navLinks }: NavbarProps) {
             <div className="bg-primary/10 p-1.5 rounded-lg group-hover:bg-primary/20 transition-colors">
               <Leaf className="h-5 w-5 md:h-6 md:w-6 text-primary" />
             </div>
-            <span>AgroVision</span>
+            <span>Fruitelligence</span>
           </a>
 
           {/* Desktop Navigation Links */}

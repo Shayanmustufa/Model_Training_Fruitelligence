@@ -27,34 +27,46 @@ export default function MarketplaceDemo() {
       variety: "Aseel Dates (Semi-Dry)",
       grade: "Grade A (Premium Export)",
       quantityAvailable: "12,000 kg",
-      directPrice: "PKR 380 / kg",
-      middlemanPrice: "PKR 620 / kg",
+      directPrice: "PKR 400 – 680 / kg",
+      middlemanPrice: "PKR 900 / kg",
       savings: "38%",
       badge: "Best Seller",
     },
     {
       id: "listing-2",
       farmName: "Panjgur Oasis Farmers Union",
-      location: "Panjgur, Balochistan",
+      location: "Unknown Location",
       variety: "Begum Jangi Dates (Soft)",
       grade: "Grade A (Organic)",
       quantityAvailable: "8,500 kg",
-      directPrice: "PKR 480 / kg",
-      middlemanPrice: "PKR 790 / kg",
+      directPrice: "PKR 450 – 650 / kg",
+      middlemanPrice: "PKR 900 / kg",
       savings: "39%",
       badge: "Organic",
     },
     {
       id: "listing-3",
       farmName: "Gomal Oasis Date Groves",
-      location: "D.I. Khan, KPK",
+      location: "Unknown Location",
       variety: "Dhakki Dates (Extra Large)",
       grade: "Grade A (Fleshy Sweet)",
       quantityAvailable: "6,000 kg",
-      directPrice: "PKR 650 / kg",
-      middlemanPrice: "PKR 1,100 / kg",
+      directPrice: "PKR 600 – 800 / kg",
+      middlemanPrice: "PKR 1,200 / kg",
       savings: "41%",
       badge: "Premium Choice",
+    },
+    {
+      id: "listing-4",
+      farmName: "Balochistan Rabbi Cooperative",
+      location: "Balochistan",
+      variety: "Rabbi Dates (Medium-Soft)",
+      grade: "Grade A (Local Favorite)",
+      quantityAvailable: "10,000 kg",
+      directPrice: "PKR 650 – 1,200 / kg",
+      middlemanPrice: "PKR 1,600 / kg",
+      savings: "35%",
+      badge: "Regional Gem",
     },
   ];
 
@@ -73,7 +85,7 @@ export default function MarketplaceDemo() {
         </div>
 
         {/* Listings Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
           {listings.map((item) => (
             <div
               key={item.id}
@@ -92,7 +104,7 @@ export default function MarketplaceDemo() {
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-lg text-primary">{item.farmName}</h3>
-                  <p className="font-body text-xs text-foreground-muted mt-1">Verified AgroVision Co-Op</p>
+                  <p className="font-body text-xs text-foreground-muted mt-1">Verified Fruitelligence Co-Op</p>
                 </div>
               </div>
 
@@ -124,14 +136,14 @@ export default function MarketplaceDemo() {
                   <div className="flex justify-between items-center text-sm font-semibold text-primary">
                     <div className="flex items-center gap-1">
                       <ShoppingCart className="h-4 w-4" />
-                      <span>AgroVision Direct Price:</span>
+                      <span>Direct Price:</span>
                     </div>
                     <span className="font-bold text-accent">{item.directPrice}</span>
                   </div>
                   <div className="flex justify-between items-center bg-accent/10 border border-accent/25 px-2.5 py-1.5 rounded-lg text-accent font-bold text-xs">
                     <div className="flex items-center gap-1">
                       <Percent className="h-3.5 w-3.5" />
-                      <span>Net Savings & Earnings:</span>
+                      <span>Net Savings:</span>
                     </div>
                     <span>{item.savings} Saved</span>
                   </div>

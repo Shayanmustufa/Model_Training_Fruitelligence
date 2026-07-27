@@ -7,115 +7,186 @@ import Container from "../layout/Container";
 
 interface DateVariety {
   name: string;
-  type: "local" | "imported";
+  type: "pakistani" | "iranian" | "saudi";
   origin: string;
   description: string;
   taste: string;
   texture: string;
-  moisture: string;
-  price: string;
+  priceRange: string;
+  avgPrice: string;
+  marketSource: string;
   imagePlaceholder: string;
 }
 
 export default function VarietiesGallery() {
-  const [filter, setFilter] = useState<"all" | "local" | "imported">("all");
+  const [filter, setFilter] = useState<"all" | "pakistani" | "iranian" | "saudi">("all");
 
   const varieties: DateVariety[] = [
-    // Local Varieties
+    // Pakistani Varieties
     {
       name: "Aseel",
-      type: "local",
-      origin: "Sindh (Khairpur)",
-      description: "The primary commercial variety of Pakistan. High sugar content, excellent durability, and widely exported.",
-      taste: "Rich caramel sweetness",
+      type: "pakistani",
+      origin: "Sindh, Pakistan",
+      description: "Local Sindh variety with a chewy texture and moderate sweetness; the most affordable domestic option surveyed.",
+      taste: "Moderate sweetness",
       texture: "Semi-dry & chewy",
-      moisture: "15% - 18%",
-      price: "PKR 350 - 500 / kg",
+      priceRange: "PKR 400 – 680 / kg",
+      avgPrice: "~540",
+      marketSource: "Water Pump & Empress Market",
       imagePlaceholder: "/placeholder-aseel.jpg",
     },
     {
+      name: "Rabbi",
+      type: "pakistani",
+      origin: "Balochistan, Pakistan",
+      description: "Medium-soft texture with mild sweetness; a mid-range local favorite from Balochistan.",
+      taste: "Mild sweetness",
+      texture: "Medium-soft",
+      priceRange: "PKR 650 – 1,200 / kg",
+      avgPrice: "~780",
+      marketSource: "Water Pump & Empress Market",
+      imagePlaceholder: "/placeholder-rabbi.jpg",
+    },
+    {
       name: "Begum Jangi",
-      type: "local",
-      origin: "Balochistan (Panjgur)",
+      type: "pakistani",
+      origin: "Balochistan, Pakistan",
       description: "Highly valued variety from the Panjgur oasis. Large size, thin skin, and delightful sweetness.",
       taste: "Mildly sweet with honey notes",
       texture: "Soft & melting",
-      moisture: "18% - 22%",
-      price: "PKR 450 - 650 / kg",
+      priceRange: "PKR 450 – 650 / kg",
+      avgPrice: "~550",
+      marketSource: "Not surveyed",
       imagePlaceholder: "/placeholder-begum-jangi.jpg",
     },
     {
       name: "Dhakki",
-      type: "local",
-      origin: "D.I. Khan (KPK)",
+      type: "pakistani",
+      origin: "D.I. Khan, Pakistan",
       description: "A premium, large-sized domestic variety. Known for its fleshy pulp, rich color, and delicate harvest process.",
       taste: "Deep butterscotch sweetness",
       texture: "Very soft & fleshy",
-      moisture: "22% - 25%",
-      price: "PKR 600 - 800 / kg",
+      priceRange: "PKR 600 – 800 / kg",
+      avgPrice: "~700",
+      marketSource: "Not surveyed",
       imagePlaceholder: "/placeholder-dhakki.jpg",
     },
+    // Iranian Varieties
     {
-      name: "Rabbi",
-      type: "local",
-      origin: "Balochistan",
-      description: "An elongated dry date variety with dark brown/black color. High nutritional density, great shelf-life.",
-      taste: "Subtle natural sweetness",
-      texture: "Semi-dry to dry",
-      moisture: "12% - 14%",
-      price: "PKR 300 - 450 / kg",
-      imagePlaceholder: "/placeholder-rabbi.jpg",
+      name: "Zahedi",
+      type: "iranian",
+      origin: "Iran",
+      description: "Semi-dry, light golden-brown, firm texture with a mildly astringent taste. The most common everyday date in Karachi markets.",
+      taste: "Mildly astringent",
+      texture: "Semi-dry & firm",
+      priceRange: "PKR 400 – 800 / kg",
+      avgPrice: "~625",
+      marketSource: "Water Pump & Empress Market",
+      imagePlaceholder: "/placeholder-zahedi.jpg",
     },
-    // Imported Varieties
+    {
+      name: "Mazafati",
+      type: "iranian",
+      origin: "Iran (Bam)",
+      description: "Soft and moist, dark brown to black, sweet with a slight tang. A step up from Zahedi in richness.",
+      taste: "Sweet with slight tang",
+      texture: "Soft & moist",
+      priceRange: "PKR 500 – 800 / kg",
+      avgPrice: "~635",
+      marketSource: "Water Pump & Empress Market",
+      imagePlaceholder: "/placeholder-mazafati.jpg",
+    },
+    // Saudi Varieties
+    {
+      name: "Kalmi",
+      type: "saudi",
+      origin: "Saudi Arabia",
+      description: "Long, slender dates, semi-dry with a caramel-toned flesh.",
+      taste: "Caramel-toned",
+      texture: "Semi-dry & slender",
+      priceRange: "PKR 2,600 – 3,200 / kg",
+      avgPrice: "~2,970",
+      marketSource: "Water Pump & Empress Market",
+      imagePlaceholder: "/placeholder-kalmi.jpg",
+    },
+    {
+      name: "Sukkari",
+      type: "saudi",
+      origin: "Saudi Arabia",
+      description: "Soft, very sweet, with a flaky, sugary texture. A popular gifting date.",
+      taste: "Very sweet & sugary",
+      texture: "Soft & flaky",
+      priceRange: "PKR 2,600 – 3,600 / kg",
+      avgPrice: "~3,030",
+      marketSource: "Water Pump & Empress Market",
+      imagePlaceholder: "/placeholder-sukkari.jpg",
+    },
+    {
+      name: "Mabkhani",
+      type: "saudi",
+      origin: "Saudi Arabia",
+      description: "Soft, buttery texture with a deep, mellow sweetness.",
+      taste: "Deep, mellow sweetness",
+      texture: "Soft & buttery",
+      priceRange: "PKR ~1,600 / kg",
+      avgPrice: "~1,600",
+      marketSource: "Water Pump Market",
+      imagePlaceholder: "/placeholder-mabkhani.jpg",
+    },
     {
       name: "Ajwa",
-      type: "imported",
+      type: "saudi",
       origin: "Saudi Arabia (Madinah)",
-      description: "A dark, round, small fruit of immense historical and religious value. Extremely rich in essential minerals.",
-      taste: "Rich, prune-like, less sugary",
-      texture: "Fine, soft, chewy",
-      moisture: "14% - 16%",
-      price: "PKR 2,500 - 4,000 / kg",
+      description: "Dark, soft, dense flesh with a rich flavor; carries religious and cultural significance as the 'Prophet's date.'",
+      taste: "Rich, prune-like",
+      texture: "Dense & soft",
+      priceRange: "PKR 900 – 4,000 / kg",
+      avgPrice: "~3,300",
+      marketSource: "Water Pump & Empress Market",
       imagePlaceholder: "/placeholder-ajwa.jpg",
     },
     {
-      name: "Medjool",
-      type: "imported",
-      origin: "Morocco / Jordan",
-      description: "Known globally as the 'King of Dates'. Famous for its giant size, Amber skin, and rich moisture content.",
-      taste: "Deep maple & caramel",
-      texture: "Soft, fibrous, juicy",
-      moisture: "20% - 24%",
-      price: "PKR 2,000 - 3,500 / kg",
-      imagePlaceholder: "/placeholder-medjool.jpg",
-    },
-    {
       name: "Mabroom",
-      type: "imported",
+      type: "saudi",
       origin: "Saudi Arabia",
-      description: "Elongated dates with a dark bronze color and smooth skin. Rich in fiber, provides slow energy release.",
-      taste: "Mildly sweet with subtle toffee notes",
-      texture: "Firm & chewy",
-      moisture: "15% - 17%",
-      price: "PKR 1,800 - 2,800 / kg",
+      description: "Firm, elongated, semi-dry with mild sweetness; a common everyday-premium choice.",
+      taste: "Mild sweetness",
+      texture: "Firm & elongated",
+      priceRange: "PKR 900 – 4,000 / kg",
+      avgPrice: "~3,390",
+      marketSource: "Water Pump & Empress Market",
       imagePlaceholder: "/placeholder-mabroom.jpg",
     },
     {
-      name: "Irani Mazafati",
-      type: "imported",
-      origin: "Iran (Bam)",
-      description: "Also known as the 'Bam Date'. Soft, dark brown to black, packed with moisture and fresh pulp.",
-      taste: "Highly sweet, fresh nectar style",
-      texture: "Extremely soft & moist",
-      moisture: "26% - 30%",
-      price: "PKR 1,200 - 1,800 / kg",
-      imagePlaceholder: "/placeholder-mazafati.jpg",
+      name: "Amber",
+      type: "saudi",
+      origin: "Saudi Arabia",
+      description: "Large, soft, golden-brown dates with a mild flavor.",
+      taste: "Mild & gentle",
+      texture: "Soft & large",
+      priceRange: "PKR 2,600 – 4,800 / kg",
+      avgPrice: "~4,000",
+      marketSource: "Water Pump & Empress Market",
+      imagePlaceholder: "/placeholder-amber.jpg",
     },
   ];
 
   const filteredVarieties = varieties.filter(
     (item) => filter === "all" || item.type === filter
   );
+
+  const filterTabs: { label: string; value: "all" | "pakistani" | "iranian" | "saudi" }[] = [
+    { label: "All Varieties", value: "all" },
+    { label: "Pakistani", value: "pakistani" },
+    { label: "Iranian", value: "iranian" },
+    { label: "Saudi", value: "saudi" },
+  ];
+
+  const typeLabels: Record<string, { label: string; class: string }> = {
+    pakistani: { label: "Pakistani", class: "badge-origin--local" },
+    iranian: { label: "Iranian", class: "badge-origin--imported" },
+    saudi: { label: "Saudi Premium", class: "badge-origin--imported" },
+  };
 
   return (
     <SectionWrapper id="varieties" className="py-24 bg-background-light relative">
@@ -128,42 +199,25 @@ export default function VarietiesGallery() {
               Global & Local Date Cultivars
             </h2>
             <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-              Explore regional Pakistani specialties alongside legendary imported dates. Click categories below to filter by origin.
+              Explore regional Pakistani specialties alongside imported Iranian and Saudi dates. Pricing data sourced from the Karachi Dates Market Survey.
             </p>
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex items-center gap-1.5 bg-background-alt/80 p-1.5 rounded-xl border border-border/10 self-start">
-            <button
-              onClick={() => setFilter("all")}
-              className={`font-body text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-all duration-200 cursor-pointer ${
-                filter === "all"
-                  ? "bg-primary text-white shadow-sm"
-                  : "text-primary hover:bg-primary/5"
-              }`}
-            >
-              All Varieties
-            </button>
-            <button
-              onClick={() => setFilter("local")}
-              className={`font-body text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-all duration-200 cursor-pointer ${
-                filter === "local"
-                  ? "bg-primary text-white shadow-sm"
-                  : "text-primary hover:bg-primary/5"
-              }`}
-            >
-              Pakistani
-            </button>
-            <button
-              onClick={() => setFilter("imported")}
-              className={`font-body text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-all duration-200 cursor-pointer ${
-                filter === "imported"
-                  ? "bg-primary text-white shadow-sm"
-                  : "text-primary hover:bg-primary/5"
-              }`}
-            >
-              Imported
-            </button>
+          <div className="flex items-center gap-1.5 bg-background-alt/80 p-1.5 rounded-xl border border-border/10 self-start flex-wrap">
+            {filterTabs.map((tab) => (
+              <button
+                key={tab.value}
+                onClick={() => setFilter(tab.value)}
+                className={`font-body text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-all duration-200 cursor-pointer ${
+                  filter === tab.value
+                    ? "bg-primary text-white shadow-sm"
+                    : "text-primary hover:bg-primary/5"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -174,7 +228,7 @@ export default function VarietiesGallery() {
               key={variety.name}
               className="card-variety group flex flex-col h-full cursor-pointer hover:shadow-lg transition-all duration-300"
             >
-              {/* Image Container with user instructions */}
+              {/* Image Container */}
               <div className="relative aspect-[4/3] bg-gradient-to-br from-primary/5 to-accent/5 flex items-center justify-center border-b border-border/8 overflow-hidden">
                 <img
                   src={variety.imagePlaceholder}
@@ -188,14 +242,10 @@ export default function VarietiesGallery() {
                 {/* Origin tag */}
                 <div className="absolute top-3 left-3 z-10">
                   <span
-                    className={`badge-origin ${
-                      variety.type === "local"
-                        ? "badge-origin--local"
-                        : "badge-origin--imported"
-                    }`}
+                    className={`badge-origin ${typeLabels[variety.type]?.class || "badge-origin--imported"}`}
                   >
                     <MapPin className="h-3 w-3" />
-                    <span>{variety.type === "local" ? "Orchard Local" : "Imported"}</span>
+                    <span>{typeLabels[variety.type]?.label || variety.type}</span>
                   </span>
                 </div>
               </div>
@@ -223,15 +273,15 @@ export default function VarietiesGallery() {
                     <span className="font-medium text-primary">{variety.texture}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-foreground-muted">Moisture:</span>
-                    <span className="font-medium text-primary">{variety.moisture}</span>
+                    <span className="text-foreground-muted">Market:</span>
+                    <span className="font-medium text-primary text-right text-[10px]">{variety.marketSource}</span>
                   </div>
                   <div className="flex items-center justify-between mt-1 text-sm bg-accent/6 rounded-lg p-2 text-accent font-semibold">
                     <div className="flex items-center gap-0.5">
                       <DollarSign className="h-3.5 w-3.5" />
-                      <span>Benchmark Price:</span>
+                      <span>Price Range:</span>
                     </div>
-                    <span>{variety.price}</span>
+                    <span>{variety.priceRange}</span>
                   </div>
                 </div>
               </div>

@@ -1,0 +1,60 @@
+FRUITELLIGENCE WEBSITE UPDATE SUMMARY
+Date: July 28, 2026
+
+================================================================================
+1. REBRANDING (AgroVision -> Fruitelligence)
+================================================================================
+- Renamed all occurrences of "AgroVision" to "Fruitelligence" across the entire application codebase (metadata, layout, navigation header, hero banner, footer, bento grid, economic impact, about us, classifier demo, and tree digitization).
+
+================================================================================
+2. TEAM MEMBER CARDS & CONTACT LINKS (AboutUs.tsx)
+================================================================================
+- Updated team member name: "Shayan" -> "Shayan Mustufa".
+- Added individual Email, GitHub, and LinkedIn contact links for all three project creators:
+  * Abdul Qadir Satti:
+    - Email: abdulqadirsatti772@gmail.com
+    - GitHub: https://github.com/AbdulQadir152
+    - LinkedIn: https://linkedin.com/in/abdul-qadirsatti
+  * Shayan Mustufa:
+    - Email: shayan710rm@gmail.com
+    - GitHub: https://github.com/Shayanmustufa
+    - LinkedIn: https://www.linkedin.com/in/syed-shayan-mustufa-rizvi-796a04268
+  * Arfeen Ahmed Siddiqui:
+    - Email: siddiquiarfeenahmed@gmail.com
+    - GitHub: https://github.com/decryptedsoul
+    - LinkedIn: https://www.linkedin.com/in/arfeen-ahmed-siddiqui-8842a92ba/
+- Updated the UI cards to display clickable Mail, GitHub, and LinkedIn icon links.
+
+================================================================================
+3. SECTION REORDERING (page.tsx)
+================================================================================
+- Moved the Interactive Demos section to appear immediately after the Hero banner section on the homepage.
+
+================================================================================
+4. AI CLASSIFIER DEMO REVAMP (AIClassifierDemo.tsx)
+================================================================================
+- Replaced the pre-selected date sample buttons with an interactive drag-and-drop / click-to-browse image upload interface.
+- Added uploaded image preview with remove option.
+- Configured a 5-step simulated neural network scan animation.
+- Integrated classification report details using data from the Karachi Dates Market Survey (varieties, market prices, texture profiles, and market sources).
+
+================================================================================
+5. VARIETIES GALLERY & MARKET SURVEY DATA (VarietiesGallery.tsx)
+================================================================================
+- Updated price benchmarks and cultivar descriptions using data from Karachi_Dates_Market_Survey_Report.docx.
+- Expanded gallery to 12 date varieties grouped into 3 regional origin tabs (Pakistani, Iranian, Saudi):
+  * Pakistani: Aseel, Rabbi, Begum Jangi, Dhakki
+  * Iranian: Zahedi, Mazafati
+  * Saudi: Kalmi, Sukkari, Mabkhani, Ajwa, Mabroom, Amber
+- Removed Medjool variety as instructed.
+- Updated filter tabs to: All Varieties | Pakistani | Iranian | Saudi.
+
+================================================================================
+6. HERO SECTION IMAGE UPDATE (Hero.tsx)
+================================================================================
+- Updated the main hero section image placeholder source path to point to /placeholder-hero-orchard.jpeg.
+
+================================================================================
+7. SECTION HIDING (page.tsx)
+================================================================================
+- Temporarily commented out / hidden the "Direct Farm to Buyer Marketplace" section (<MarketplaceDemo />) in page.tsx as requested.

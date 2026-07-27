@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { User, Github, AlertTriangle, ShieldCheck, Quote } from "lucide-react";
+import { AlertTriangle, ShieldCheck, Quote, Github, Mail, Linkedin } from "lucide-react";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 
@@ -10,6 +10,9 @@ interface TeamMember {
   role: string;
   avatarPlaceholder: string;
   bio: string;
+  email: string;
+  github: string;
+  linkedin: string;
 }
 
 export default function AboutUs() {
@@ -19,18 +22,27 @@ export default function AboutUs() {
       role: "Project Lead / Core Developer",
       avatarPlaceholder: "/placeholder-abdul-qadir.jpg",
       bio: "Overseeing system integration, leading machine learning modeling, and coordinating overall agronomy technical milestones.",
+      email: "abdulqadirsatti772@gmail.com",
+      github: "https://github.com/AbdulQadir152",
+      linkedin: "https://linkedin.com/in/abdul-qadirsatti",
     },
     {
-      name: "Shayan",
+      name: "Shayan Mustufa",
       role: "ML & Backend Developer",
       avatarPlaceholder: "/placeholder-shayan.jpg",
       bio: "Designing the computer vision pipeline, neural network training, and developing microservice architectures for direct transactions.",
+      email: "shayan710rm@gmail.com",
+      github: "https://github.com/Shayanmustufa",
+      linkedin: "https://www.linkedin.com/in/syed-shayan-mustufa-rizvi-796a04268",
     },
     {
       name: "Arfeen Ahmed Siddiqui",
       role: "Frontend & System Architect",
       avatarPlaceholder: "/placeholder-arfeen.jpg",
       bio: "Crafting the consumer-facing web experiences, design tokens, data visualizations, and front-end interface flows.",
+      email: "siddiquiarfeenahmed@gmail.com",
+      github: "https://github.com/decryptedsoul",
+      linkedin: "https://www.linkedin.com/in/arfeen-ahmed-siddiqui-8842a92ba/",
     },
   ];
 
@@ -75,7 +87,7 @@ export default function AboutUs() {
             <div className="bg-primary/10 w-12 h-12 rounded-xl flex items-center justify-center border border-primary/20 mb-6">
               <ShieldCheck className="h-6 w-6 text-primary" />
             </div>
-            <h3 className="font-display font-semibold text-xl text-primary">The AgroVision Solutions</h3>
+            <h3 className="font-display font-semibold text-xl text-primary">The Fruitelligence Solutions</h3>
             <div className="mt-4 flex flex-col gap-4 font-body text-sm text-foreground-muted leading-relaxed">
               <p>
                 <strong>Direct-to-Buyer Portal:</strong> Standardized B2B/B2C trading interfaces bypass physical broker markets, securing higher returns for farmers.
@@ -96,7 +108,7 @@ export default function AboutUs() {
             <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">Project Creators</p>
             <h2 className="font-display font-bold text-3xl text-primary mt-2">Meet the Developers</h2>
             <p className="font-body text-sm text-foreground-muted mt-3">
-              The architects engineering the algorithms, interfaces, and logistics powering the AgroVision application.
+              The architects engineering the algorithms, interfaces, and logistics powering the Fruitelligence application.
             </p>
           </div>
 
@@ -127,16 +139,35 @@ export default function AboutUs() {
                   {member.bio}
                 </p>
 
-                {/* Optional Github Link */}
-                <a
-                  href="https://github.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 text-primary hover:text-accent transition-colors cursor-pointer"
-                  aria-label={`${member.name}'s GitHub`}
-                >
-                  <Github className="h-5 w-5" />
-                </a>
+                {/* Contact Links */}
+                <div className="mt-5 flex items-center gap-4">
+                  <a
+                    href={`mailto:${member.email}`}
+                    className="text-primary hover:text-accent transition-colors cursor-pointer"
+                    aria-label={`Email ${member.name}`}
+                    title={member.email}
+                  >
+                    <Mail className="h-5 w-5" />
+                  </a>
+                  <a
+                    href={member.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:text-accent transition-colors cursor-pointer"
+                    aria-label={`${member.name}'s GitHub`}
+                  >
+                    <Github className="h-5 w-5" />
+                  </a>
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:text-accent transition-colors cursor-pointer"
+                    aria-label={`${member.name}'s LinkedIn`}
+                  >
+                    <Linkedin className="h-5 w-5" />
+                  </a>
+                </div>
               </div>
             ))}
           </div>

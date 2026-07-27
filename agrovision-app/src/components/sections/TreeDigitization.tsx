@@ -127,7 +127,7 @@ export default function TreeDigitization() {
             <div>
               <h3 className="font-display font-semibold text-lg text-primary">Decentralized Asset Logging</h3>
               <p className="font-body text-xs text-foreground-muted mt-1 leading-relaxed max-w-xl">
-                AgroVision utilizes metadata trees to write verification blocks mapping palm species, geo-tagged coordinates, and quality grades. Ensures tamper-proof traceability.
+                Fruitelligence utilizes metadata trees to write verification blocks mapping palm species, geo-tagged coordinates, and quality grades. Ensures tamper-proof traceability.
               </p>
             </div>
           </div>

@@ -60,7 +60,7 @@ export default function EconomicImpact() {
             Pakistan's Date Palm Economic Footprint
           </h2>
           <p className="font-body text-sm md:text-base text-foreground-dark-muted mt-3">
-            Pakistan stands as one of the top global producers of dates. AgroVision aims to unlock this economic potential.
+            Pakistan stands as one of the top global producers of dates. Fruitelligence aims to unlock this economic potential.
           </p>
         </div>
 

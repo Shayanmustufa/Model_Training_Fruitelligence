@@ -1,0 +1,9 @@
+Fixing frontend:
+1) change name of website from "Agro vision" to "Fruitelligence"
+2) 
+3) Change Shayan to Shayan Mustufa add email link to the card "shayan710rm@gmail.com" and linkedin link "www.linkedin.com/in/syed-shayan-mustufa-rizvi-796a04268" as well as github link "https://github.com/Shayanmustufa"
+   Add Email link "abdulqadirsatti772@gmail.com" and github link "github.com/AbdulQadir152" as well as linkedin link "linkedin.com/in/abdul-qadirsatti" for the card of Abdul Qadir
+   add email link "siddiquiarfeenahmed@gmail.com", github link "https://github.com/decryptedsoul", and linkedin link "https://www.linkedin.com/in/arfeen-ahmed-siddiqui-8842a92ba/" for the card of Arfeen Ahmed Siddiqui.
+
+4) move the demo page to come after homepage,
+the demo page needs a revamp, It should only have an option of uploading an image from which the backend will give a response on what type of date the uploaded image belongs to.

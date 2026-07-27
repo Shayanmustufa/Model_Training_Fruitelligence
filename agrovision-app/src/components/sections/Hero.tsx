@@ -49,7 +49,7 @@ export default function Hero() {
 
             {/* Sub-headline */}
             <p className="font-body text-base md:text-lg text-foreground-muted max-w-xl leading-relaxed">
-              AgroVision connects local Pakistani orchards directly to buyers. Our platform introduces AI quality classification, geo-tagged palm tree digitization, and transaction transparency to eliminate middleman exploitation.
+              Fruitelligence connects local Pakistani orchards directly to buyers. Our platform introduces AI quality classification, geo-tagged palm tree digitization, and transaction transparency to eliminate middleman exploitation.
             </p>
 
             {/* Action Buttons */}
@@ -95,7 +95,7 @@ export default function Hero() {
               {/* IMAGE PLACEHOLDER FOR USER */}
               <div className="w-full h-full rounded-[24px] overflow-hidden bg-gradient-to-br from-primary/10 via-background-alt/50 to-primary/20 relative group">
                 <img
-                  src="/placeholder-hero-orchard.jpg"
+                  src="/placeholder-hero-orchard.jpeg"
                   alt="Date Palm Orchard"
                   className="w-full h-full object-cover z-0 transition-transform duration-500 group-hover:scale-105"
                   onError={(e) => {

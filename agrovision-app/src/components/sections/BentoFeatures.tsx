@@ -16,7 +16,7 @@ export default function BentoFeatures() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">Platform Core</p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
-            The Digital Pillars of AgroVision
+            The Digital Pillars of Fruitelligence
           </h2>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
             An end-to-end technological stack digitizing Pakistan's date value chain from cultivation to delivery.
