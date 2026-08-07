@@ -22,13 +22,8 @@ export default function Home() {
         {/* Hero Banner Area */}
         <Hero />
 
-        {/* Demos Section */}
-        <div id="demos-container" className="scroll-mt-12 bg-background-alt/10 border-t border-b border-border/8">
-          {/* AI Classifier Scanner Demo */}
-          <AIClassifierDemo />
-          {/* Farm-to-Buyer Marketplace Comparison Demo (Temporarily Hidden) */}
-          {/* <MarketplaceDemo /> */}
-        </div>
+        {/* AI Classifier Scanner Demo */}
+        <AIClassifierDemo />
 
         {/* Core Pillars Bento Grid */}
         <BentoFeatures />
@@ -44,6 +39,9 @@ export default function Home() {
 
         {/* Orchard GIS Traceability Demonstration */}
         <TreeDigitization />
+
+        {/* Farm-to-Buyer Marketplace Comparison Demo */}
+        <MarketplaceDemo />
 
         {/* Project Creators & Team Bios */}
         <AboutUs />

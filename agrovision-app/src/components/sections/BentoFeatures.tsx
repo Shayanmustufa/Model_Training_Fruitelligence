@@ -42,7 +42,7 @@ export default function BentoFeatures() {
                 <Cpu className="h-3 w-3" />
                 <span>CNN Image Model</span>
               </span>
-              <span className="text-xs text-foreground-muted">Grade Aseel, Begum Jangi & imported varieties instantly.</span>
+              <span className="text-xs text-foreground-muted">Grade Ajwa, Rabbi, Kalmi & featured varieties instantly.</span>
             </div>
           </BentoGridItem>
 

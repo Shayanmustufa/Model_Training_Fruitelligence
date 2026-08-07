@@ -17,7 +17,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Fruitelligence — Digitizing the Date Ecosystem",
   description: "Revolutionizing direct-to-consumer date trading, geo-tagged palm tree tracking, and AI-assisted date quality grading.",
-  keywords: ["Fruitelligence", "Date farming Pakistan", "Aseel dates", "Ajwa dates", "Agriculture digitization", "Orchard traceability"],
+  keywords: ["Fruitelligence", "Date farming Pakistan", "Rabbi dates", "Ajwa dates", "Agriculture digitization", "Orchard traceability"],
 };
 
 export default function RootLayout({

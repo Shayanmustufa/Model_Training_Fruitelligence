@@ -108,7 +108,7 @@ export default function Hero() {
                 <div className="absolute bottom-6 left-6 right-6 glass-card rounded-2xl p-4 text-left shadow-lg border border-white/20 z-20">
                   <p className="font-body text-[11px] text-accent font-bold uppercase tracking-wider">Tracing Tech</p>
                   <p className="font-display text-primary font-semibold text-sm mt-1">
-                    Geo-Tagged Palm tree registry for premium Khairpur Aseel orchards.
+                    Geo-Tagged Palm tree registry for premium date palm orchards.
                   </p>
                 </div>
               </div>

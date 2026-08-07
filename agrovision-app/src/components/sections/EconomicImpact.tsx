@@ -18,19 +18,19 @@ export default function EconomicImpact() {
     {
       name: "Sindh (Khairpur)",
       share: "60% of national yield",
-      notes: "The global hub for Aseel dates, hosting massive solar-drying processing clusters.",
+      notes: "A primary domestic harvest region hosting commercial processing and solar-drying clusters.",
       color: "bg-emerald-500",
     },
     {
       name: "Balochistan (Panjgur & Turbat)",
       share: "25% of national yield",
-      notes: "Famous for Begum Jangi and Rabbi dates grown in pure organic desert oases.",
+      notes: "Famous for high-quality Rabbi dates grown in pure organic desert oases.",
       color: "bg-amber-500",
     },
     {
       name: "KPK (Dera Ismail Khan)",
       share: "10% of national yield",
-      notes: "Cradle of the Dhakki date, renowned for its giant size and rich butterscotch pulp.",
+      notes: "Regional harvest hub specializing in fresh and semi-dry date cultivation.",
       color: "bg-orange-500",
     },
     {
