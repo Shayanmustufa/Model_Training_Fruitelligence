@@ -12,8 +12,8 @@ import { NextRequest, NextResponse } from "next/server";
  *                      Defaults to http://localhost:8000 for local dev.
  */
 
-const CLASSIFY_API_URL =
-  process.env.CLASSIFY_API_URL?.replace(/\/$/, "") ?? "http://localhost:8000";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60; // Allow up to 60s for Render cold starts
 
 export async function POST(req: NextRequest) {
   // ── Forward the multipart form-data straight through ───────────────────
@@ -35,12 +35,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const classifyApiUrl =
+    process.env.CLASSIFY_API_URL?.replace(/\/$/, "") ?? "http://localhost:8000";
+
   // ── Call Python backend ────────────────────────────────────────────────
   try {
-    const backendResponse = await fetch(`${CLASSIFY_API_URL}/classify`, {
+    const backendResponse = await fetch(`${classifyApiUrl}/classify`, {
       method: "POST",
       body: formData,
-      // Do NOT set Content-Type — let fetch set the boundary automatically
     });
 
     if (!backendResponse.ok) {
