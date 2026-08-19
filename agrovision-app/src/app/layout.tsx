@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import ServerKeepAlive from "@/components/motion/ServerKeepAlive";
 
 const playfairDisplay = Playfair_Display({
   variable: "--font-playfair-display",
@@ -31,6 +32,8 @@ export default function RootLayout({
       className={`${playfairDisplay.variable} ${plusJakartaSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-body bg-background-light text-foreground">
+        {/* Keep Render backend alive — pings /health every 14 min */}
+        <ServerKeepAlive />
         {children}
       </body>
     </html>
