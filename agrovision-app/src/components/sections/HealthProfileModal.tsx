@@ -42,6 +42,8 @@ interface HealthProfileModalProps {
 // ─────────────────────────────────────────────────────────────────────────────
 // Component
 // ─────────────────────────────────────────────────────────────────────────────
+const LS_KEY = "fruitelligence_health_profile";
+
 export default function HealthProfileModal({
   isOpen,
   onClose,
@@ -65,8 +67,6 @@ export default function HealthProfileModal({
   useEffect(() => {
     if (!isOpen) return;
     setSaved(false);
-
-  const LS_KEY = "fruitelligence_health_profile";
 
     const loadProfile = async () => {
       setLoading(true);
