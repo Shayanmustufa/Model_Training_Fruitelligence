@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   Upload,
   Scan,
@@ -10,10 +10,18 @@ import {
   ImageIcon,
   X,
   AlertCircle,
-  BarChart2,
+  User,
+  Heart,
+  ThumbsDown,
 } from "lucide-react";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
+import HealthProfileModal from "./HealthProfileModal";
+import {
+  getRecommendation,
+  type UserProfile,
+  type RecommendationResult,
+} from "@/lib/healthRecommendations";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -33,12 +41,69 @@ interface ClassifyApiResponse {
   variety: string;
   confidence: number;
   all_probabilities: Record<string, number>;
+  is_date?: boolean;
+  non_date_reason?: string;
   error?: string;
+  message?: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Variety database — class names match the model checkpoint exactly
-// (Sagai / Mazafati — corrected from earlier placeholder)
+// Non-Date Detection / OOD Filter
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const NON_DATE_CONFIDENCE_THRESHOLD = 45.0;
+
+export interface NonDateCheckResult {
+  isNonDate: boolean;
+  reason?: string;
+  confidence?: number;
+}
+
+export function checkNonDateImage(
+  confidence: number,
+  allProbabilities?: Record<string, number> | null,
+  apiResponse?: ClassifyApiResponse
+): NonDateCheckResult {
+  if (apiResponse?.is_date === false || apiResponse?.error === "non_date") {
+    return {
+      isNonDate: true,
+      reason:
+        apiResponse.non_date_reason ||
+        apiResponse.message ||
+        "The uploaded image was identified as a non-date fruit by the verification model.",
+      confidence,
+    };
+  }
+
+  if (confidence < NON_DATE_CONFIDENCE_THRESHOLD) {
+    return {
+      isNonDate: true,
+      reason: `Low prediction confidence (${confidence.toFixed(1)}%). The image does not match any recognized date fruit varieties.`,
+      confidence,
+    };
+  }
+
+  if (allProbabilities) {
+    const probs = Object.values(allProbabilities).sort((a, b) => b - a);
+    if (probs.length >= 2) {
+      const top1 = probs[0];
+      const top2 = probs[1];
+      if (top1 < 40 && top1 - top2 < 4) {
+        return {
+          isNonDate: true,
+          reason:
+            "Ambiguous image features detected. Please upload a clearer photo of a date fruit.",
+          confidence,
+        };
+      }
+    }
+  }
+
+  return { isNonDate: false };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Variety database
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SURVEY_VARIETIES: ClassifiedVariety[] = [
@@ -127,6 +192,133 @@ const SURVEY_VARIETIES: ClassifiedVariety[] = [
 const VARIETY_MAP = new Map(SURVEY_VARIETIES.map((v) => [v.name, v]));
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Nutritional data (per 100 g dry weight, from Fruitelligence_Final_Nutritional_Table.xlsx)
+// ─────────────────────────────────────────────────────────────────────────────
+
+interface NutritionRow {
+  label: string;
+  unit: string;
+  value: number | null;
+}
+
+type NutritionMap = Record<string, NutritionRow[]>;
+
+const NUTRITION_DATA: NutritionMap = {
+  Ajwa: [
+    { label: "Energy",        unit: "kcal", value: 277  },
+    { label: "Carbohydrates", unit: "g",    value: 75   },
+    { label: "Total Sugars",  unit: "g",    value: 74.3 },
+    { label: "Fiber",         unit: "g",    value: 8.26 },
+    { label: "Protein",       unit: "g",    value: 2.91 },
+    { label: "Fat",           unit: "g",    value: 0.47 },
+    { label: "Moisture",      unit: "g",    value: 22.8 },
+    { label: "Potassium",     unit: "mg",   value: 476  },
+    { label: "Calcium",       unit: "mg",   value: 187  },
+    { label: "Magnesium",     unit: "mg",   value: 150  },
+    { label: "Iron",          unit: "mg",   value: 0.15 },
+    { label: "Sodium",        unit: "mg",   value: 7.5  },
+  ],
+  Amber: [
+    { label: "Energy",        unit: "kcal", value: 274  },
+    { label: "Carbohydrates", unit: "g",    value: 75   },
+    { label: "Total Sugars",  unit: "g",    value: 78.4 },
+    { label: "Fiber",         unit: "g",    value: 8.05 },
+    { label: "Protein",       unit: "g",    value: 3.49 },
+    { label: "Fat",           unit: "g",    value: 0.51 },
+    { label: "Moisture",      unit: "g",    value: 29.5 },
+    { label: "Potassium",     unit: "mg",   value: 800  },
+    { label: "Calcium",       unit: "mg",   value: 64   },
+    { label: "Magnesium",     unit: "mg",   value: 54   },
+    { label: "Iron",          unit: "mg",   value: 0.9  },
+    { label: "Sodium",        unit: "mg",   value: 2    },
+  ],
+  Kalmi: [
+    { label: "Energy",        unit: "kcal", value: 282  },
+    { label: "Carbohydrates", unit: "g",    value: 75   },
+    { label: "Total Sugars",  unit: "g",    value: 75.3 },
+    { label: "Fiber",         unit: "g",    value: 6.61 },
+    { label: "Protein",       unit: "g",    value: 2.48 },
+    { label: "Fat",           unit: "g",    value: 0.12 },
+    { label: "Moisture",      unit: "g",    value: 23.6 },
+    { label: "Potassium",     unit: "mg",   value: 512  },
+    { label: "Calcium",       unit: "mg",   value: 21.6 },
+    { label: "Magnesium",     unit: "mg",   value: 56   },
+    { label: "Iron",          unit: "mg",   value: 0.32 },
+    { label: "Sodium",        unit: "mg",   value: 8.6  },
+  ],
+  Mabroom: [
+    { label: "Energy",        unit: "kcal", value: 277  },
+    { label: "Carbohydrates", unit: "g",    value: 74   },
+    { label: "Total Sugars",  unit: "g",    value: 76.4 },
+    { label: "Fiber",         unit: "g",    value: 8    },
+    { label: "Protein",       unit: "g",    value: 1.72 },
+    { label: "Fat",           unit: "g",    value: 0.27 },
+    { label: "Moisture",      unit: "g",    value: 21.3 },
+    { label: "Potassium",     unit: "mg",   value: 655  },
+    { label: "Calcium",       unit: "mg",   value: 60   },
+    { label: "Magnesium",     unit: "mg",   value: 54   },
+    { label: "Iron",          unit: "mg",   value: 0.9  },
+    { label: "Sodium",        unit: "mg",   value: 2    },
+  ],
+  Sagai: [
+    { label: "Energy",        unit: "kcal", value: 277  },
+    { label: "Carbohydrates", unit: "g",    value: 75   },
+    { label: "Total Sugars",  unit: "g",    value: 79.7 },
+    { label: "Fiber",         unit: "g",    value: 8.85 },
+    { label: "Protein",       unit: "g",    value: 2.73 },
+    { label: "Fat",           unit: "g",    value: 0.41 },
+    { label: "Moisture",      unit: "g",    value: 14.5 },
+    { label: "Potassium",     unit: "mg",   value: 656  },
+    { label: "Calcium",       unit: "mg",   value: 64   },
+    { label: "Magnesium",     unit: "mg",   value: 54   },
+    { label: "Iron",          unit: "mg",   value: 1    },
+    { label: "Sodium",        unit: "mg",   value: 1    },
+  ],
+  Mazafati: [
+    { label: "Energy",        unit: "kcal", value: 277  },
+    { label: "Carbohydrates", unit: "g",    value: 75   },
+    { label: "Total Sugars",  unit: "g",    value: 69.4 },
+    { label: "Fiber",         unit: "g",    value: 8    },
+    { label: "Protein",       unit: "g",    value: 5.2  },
+    { label: "Fat",           unit: "g",    value: 0.25 },
+    { label: "Moisture",      unit: "g",    value: 23   },
+    { label: "Potassium",     unit: "mg",   value: 943  },
+    { label: "Calcium",       unit: "mg",   value: 150  },
+    { label: "Magnesium",     unit: "mg",   value: 104  },
+    { label: "Iron",          unit: "mg",   value: 1.05 },
+    { label: "Sodium",        unit: "mg",   value: 129  },
+  ],
+  Zahedi: [
+    { label: "Energy",        unit: "kcal", value: 323  },
+    { label: "Carbohydrates", unit: "g",    value: 78   },
+    { label: "Total Sugars",  unit: "g",    value: 54   },
+    { label: "Fiber",         unit: "g",    value: 12   },
+    { label: "Protein",       unit: "g",    value: 5.3  },
+    { label: "Fat",           unit: "g",    value: 0.27 },
+    { label: "Moisture",      unit: "g",    value: 13   },
+    { label: "Potassium",     unit: "mg",   value: 966  },
+    { label: "Calcium",       unit: "mg",   value: 120  },
+    { label: "Magnesium",     unit: "mg",   value: 141  },
+    { label: "Iron",          unit: "mg",   value: 3    },
+    { label: "Sodium",        unit: "mg",   value: 135  },
+  ],
+  Rabbi: [
+    { label: "Energy",        unit: "kcal", value: 314   },
+    { label: "Carbohydrates", unit: "g",    value: 80.62 },
+    { label: "Total Sugars",  unit: "g",    value: 80.62 },
+    { label: "Fiber",         unit: "g",    value: 7.1   },
+    { label: "Protein",       unit: "g",    value: 3.3   },
+    { label: "Fat",           unit: "g",    value: 0.24  },
+    { label: "Moisture",      unit: "g",    value: 14    },
+    { label: "Potassium",     unit: "mg",   value: 379   },
+    { label: "Calcium",       unit: "mg",   value: null  },
+    { label: "Magnesium",     unit: "mg",   value: 45    },
+    { label: "Iron",          unit: "mg",   value: 0.21  },
+    { label: "Sodium",        unit: "mg",   value: 6.6   },
+  ],
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -136,14 +328,95 @@ function getConfidenceColor(confidence: number): string {
   return "text-foreground-muted";
 }
 
-function getBarColor(confidence: number): string {
-  if (confidence >= 85) return "bg-success";
-  if (confidence >= 60) return "bg-accent";
-  return "bg-primary/40";
+// ─────────────────────────────────────────────────────────────────────────────
+// Nutrition Table Sub-component
+// ─────────────────────────────────────────────────────────────────────────────
+
+function NutritionTable({ variety }: { variety: string }) {
+  const rows = NUTRITION_DATA[variety];
+  if (!rows) return null;
+
+  // Split into macros (first 7) and minerals (last 5)
+  const macros = rows.slice(0, 7);
+  const minerals = rows.slice(7);
+
+  return (
+    <div className="bg-background-alt/40 border border-border/8 rounded-2xl p-4">
+      <p className="font-body text-[10px] font-bold uppercase tracking-wider text-foreground-muted mb-3">
+        Nutritional Values · per 100 g
+      </p>
+
+      {/* Macros */}
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
+        {macros.map((row) => (
+          <div key={row.label} className="flex items-center justify-between gap-2">
+            <span className="font-body text-[11px] text-foreground-muted truncate">{row.label}</span>
+            <span className="font-body text-[11px] font-semibold text-primary whitespace-nowrap">
+              {row.value !== null ? `${row.value} ${row.unit}` : "—"}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-border/10 my-2" />
+
+      {/* Minerals */}
+      <p className="font-body text-[9px] font-bold uppercase tracking-wider text-foreground-muted/70 mb-2">
+        Minerals
+      </p>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+        {minerals.map((row) => (
+          <div key={row.label} className="flex items-center justify-between gap-2">
+            <span className="font-body text-[11px] text-foreground-muted truncate">{row.label}</span>
+            <span className="font-body text-[11px] font-semibold text-primary whitespace-nowrap">
+              {row.value !== null ? `${row.value} ${row.unit}` : "—"}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Component
+// Health Recommendation Banner
+// ─────────────────────────────────────────────────────────────────────────────
+
+function RecommendationBanner({ result }: { result: RecommendationResult }) {
+  const styles = {
+    beneficial: {
+      container: "bg-success/8 border-success/25 text-success",
+      icon: <Heart className="h-4 w-4 shrink-0 text-success" />,
+      label: "Recommended for you",
+    },
+    not_recommended: {
+      container: "bg-destructive/8 border-destructive/25 text-destructive",
+      icon: <ThumbsDown className="h-4 w-4 shrink-0 text-destructive" />,
+      label: "Less beneficial for you",
+    },
+    neutral: {
+      container: "bg-background-alt border-border/20 text-foreground-muted",
+      icon: <User className="h-4 w-4 shrink-0 text-foreground-muted" />,
+      label: "Health profile",
+    },
+  }[result.status];
+
+  return (
+    <div
+      className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs font-body ${styles.container} animate-in fade-in duration-300`}
+    >
+      {styles.icon}
+      <div className="leading-relaxed">
+        <span className="font-bold">{styles.label} — </span>
+        <span>{result.reason}</span>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main Component
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function AIClassifierDemo() {
@@ -153,32 +426,68 @@ export default function AIClassifierDemo() {
   const [scanning, setScanning] = useState<boolean>(false);
   const [scanStep, setScanStep] = useState<string>("");
   const [scanCompleted, setScanCompleted] = useState<boolean>(false);
-  const [classifiedResult, setClassifiedResult] =
-    useState<ClassifiedVariety | null>(null);
+  const [classifiedResult, setClassifiedResult] = useState<ClassifiedVariety | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
-  const [allProbabilities, setAllProbabilities] = useState<Record<
-    string,
-    number
-  > | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [isNonDate, setIsNonDate] = useState<boolean>(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [recommendation, setRecommendation] = useState<RecommendationResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // ── Load profile on mount (localStorage first, backend fallback) ──────────
+  const LS_KEY = "fruitelligence_health_profile";
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      // 1. Check localStorage immediately (no network delay)
+      try {
+        const stored = localStorage.getItem(LS_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored) as UserProfile;
+          setUserProfile({ ...parsed, exists: true });
+          return; // localStorage hit — no backend call needed
+        }
+      } catch {
+        // corrupted localStorage entry — ignore and fall through
+      }
+
+      // 2. Fallback: fetch from backend (first visit or cleared storage)
+      try {
+        const res = await fetch("/api/profile", { cache: "no-store" });
+        const data = await res.json();
+        if (data.exists) {
+          setUserProfile(data as UserProfile);
+          // Populate localStorage so future visits skip the network call
+          localStorage.setItem(LS_KEY, JSON.stringify(data));
+        }
+      } catch {
+        // no-op — user proceeds without a profile
+      }
+    };
+    loadProfile();
+  }, []);
 
   // ── File handling ────────────────────────────────────────────────────────
 
   const handleFile = useCallback((file: File) => {
-    if (!file.type.startsWith("image/")) return;
+    if (!file.type.startsWith("image/")) {
+      setValidationError("Please select a valid image file (JPG, PNG, or WebP).");
+      return;
+    }
     setRawFile(file);
     setFileName(file.name);
     setScanCompleted(false);
     setClassifiedResult(null);
     setConfidence(null);
-    setAllProbabilities(null);
     setError(null);
+    setValidationError(null);
+    setIsNonDate(false);
+    setRecommendation(null);
     const reader = new FileReader();
-    reader.onload = (e) => {
-      setUploadedImage(e.target?.result as string);
-    };
+    reader.onload = (e) => { setUploadedImage(e.target?.result as string); };
     reader.readAsDataURL(file);
   }, []);
 
@@ -217,24 +526,31 @@ export default function AIClassifierDemo() {
     setScanCompleted(false);
     setClassifiedResult(null);
     setConfidence(null);
-    setAllProbabilities(null);
     setError(null);
+    setValidationError(null);
+    setIsNonDate(false);
+    setRecommendation(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   // ── Classification ───────────────────────────────────────────────────────
 
   const handleClassify = async () => {
-    if (!uploadedImage || !rawFile) return;
+    if (!uploadedImage || !rawFile) {
+      setValidationError("Please upload an image of a date fruit first before classifying.");
+      setIsNonDate(false);
+      return;
+    }
 
+    setValidationError(null);
+    setIsNonDate(false);
     setScanning(true);
     setScanCompleted(false);
     setClassifiedResult(null);
     setConfidence(null);
-    setAllProbabilities(null);
     setError(null);
+    setRecommendation(null);
 
-    // Animate scan steps while the real request is in-flight
     const steps = [
       { text: "Initializing image pre-processing pipeline...", delay: 300 },
       { text: "Resizing & normalizing with ImageNet parameters...", delay: 900 },
@@ -248,46 +564,44 @@ export default function AIClassifierDemo() {
       timers.push(setTimeout(() => setScanStep(step.text), step.delay));
     });
 
-    // Build multipart form
     const form = new FormData();
     form.append("image", rawFile, rawFile.name);
 
     try {
-      const res = await fetch("/api/classify", {
-        method: "POST",
-        body: form,
-      });
-
+      const res = await fetch("/api/classify", { method: "POST", body: form });
       const data: ClassifyApiResponse = await res.json();
 
       if (!res.ok || data.error) {
         throw new Error(data.error ?? `Server responded with ${res.status}`);
       }
 
+      const nonDateCheck = checkNonDateImage(data.confidence, data.all_probabilities, data);
+      if (nonDateCheck.isNonDate) {
+        setIsNonDate(true);
+        setValidationError(
+          nonDateCheck.reason ||
+            "The uploaded image does not appear to be a recognized date fruit."
+        );
+        setScanCompleted(false);
+        return;
+      }
+
       const variety = VARIETY_MAP.get(data.variety) ?? null;
       setClassifiedResult(variety);
       setConfidence(data.confidence);
-      setAllProbabilities(data.all_probabilities);
       setScanCompleted(true);
+
+      // Compute health recommendation
+      const rec = getRecommendation(data.variety, userProfile);
+      setRecommendation(rec);
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : "Unexpected error occurred.";
+      const msg = err instanceof Error ? err.message : "Unexpected error occurred.";
       setError(msg);
     } finally {
       timers.forEach(clearTimeout);
       setScanning(false);
     }
   };
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // Derived: top-5 probabilities sorted descending
-  // ─────────────────────────────────────────────────────────────────────────
-
-  const sortedProbs = allProbabilities
-    ? Object.entries(allProbabilities)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
-    : null;
 
   // ─────────────────────────────────────────────────────────────────────────
   // Render
@@ -300,6 +614,13 @@ export default function AIClassifierDemo() {
     >
       {/* Decorative Blur */}
       <div className="absolute bottom-[-10%] right-[-10%] w-[350px] h-[350px] bg-accent/4 rounded-full blur-[100px] pointer-events-none" />
+
+      {/* Health Profile Modal */}
+      <HealthProfileModal
+        isOpen={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        onSaved={(profile) => setUserProfile(profile)}
+      />
 
       <Container>
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -317,11 +638,11 @@ export default function AIClassifierDemo() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch max-w-5xl mx-auto">
           {/* ── Left Column: Image Upload ─────────────────────────────── */}
-          <div className="lg:col-span-5 bg-white border border-border/10 rounded-3xl p-6 md:p-8 flex flex-col justify-between shadow-sm">
-            <div className="flex flex-col gap-6">
-              <h3 className="font-display font-semibold text-xl text-primary">
+          <div className="lg:col-span-5 bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-between shadow-sm">
+            <div className="flex flex-col gap-5 sm:gap-6">
+              <h3 className="font-display font-semibold text-lg sm:text-xl text-primary">
                 Upload Date Image
               </h3>
 
@@ -332,15 +653,15 @@ export default function AIClassifierDemo() {
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`relative flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-2xl p-10 cursor-pointer transition-all duration-300 ${
+                  className={`relative flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-2xl p-8 sm:p-10 cursor-pointer transition-all duration-300 ${
                     isDragOver
                       ? "border-accent bg-accent/5 scale-[1.02]"
                       : "border-border/20 bg-background-alt/30 hover:border-primary/30 hover:bg-primary/5"
                   }`}
                 >
-                  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center border border-primary/15">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center border border-primary/15">
                     <Upload
-                      className={`h-7 w-7 transition-colors ${
+                      className={`h-6 w-6 sm:h-7 sm:w-7 transition-colors ${
                         isDragOver ? "text-accent" : "text-primary"
                       }`}
                     />
@@ -367,7 +688,7 @@ export default function AIClassifierDemo() {
                   <img
                     src={uploadedImage}
                     alt="Uploaded date sample"
-                    className="w-full h-56 object-cover"
+                    className="w-full h-52 sm:h-56 object-cover"
                   />
                   <button
                     onClick={handleRemoveImage}
@@ -387,27 +708,78 @@ export default function AIClassifierDemo() {
               )}
             </div>
 
-            <button
-              onClick={handleClassify}
-              disabled={scanning || !uploadedImage}
-              className={`w-full btn-primary flex items-center justify-center gap-2 cursor-pointer mt-8 focus-ring-custom ${
-                scanning || !uploadedImage ? "opacity-60 cursor-not-allowed" : ""
-              }`}
-            >
-              <Scan className="h-5 w-5" />
-              <span>{scanning ? "Classifying..." : "Classify Date Variety"}</span>
-            </button>
+            {/* Validation Error */}
+            {validationError && (
+              <div
+                role="alert"
+                className="mt-4 p-3 sm:p-3.5 rounded-2xl bg-destructive/8 border border-destructive/20 text-destructive flex items-start gap-2.5 sm:gap-3 text-xs transition-all animate-in fade-in slide-in-from-top-1 duration-200"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0 text-destructive mt-0.5" />
+                <div className="flex-1 text-left">
+                  <p className="font-semibold text-xs text-destructive">
+                    {isNonDate ? "Non-Date Image Detected" : "Image Required"}
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-foreground-muted mt-0.5 leading-relaxed">
+                    {validationError}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setValidationError(null); setIsNonDate(false); }}
+                  className="p-1 text-foreground-muted hover:text-destructive rounded-lg transition-colors cursor-pointer shrink-0"
+                  aria-label="Dismiss error notification"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
 
-            {/* Model Attribution */}
-            <p className="font-body text-[10px] text-foreground-muted/60 text-center mt-3">
-              ResNet-50 · Fold 2 · 98.7% validation accuracy
-            </p>
+            {/* Actions */}
+            <div className="mt-6 flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={handleClassify}
+                disabled={scanning}
+                className={`w-full group btn-primary flex items-center justify-center gap-2.5 py-3.5 px-4 sm:px-6 rounded-xl sm:rounded-2xl font-semibold text-sm sm:text-base transition-all duration-200 cursor-pointer focus-ring-custom shadow-sm hover:shadow-md active:scale-[0.98] ${
+                  scanning ? "opacity-75 cursor-wait" : "hover:brightness-105"
+                }`}
+              >
+                {scanning ? (
+                  <>
+                    <Cpu className="h-5 w-5 animate-spin text-white shrink-0" />
+                    <span>Classifying Variety...</span>
+                  </>
+                ) : (
+                  <>
+                    <Scan className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                    <span>Classify Date Variety</span>
+                  </>
+                )}
+              </button>
+
+              {/* Health Profile Button */}
+              <button
+                type="button"
+                onClick={() => setProfileModalOpen(true)}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-border/20 bg-background-alt/40 text-primary font-body text-sm font-semibold hover:bg-primary/6 hover:border-primary/25 transition-all duration-200 cursor-pointer"
+              >
+                <User className="h-4 w-4 shrink-0" />
+                {userProfile?.exists
+                  ? "Update Health Profile"
+                  : "Set Health Profile"}
+              </button>
+
+              <p className="font-body text-[10px] text-foreground-muted/60 text-center">
+                ResNet-50 · Fold 2 · 98.7% validation accuracy
+              </p>
+            </div>
           </div>
 
           {/* ── Right Column: Classification Results ──────────────────── */}
-          <div className="lg:col-span-7 bg-white border border-border/10 rounded-3xl p-6 md:p-8 flex flex-col justify-center shadow-sm relative min-h-[350px]">
+          <div className="lg:col-span-7 bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-center shadow-sm relative min-h-[350px]">
+
             {/* Initial State */}
-            {!scanning && !scanCompleted && !error && (
+            {!scanning && !scanCompleted && !error && !isNonDate && (
               <div className="text-center py-12 flex flex-col items-center justify-center gap-4">
                 <div className="w-16 h-16 rounded-full bg-background-alt flex items-center justify-center border border-border/10">
                   <Scan className="h-8 w-8 text-accent animate-pulse" />
@@ -415,10 +787,39 @@ export default function AIClassifierDemo() {
                 <h3 className="font-display font-semibold text-lg text-primary">
                   Ready to Classify
                 </h3>
-                <p className="font-body text-xs text-foreground-muted max-w-[280px] leading-relaxed">
-                  Upload an image of a date fruit and click &quot;Classify&quot; to
-                  identify the variety and see market pricing.
+                <p className="font-body text-xs sm:text-sm text-foreground-muted max-w-[300px] leading-relaxed">
+                  Upload an image of a date fruit and click &quot;Classify Date Variety&quot; to
+                  identify the variety and see nutritional information.
                 </p>
+              </div>
+            )}
+
+            {/* Non-Date Detected State */}
+            {!scanning && isNonDate && (
+              <div className="flex flex-col items-center justify-center py-8 text-center gap-4 animate-in fade-in">
+                <div className="w-14 h-14 rounded-full bg-destructive/10 flex items-center justify-center border border-destructive/20">
+                  <AlertCircle className="h-7 w-7 text-destructive" />
+                </div>
+                <div className="max-w-md">
+                  <h3 className="font-display font-semibold text-base sm:text-lg text-primary">
+                    Non-Date Image Detected
+                  </h3>
+                  <p className="font-body text-xs sm:text-sm text-foreground-muted mt-1.5 leading-relaxed">
+                    {validationError ||
+                      "The uploaded image does not appear to be one of the recognized date varieties."}
+                  </p>
+                </div>
+                <div className="bg-background-alt/50 border border-border/10 rounded-2xl p-4 max-w-md w-full text-[11px] text-foreground-muted text-left">
+                  <p className="font-semibold text-primary mb-1">Supported date varieties:</p>
+                  <p className="leading-relaxed">Ajwa, Amber, Kalmi, Mabroom, Mazafati, Rabbi, Sagai, Zahedi</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="mt-2 text-xs font-semibold text-primary hover:text-accent underline underline-offset-4 cursor-pointer transition-colors"
+                >
+                  Upload a different date image
+                </button>
               </div>
             )}
 
@@ -445,7 +846,6 @@ export default function AIClassifierDemo() {
             {/* Scanning State */}
             {scanning && (
               <div className="flex flex-col items-center justify-center py-8 text-center gap-6">
-                {/* Laser Scan Graphic */}
                 <div className="relative w-32 h-32 rounded-2xl bg-gradient-to-br from-primary/5 to-accent/5 flex items-center justify-center overflow-hidden border border-border/10">
                   <div className="absolute top-0 left-0 w-full h-[3px] bg-accent animate-scan-laser shadow-glow-accent" />
                   {uploadedImage ? (
@@ -491,52 +891,18 @@ export default function AIClassifierDemo() {
                   <p className="font-body text-[10px] text-accent font-bold uppercase tracking-wider">
                     Identified Variety
                   </p>
-                  <div className="flex items-end justify-between mt-1 flex-wrap gap-2">
+                  <div className="mt-1">
                     <h4 className="font-display font-bold text-2xl text-primary">
                       {classifiedResult.name}
                     </h4>
-                    {confidence !== null && (
-                      <span
-                        className={`font-body text-sm font-bold ${getConfidenceColor(confidence)}`}
-                      >
-                        {confidence.toFixed(1)}% confidence
-                      </span>
-                    )}
                   </div>
                   <p className="font-body text-xs text-foreground-muted mt-1">
                     Origin: {classifiedResult.origin}
                   </p>
                 </div>
 
-                {/* Probability Bars */}
-                {sortedProbs && (
-                  <div className="bg-background-alt/40 border border-border/8 rounded-2xl p-4">
-                    <div className="flex items-center gap-1.5 mb-3">
-                      <BarChart2 className="h-4 w-4 text-accent" />
-                      <p className="font-body text-[10px] font-bold uppercase tracking-wider text-foreground-muted">
-                        Top Class Probabilities
-                      </p>
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      {sortedProbs.map(([name, prob]) => (
-                        <div key={name} className="flex items-center gap-2">
-                          <span className="font-body text-[11px] text-primary w-16 shrink-0 truncate">
-                            {name}
-                          </span>
-                          <div className="flex-1 bg-border/15 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all duration-700 ${getBarColor(prob)}`}
-                              style={{ width: `${Math.min(prob, 100)}%` }}
-                            />
-                          </div>
-                          <span className="font-body text-[10px] text-foreground-muted w-10 text-right shrink-0">
-                            {prob.toFixed(1)}%
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                {/* Nutritional Table */}
+                <NutritionTable variety={classifiedResult.name} />
 
                 {/* Specs Grid */}
                 <div className="grid grid-cols-2 gap-3 font-body text-xs">
@@ -568,6 +934,9 @@ export default function AIClassifierDemo() {
                   </div>
                 </div>
 
+                {/* Health Recommendation Banner */}
+                {recommendation && <RecommendationBanner result={recommendation} />}
+
                 {/* Market Source */}
                 <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 text-[11px] font-body text-primary leading-relaxed">
                   <span className="font-bold">Market Source:</span>{" "}
@@ -578,7 +947,7 @@ export default function AIClassifierDemo() {
               </div>
             )}
 
-            {/* Completed but unknown variety (model returned a class not in DB) */}
+            {/* Completed but unknown variety */}
             {!scanning && scanCompleted && !classifiedResult && !error && (
               <div className="text-center py-10 flex flex-col items-center gap-3">
                 <AlertCircle className="h-8 w-8 text-accent" />

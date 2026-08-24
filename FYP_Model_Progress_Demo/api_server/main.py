@@ -20,6 +20,10 @@ import torch.nn as nn
 from torchvision import models, transforms
 from PIL import Image, UnidentifiedImageError
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from typing import Any
+from profile_store import save_profile, load_profile
 from fastapi.middleware.cors import CORSMiddleware
 
 # ---------------------------------------------------------------------------
@@ -211,6 +215,48 @@ async def health():
     }
 
 
+# ---------------------------------------------------------------------------
+# Non-Date Detection & Out-of-Distribution (OOD) Filtering
+# ---------------------------------------------------------------------------
+NON_DATE_CONFIDENCE_THRESHOLD = 45.0  # Threshold in percentage (0 - 100)
+
+
+def is_date_image(
+    probabilities: torch.Tensor,
+    confidence_pct: float,
+    entropy_threshold: float = 2.0,
+) -> tuple[bool, str | None]:
+    """
+    Determines whether the input image is a recognized date fruit.
+
+    Logic:
+    1. Confidence threshold: If top-1 confidence < 45%, the image is flagged as OOD / non-date.
+    2. Shannon entropy: High entropy indicates uniform uncertainty across all classes (non-date).
+    3. Extensibility: Replace or supplement with a dedicated binary classifier or CLIP zero-shot score.
+
+    Returns:
+        (is_date: bool, reason: str | None)
+    """
+    # 1. Top-1 Confidence Check
+    if confidence_pct < NON_DATE_CONFIDENCE_THRESHOLD:
+        return (
+            False,
+            f"Prediction confidence ({confidence_pct:.1f}%) is below the minimum date variety threshold ({NON_DATE_CONFIDENCE_THRESHOLD}%)."
+        )
+
+    # 2. Shannon Entropy Check (high entropy indicates uniform confusion / non-date)
+    probs_clamped = torch.clamp(probabilities, min=1e-7)
+    entropy = -torch.sum(probs_clamped * torch.log(probs_clamped)).item()
+
+    if entropy > entropy_threshold:
+        return (
+            False,
+            f"High prediction entropy detected ({entropy:.2f}). Features do not match date varieties."
+        )
+
+    return (True, None)
+
+
 @app.post("/classify")
 async def classify(image: UploadFile = File(...)):
     """
@@ -220,7 +266,9 @@ async def classify(image: UploadFile = File(...)):
         {
             "variety": "Ajwa",
             "confidence": 97.57,
-            "all_probabilities": { "Ajwa": 97.57, "Amber": 0.21, ... }
+            "all_probabilities": { "Ajwa": 97.57, "Amber": 0.21, ... },
+            "is_date": true,
+            "non_date_reason": null
         }
     """
     model: nn.Module = app_state.get("model")
@@ -256,8 +304,45 @@ async def classify(image: UploadFile = File(...)):
         for name, prob in zip(CLASS_NAMES, probabilities)
     }
 
+    # ── Non-date image detection / OOD check ───────────────────────────────
+    is_date, non_date_reason = is_date_image(probabilities, confidence_pct)
+
     return {
         "variety": predicted_class,
         "confidence": confidence_pct,
         "all_probabilities": all_probs,
+        "is_date": is_date,
+        "non_date_reason": non_date_reason,
     }
+
+
+# ---------------------------------------------------------------------------
+# Health Profile Endpoints
+# ---------------------------------------------------------------------------
+
+class UserProfile(BaseModel):
+    """Schema for the user health questionnaire."""
+    country: str = ""
+    diabetes: bool = False
+    hypertension: bool = False
+    anemia: bool = False
+    digestive_issues: bool = False
+    heart_disease: bool = False
+    kidney_disease: bool = False
+    obesity: bool = False
+
+
+@app.post("/profile", status_code=200)
+async def post_profile(profile: UserProfile):
+    """Save the user's health questionnaire answers to a local JSON file."""
+    save_profile(profile.model_dump())
+    return {"status": "saved"}
+
+
+@app.get("/profile")
+async def get_profile():
+    """Return the saved health questionnaire answers, or an empty profile if none exist."""
+    data = load_profile()
+    if data is None:
+        return JSONResponse(content={"exists": False})
+    return JSONResponse(content={"exists": True, **data})
