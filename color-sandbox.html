@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fruitelligence — Color Sandbox</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       🎨 COLOR PALETTE — EDIT THIS SECTION TO CHANGE COLORS
+       ============================================================
+       Change any value here and all components update instantly.
+       ============================================================ */
+    :root {
+      /* --- Primary Brand Color (buttons, headings, icons) --- */
+      --color-primary:        #1B4332;
+      --color-primary-hover:  #2D6A4F;
+      --color-primary-light:  #40916C;
+
+      /* --- Accent Color (highlights, badges, prices) --- */
+      --color-accent:         #BC6C25;
+      --color-accent-deep:    #7F4F24;
+
+      /* --- Secondary (cards, illustrations) --- */
+      --color-secondary:      #D4A373;
+      --color-secondary-alt:  #E9C46A;
+
+      /* --- Backgrounds --- */
+      --color-bg:             #FEFAE0;   /* main page background */
+      --color-bg-alt:         #FAEDCD;   /* alternate section background */
+      --color-surface:        #FFFFFF;   /* card backgrounds */
+
+      /* --- Text --- */
+      --color-text:           #1B1B1B;   /* body text */
+      --color-text-muted:     #5C5C5C;   /* secondary text */
+      --color-on-primary:     #FFFFFF;   /* text on primary buttons */
+
+      /* --- Borders --- */
+      --color-border:         #DDA15E;
+      --color-border-light:   #E8D5B7;
+
+      /* --- Status Colors (leave these alone usually) --- */
+      --color-success:        #16A34A;
+      --color-destructive:    #DC2626;
+
+      /* --- Dark Section Variants (e.g. Economic Impact section) --- */
+      --color-bg-dark:        #0D1F17;
+      --color-bg-dark-alt:    #132E20;
+      --color-text-dark:      #E8E0D4;
+      --color-text-dark-muted:#A89B8C;
+      --color-border-dark:    #2D5A3F;
+      --color-primary-dark:   #40916C;
+      --color-accent-dark:    #DDA15E;
+
+      /* --- Typography --- */
+      --font-display: 'Playfair Display', serif;
+      --font-body:    'Plus Jakarta Sans', sans-serif;
+
+      /* --- Shadows --- */
+      --shadow-sm: 0 1px 3px rgba(27,67,50,0.06);
+      --shadow-md: 0 4px 12px rgba(27,67,50,0.08);
+      --shadow-lg: 0 12px 24px rgba(27,67,50,0.10);
+    }
+    /* ============================================================
+       END OF COLOR PALETTE — do not edit below unless you know CSS
+       ============================================================ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .section { padding: 5rem 0; }
+    .section-alt { background-color: var(--color-bg-alt); }
+    .section-dark { background-color: var(--color-bg-dark); color: var(--color-text-dark); }
+
+    h1,h2,h3,h4 { font-family: var(--font-display); color: var(--color-primary); line-height: 1.2; }
+    .section-dark h1, .section-dark h2, .section-dark h3 { color: var(--color-primary-dark); }
+    .eyebrow { font-family: var(--font-body); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-accent); }
+    .section-dark .eyebrow { color: var(--color-accent-dark); }
+    .text-muted { color: var(--color-text-muted); }
+    .section-dark .text-muted { color: var(--color-text-dark-muted); }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background-color: var(--color-primary); color: var(--color-on-primary);
+      font-family: var(--font-body); font-weight: 600; font-size: 0.875rem;
+      padding: 0.75rem 1.5rem; border-radius: 12px; border: none; cursor: pointer;
+      box-shadow: var(--shadow-sm); text-decoration: none;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { background-color: var(--color-primary-hover); box-shadow: var(--shadow-md); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background-color: transparent; color: var(--color-primary);
+      font-family: var(--font-body); font-weight: 600; font-size: 0.875rem;
+      padding: 0.75rem 1.5rem; border-radius: 12px;
+      border: 1.5px solid var(--color-primary); cursor: pointer; text-decoration: none;
+      transition: background-color 0.2s;
+    }
+    .btn-secondary:hover { background-color: color-mix(in srgb, var(--color-primary) 6%, transparent); }
+
+    .badge { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-body); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.3rem 0.75rem; border-radius: 9999px; }
+    .badge-primary { background-color: color-mix(in srgb, var(--color-primary) 10%, transparent); color: var(--color-primary); border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent); }
+    .badge-accent { background-color: color-mix(in srgb, var(--color-accent) 12%, transparent); color: var(--color-accent-deep); border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent); }
+
+    /* Navbar */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background-color: color-mix(in srgb, var(--color-bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, var(--color-border) 15%, transparent); box-shadow: var(--shadow-sm); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .nav-logo { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; color: var(--color-primary); text-decoration: none; }
+    .nav-logo-icon { width: 36px; height: 36px; border-radius: 8px; background-color: color-mix(in srgb, var(--color-primary) 10%, transparent); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .nav-links { display: flex; gap: 0.25rem; }
+    .nav-link { font-family: var(--font-body); font-weight: 500; font-size: 0.875rem; color: var(--color-primary); text-decoration: none; padding: 0.5rem 0.875rem; border-radius: 8px; transition: background-color 0.2s; }
+    .nav-link:hover, .nav-link.active { background-color: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+    .nav-link.active { color: var(--color-accent); font-weight: 600; }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; min-height: 90vh; display: flex; align-items: center; padding-top: 5rem; background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg-alt) 100%); }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; padding: 5rem 0; }
+    .hero-h1 { font-size: clamp(2.5rem, 5vw, 3.75rem); line-height: 1.1; margin-bottom: 1.25rem; }
+    .hero-h1 .accent { color: var(--color-accent); }
+    .hero-h1 .light { color: var(--color-primary-light); }
+    .hero-sub { font-size: 1.05rem; color: var(--color-text-muted); max-width: 540px; margin-bottom: 2rem; }
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .hero-card { width: 100%; max-width: 420px; background: var(--color-surface); border-radius: 24px; border: 1px solid color-mix(in srgb, var(--color-border) 15%, transparent); box-shadow: var(--shadow-lg); padding: 1.5rem; }
+    .hero-card-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+    .hero-card-icon { width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--color-primary) 10%, transparent); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .hero-upload-zone { border: 2px dashed color-mix(in srgb, var(--color-border) 40%, transparent); border-radius: 16px; padding: 2rem; text-align: center; margin-bottom: 1rem; background: color-mix(in srgb, var(--color-bg-alt) 50%, transparent); }
+    .hero-result { background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 8%, transparent), color-mix(in srgb, var(--color-accent) 5%, transparent)); border: 1px solid color-mix(in srgb, var(--color-primary) 15%, transparent); border-radius: 16px; padding: 1rem; }
+    .hero-result-variety { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; color: var(--color-primary); }
+    .hero-result-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); margin-bottom: 0.25rem; }
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; }
+    .stat-item { background: var(--color-surface); border-radius: 10px; padding: 0.6rem 0.75rem; }
+    .stat-label { font-size: 0.65rem; color: var(--color-text-muted); }
+    .stat-value { font-size: 0.875rem; font-weight: 700; color: var(--color-primary); }
+
+    /* Demo */
+    .demo-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2rem; align-items: stretch; }
+    .demo-panel { background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-border) 12%, transparent); border-radius: 24px; padding: 2rem; box-shadow: var(--shadow-sm); }
+    .demo-panel h3 { font-size: 1.125rem; margin-bottom: 1.25rem; }
+    .upload-zone { border: 2px dashed color-mix(in srgb, var(--color-border) 35%, transparent); border-radius: 16px; padding: 3rem 1.5rem; text-align: center; cursor: pointer; background: color-mix(in srgb, var(--color-bg-alt) 30%, transparent); margin-bottom: 1.25rem; transition: border-color 0.2s, background 0.2s; }
+    .upload-icon-wrap { width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--color-primary) 10%, transparent); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.5rem; border: 1px solid color-mix(in srgb, var(--color-primary) 15%, transparent); }
+    .result-header { display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid color-mix(in srgb, var(--color-border) 10%, transparent); padding-bottom: 1rem; margin-bottom: 1.25rem; }
+    .variety-banner { background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 8%, transparent), color-mix(in srgb, var(--color-accent) 5%, transparent)); border: 1px solid color-mix(in srgb, var(--color-primary) 15%, transparent); border-radius: 16px; padding: 1.25rem; margin-bottom: 1rem; }
+    .variety-banner-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); margin-bottom: 0.25rem; }
+    .variety-banner-name { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; color: var(--color-primary); }
+    .nutrition-box { background: color-mix(in srgb, var(--color-bg-alt) 40%, transparent); border: 1px solid color-mix(in srgb, var(--color-border) 8%, transparent); border-radius: 16px; padding: 1rem; margin-bottom: 1rem; }
+    .nutrition-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 0.75rem; }
+    .nutrition-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; }
+    .nutrition-row { display: flex; justify-content: space-between; align-items: center; }
+    .nutrition-key { font-size: 0.7rem; color: var(--color-text-muted); }
+    .nutrition-val { font-size: 0.7rem; font-weight: 700; color: var(--color-primary); }
+    .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .spec-item { background: color-mix(in srgb, var(--color-bg-alt) 50%, transparent); border-radius: 12px; padding: 0.875rem; border: 1px solid color-mix(in srgb, var(--color-border) 6%, transparent); }
+    .spec-label { font-size: 0.7rem; color: var(--color-text-muted); margin-bottom: 0.25rem; }
+    .spec-value { font-size: 0.875rem; font-weight: 700; color: var(--color-accent); }
+    .spec-value-alt { font-size: 0.875rem; font-weight: 700; color: var(--color-primary); }
+    .health-banner { display: flex; align-items: flex-start; gap: 0.75rem; border-radius: 12px; border: 1px solid; padding: 0.75rem 1rem; font-size: 0.75rem; }
+    .health-banner.beneficial { background: color-mix(in srgb, var(--color-success) 8%, transparent); border-color: color-mix(in srgb, var(--color-success) 25%, transparent); color: var(--color-success); }
+
+    /* Bento */
+    .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto auto; gap: 1.25rem; }
+    .bento-item { background: var(--color-surface); border-radius: 20px; border: 1px solid color-mix(in srgb, var(--color-border) 12%, transparent); box-shadow: var(--shadow-sm); padding: 1.75rem; }
+    .bento-item.tall { grid-row: span 2; }
+    .bento-icon { width: 48px; height: 48px; border-radius: 12px; background: color-mix(in srgb, var(--color-primary) 10%, transparent); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 1rem; border: 1px solid color-mix(in srgb, var(--color-primary) 15%, transparent); }
+    .bento-title { font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 0.5rem; }
+    .bento-desc { font-size: 0.8rem; color: var(--color-text-muted); line-height: 1.6; }
+
+    /* Varieties */
+    .filter-row { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+    .filter-btn { font-family: var(--font-body); font-weight: 600; font-size: 0.75rem; padding: 0.5rem 1.125rem; border-radius: 9999px; border: 1.5px solid color-mix(in srgb, var(--color-border) 30%, transparent); background: transparent; cursor: pointer; color: var(--color-text-muted); transition: all 0.2s; }
+    .filter-btn.active { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+    .varieties-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    .variety-card { background: var(--color-surface); border-radius: 20px; border: 1px solid color-mix(in srgb, var(--color-border) 12%, transparent); box-shadow: var(--shadow-sm); overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; }
+    .variety-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .variety-img { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: linear-gradient(135deg, var(--color-bg-alt), var(--color-bg)); }
+    .variety-body { padding: 1rem; }
+    .variety-name { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .variety-price { font-size: 0.75rem; color: var(--color-accent); font-weight: 700; }
+    .badge-local { background: color-mix(in srgb, var(--color-primary) 12%, transparent); color: var(--color-primary); font-size: 0.6rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 9999px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .badge-imported { background: color-mix(in srgb, var(--color-accent) 12%, transparent); color: var(--color-accent-deep); font-size: 0.6rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 9999px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3rem; }
+    .stat-card { text-align: center; padding: 2rem 1rem; background: var(--color-bg-dark-alt); border: 1px solid var(--color-border-dark); border-radius: 20px; }
+    .stat-big { font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; color: var(--color-primary-dark); }
+    .stat-label-dark { font-size: 0.8rem; color: var(--color-text-dark-muted); margin-top: 0.25rem; }
+
+    /* Health */
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+    .tab { font-family: var(--font-body); font-weight: 600; font-size: 0.8rem; padding: 0.6rem 1.125rem; border-radius: 9999px; cursor: pointer; border: 1.5px solid color-mix(in srgb, var(--color-border) 25%, transparent); background: transparent; color: var(--color-text-muted); }
+    .tab.active { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+    .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .health-card { display: flex; gap: 1rem; padding: 1.25rem; background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-border) 12%, transparent); border-radius: 16px; }
+    .health-icon { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; background: color-mix(in srgb, var(--color-primary) 10%, transparent); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .health-title { font-weight: 700; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--color-primary); }
+    .health-desc { font-size: 0.75rem; color: var(--color-text-muted); }
+
+    /* Team */
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+    .team-card { background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-border) 12%, transparent); border-radius: 20px; padding: 1.75rem; text-align: center; box-shadow: var(--shadow-sm); }
+    .team-avatar { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1rem; background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light)); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; color: var(--color-on-primary); font-family: var(--font-display); font-weight: 700; }
+    .team-name { font-family: var(--font-display); font-size: 1rem; margin-bottom: 0.25rem; }
+    .team-role { font-size: 0.75rem; color: var(--color-text-muted); }
+
+    /* Timeline */
+    .timeline { position: relative; max-width: 640px; margin: 0 auto; padding: 1rem 0; }
+    .timeline::before { content: ''; position: absolute; left: 1.25rem; top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--color-border) 30%, transparent); }
+    .timeline-item { display: flex; gap: 1.5rem; margin-bottom: 1.75rem; }
+    .timeline-dot { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; position: relative; z-index: 1; }
+    .timeline-dot.done { background: var(--color-primary); color: var(--color-on-primary); }
+    .timeline-dot.active { background: var(--color-accent); color: var(--color-on-primary); }
+    .timeline-dot.pending { background: var(--color-surface); border: 2px solid color-mix(in srgb, var(--color-border) 40%, transparent); color: var(--color-text-muted); }
+    .timeline-title { font-weight: 700; font-size: 0.9rem; color: var(--color-primary); margin-bottom: 0.2rem; }
+    .timeline-desc { font-size: 0.75rem; color: var(--color-text-muted); }
+
+    /* Modal preview */
+    .modal-preview { background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-border) 10%, transparent); border-radius: 24px; max-width: 480px; margin: 0 auto; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem; border-bottom: 1px solid color-mix(in srgb, var(--color-border) 10%, transparent); }
+    .modal-icon-wrap { width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--color-primary) 10%, transparent); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .modal-title { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--color-primary); }
+    .modal-sub { font-size: 0.7rem; color: var(--color-text-muted); }
+    .modal-body { padding: 1.25rem 1.5rem; }
+    .toggle-item { display: flex; align-items: center; gap: 0.875rem; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 0.5rem; border: 1px solid; cursor: pointer; transition: all 0.15s; }
+    .toggle-item.on { border-color: color-mix(in srgb, var(--color-primary) 30%, transparent); background: color-mix(in srgb, var(--color-primary) 6%, transparent); }
+    .toggle-item.off { border-color: color-mix(in srgb, var(--color-border) 15%, transparent); background: color-mix(in srgb, var(--color-bg-alt) 30%, transparent); }
+    .toggle-pill { width: 36px; height: 20px; border-radius: 9999px; flex-shrink: 0; display: flex; align-items: center; padding: 2px; transition: background 0.2s; }
+    .toggle-pill.on { background: var(--color-primary); justify-content: flex-end; }
+    .toggle-pill.off { background: color-mix(in srgb, var(--color-border) 40%, transparent); justify-content: flex-start; }
+    .toggle-knob { width: 16px; height: 16px; border-radius: 50%; background: white; }
+    .toggle-label { font-size: 0.8rem; font-weight: 600; }
+    .toggle-hint { font-size: 0.7rem; color: var(--color-text-muted); }
+    .modal-footer { display: flex; gap: 0.75rem; padding: 1rem 1.5rem; border-top: 1px solid color-mix(in srgb, var(--color-border) 8%, transparent); }
+
+    /* Footer */
+    footer { background: var(--color-bg-dark); color: var(--color-text-dark); padding: 4rem 0 2rem; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+    .footer-logo { font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; color: var(--color-primary-dark); margin-bottom: 0.75rem; }
+    .footer-tagline { font-size: 0.8rem; color: var(--color-text-dark-muted); max-width: 280px; line-height: 1.7; }
+    .footer-heading { font-family: var(--font-body); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-accent-dark); margin-bottom: 1rem; }
+    .footer-link { display: block; font-size: 0.8rem; color: var(--color-text-dark-muted); text-decoration: none; margin-bottom: 0.5rem; }
+    .footer-bottom { border-top: 1px solid var(--color-border-dark); padding-top: 1.5rem; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--color-text-dark-muted); }
+
+    /* Section header */
+    .section-header { text-align: center; max-width: 680px; margin: 0 auto 4rem; }
+    .section-header h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin: 0.5rem 0 1rem; }
+    .section-header p { color: var(--color-text-muted); font-size: 0.9rem; }
+    .section-dark .section-header p { color: var(--color-text-dark-muted); }
+
+    /* Market comparison */
+    .market-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: center; }
+    .market-panel { border-radius: 20px; padding: 1.75rem; border: 1px solid; box-shadow: var(--shadow-sm); }
+    .market-panel.old { background: color-mix(in srgb, var(--color-destructive) 5%, var(--color-surface)); border-color: color-mix(in srgb, var(--color-destructive) 15%, transparent); }
+    .market-panel.new { background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)), color-mix(in srgb, var(--color-accent) 4%, var(--color-surface))); border-color: color-mix(in srgb, var(--color-primary) 18%, transparent); }
+    .market-vs { width: 48px; height: 48px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.875rem; }
+    .market-title { font-family: var(--font-display); font-size: 1rem; margin-bottom: 1rem; }
+    .chain-step { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.875rem; border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.8rem; font-weight: 500; background: color-mix(in srgb, var(--color-border) 8%, transparent); }
+    .chain-step.highlight { background: color-mix(in srgb, var(--color-primary) 8%, transparent); color: var(--color-primary); font-weight: 600; }
+
+    @media (max-width: 1024px) {
+      .hero-grid, .demo-grid, .bento-grid, .market-grid { grid-template-columns: 1fr; }
+      .varieties-grid, .team-grid, .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .bento-item.tall { grid-row: span 1; }
+      .market-vs { margin: 0 auto; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <div class="nav-logo-icon">🍂</div>
+        Fruitelligence
+      </a>
+      <div class="nav-links">
+        <a href="#hero" class="nav-link active">Home</a>
+        <a href="#varieties" class="nav-link">Varieties</a>
+        <a href="#economic" class="nav-link">Economic</a>
+        <a href="#health" class="nav-link">Health &amp; Uses</a>
+        <a href="#demos" class="nav-link">Demos</a>
+        <a href="#about" class="nav-link">About Us</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div style="position:absolute;width:500px;height:500px;top:10%;left:-10%;background:color-mix(in srgb,var(--color-primary) 6%,transparent);border-radius:50%;filter:blur(100px);pointer-events:none;"></div>
+    <div style="position:absolute;width:600px;height:600px;bottom:0;right:-12%;background:color-mix(in srgb,var(--color-secondary) 8%,transparent);border-radius:50%;filter:blur(120px);pointer-events:none;"></div>
+    <div class="container" style="position:relative;z-index:1;">
+      <div class="hero-grid">
+        <div>
+          <div style="margin-bottom:1.5rem;"><span class="badge badge-primary">🌱 Pioneering Agri-Tech Solutions</span></div>
+          <h1 class="hero-h1">
+            Digitizing the<br>
+            <span class="accent">Date Ecosystem</span><br>
+            <span class="light">From Palm Tree to Table</span>
+          </h1>
+          <p class="hero-sub">Fruitelligence connects local Pakistani orchards directly to buyers. Our platform introduces AI quality classification, geo-tagged palm tree digitization, and transaction transparency to eliminate middleman exploitation.</p>
+          <div class="hero-cta">
+            <a href="#varieties" class="btn-primary">🌴 Explore Varieties</a>
+            <a href="#demos" class="btn-secondary">▶ Watch Demo</a>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;">
+          <div class="hero-card">
+            <div class="hero-card-header">
+              <div class="hero-card-icon">🤖</div>
+              <div>
+                <div style="font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--color-primary);">AI Classifier</div>
+                <div style="font-size:0.75rem;color:var(--color-text-muted);">ResNet-50 · 98.7% accuracy</div>
+              </div>
+            </div>
+            <div class="hero-upload-zone">
+              <div style="font-size:2rem;margin-bottom:0.5rem;">📷</div>
+              <div style="font-weight:600;color:var(--color-primary);font-size:0.875rem;">Drag &amp; drop a date image</div>
+              <div style="color:var(--color-text-muted);font-size:0.75rem;margin-top:0.25rem;">or click to browse</div>
+            </div>
+            <div class="hero-result">
+              <div class="hero-result-label">Identified Variety</div>
+              <div class="hero-result-variety">Ajwa</div>
+              <div class="stat-row">
+                <div class="stat-item"><div class="stat-label">Price Range</div><div class="stat-value">PKR 900–4,000</div></div>
+                <div class="stat-item"><div class="stat-label">Texture</div><div class="stat-value">Dense &amp; soft</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI DEMO -->
+  <section class="section section-alt" id="demos">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Interactive Demonstration</div>
+        <h2>AI Date Variety Classifier</h2>
+        <p>Upload an image of a date fruit and our ResNet-50 model will identify the variety with 98.7% accuracy.</p>
+      </div>
+      <div class="demo-grid">
+        <div class="demo-panel">
+          <h3>Upload Date Image</h3>
+          <div class="upload-zone">
+            <div class="upload-icon-wrap">📤</div>
+            <div style="font-weight:600;color:var(--color-primary);font-size:0.875rem;">Drag &amp; drop an image</div>
+            <div style="color:var(--color-text-muted);font-size:0.75rem;margin-top:0.25rem;">or click to browse — JPG, PNG, WebP</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;margin-top:1.25rem;">
+            <a href="#" class="btn-primary" style="justify-content:center;">🔍 Classify Date Variety</a>
+            <a href="#" class="btn-secondary" style="justify-content:center;">👤 Set Health Profile</a>
+          </div>
+          <p style="text-align:center;font-size:0.65rem;color:var(--color-text-muted);margin-top:0.75rem;">ResNet-50 · Fold 2 · 98.7% validation accuracy</p>
+        </div>
+        <div class="demo-panel">
+          <div class="result-header">
+            <span style="color:var(--color-success);font-size:1.25rem;">✅</span>
+            <div>
+              <div style="font-family:var(--font-display);font-size:1.125rem;font-weight:700;color:var(--color-primary);">Classification Report</div>
+              <div style="font-size:0.7rem;color:var(--color-text-muted);">ResNet-50 Fold 2 — 98.7% validation accuracy</div>
+            </div>
+          </div>
+          <div class="variety-banner">
+            <div class="variety-banner-label">Identified Variety</div>
+            <div class="variety-banner-name">Ajwa</div>
+            <div style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.2rem;">Origin: Saudi Arabia</div>
+          </div>
+          <div class="nutrition-box">
+            <div class="nutrition-label">Nutritional Values · per 100 g</div>
+            <div class="nutrition-grid">
+              <div class="nutrition-row"><span class="nutrition-key">Energy</span><span class="nutrition-val">277 kcal</span></div>
+              <div class="nutrition-row"><span class="nutrition-key">Carbohydrates</span><span class="nutrition-val">75 g</span></div>
+              <div class="nutrition-row"><span class="nutrition-key">Total Sugars</span><span class="nutrition-val">74.3 g</span></div>
+              <div class="nutrition-row"><span class="nutrition-key">Fiber</span><span class="nutrition-val">8.26 g</span></div>
+              <div class="nutrition-row"><span class="nutrition-key">Protein</span><span class="nutrition-val">2.91 g</span></div>
+              <div class="nutrition-row"><span class="nutrition-key">Fat</span><span class="nutrition-val">0.47 g</span></div>
+              <div class="nutrition-row"><span class="nutrition-key">Potassium</span><span class="nutrition-val">476 mg</span></div>
+              <div class="nutrition-row"><span class="nutrition-key">Iron</span><span class="nutrition-val">0.15 mg</span></div>
+            </div>
+          </div>
+          <div class="spec-grid">
+            <div class="spec-item"><div class="spec-label">Market Price Range</div><div class="spec-value">PKR 900–4,000 / kg</div></div>
+            <div class="spec-item"><div class="spec-label">Texture Profile</div><div class="spec-value-alt">Dense &amp; soft</div></div>
+          </div>
+          <div class="health-banner beneficial">
+            <span>💚</span>
+            <div><strong>Recommended for heart disease</strong> — very low fat (0.12–0.51 g) and traditionally associated with heart health.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEALTH PROFILE MODAL PREVIEW -->
+  <section class="section" id="profile">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Personalization</div>
+        <h2>Health Profile</h2>
+        <p>Your health conditions are stored locally and used to generate personalised recommendations.</p>
+      </div>
+      <div class="modal-preview">
+        <div class="modal-header">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div class="modal-icon-wrap">👤</div>
+            <div><div class="modal-title">Health Questionnaire</div><div class="modal-sub">Personalises AI date recommendations (FYP-Work.docx)</div></div>
+          </div>
+          <span style="color:var(--color-text-muted);cursor:pointer;">✕</span>
+        </div>
+        <div class="modal-body">
+          <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--color-accent);margin-bottom:0.75rem;">Health Assessment (5 Questions)</div>
+          
+          <div class="toggle-item on" style="flex-direction:column;align-items:stretch;gap:0.5rem;">
+            <div>
+              <div class="toggle-label" style="color:var(--color-primary);font-weight:700;">Q1 — Blood Sugar (Diabetes)</div>
+              <div class="toggle-hint">Have you been diagnosed with diabetes or high blood sugar?</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:0.35rem;border-top:1px solid color-mix(in srgb,var(--color-border) 10%,transparent);padding-top:0.4rem;">
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">No</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">Not sure</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:var(--color-primary);color:var(--color-on-primary);font-weight:700;">Yes</span>
+            </div>
+          </div>
+
+          <div class="toggle-item on" style="flex-direction:column;align-items:stretch;gap:0.5rem;">
+            <div>
+              <div class="toggle-label" style="color:var(--color-primary);font-weight:700;">Q2 — Blood Pressure (Hypertension)</div>
+              <div class="toggle-hint">Have you been diagnosed with hypertension or high blood pressure?</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:0.35rem;border-top:1px solid color-mix(in srgb,var(--color-border) 10%,transparent);padding-top:0.4rem;">
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">No</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">Not sure</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:var(--color-primary);color:var(--color-on-primary);font-weight:700;">Yes</span>
+            </div>
+          </div>
+
+          <div class="toggle-item off" style="flex-direction:column;align-items:stretch;gap:0.5rem;">
+            <div>
+              <div class="toggle-label" style="color:var(--color-text-muted);font-weight:700;">Q3 — Iron Deficiency (Anemia)</div>
+              <div class="toggle-hint">Have you been diagnosed with iron-deficiency anemia or low iron?</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:0.35rem;border-top:1px solid color-mix(in srgb,var(--color-border) 10%,transparent);padding-top:0.4rem;">
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:color-mix(in srgb,var(--color-border) 25%,transparent);color:var(--color-text);font-weight:700;">No</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">Not sure</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">Yes</span>
+            </div>
+          </div>
+
+          <div class="toggle-item on" style="flex-direction:column;align-items:stretch;gap:0.5rem;">
+            <div>
+              <div class="toggle-label" style="color:var(--color-primary);font-weight:700;">Q4 — Constipation / Inadequate Fiber</div>
+              <div class="toggle-hint">Do you currently experience constipation or irregular bowel movements?</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:0.35rem;border-top:1px solid color-mix(in srgb,var(--color-border) 10%,transparent);padding-top:0.4rem;">
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">No</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">Not sure</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:var(--color-primary);color:var(--color-on-primary);font-weight:700;">Yes</span>
+            </div>
+          </div>
+
+          <div class="toggle-item off" style="flex-direction:column;align-items:stretch;gap:0.5rem;">
+            <div>
+              <div class="toggle-label" style="color:var(--color-text-muted);font-weight:700;">Q5 — Weight Management</div>
+              <div class="toggle-hint">Are you currently trying to manage, reduce, or maintain body weight?</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:0.35rem;border-top:1px solid color-mix(in srgb,var(--color-border) 10%,transparent);padding-top:0.4rem;">
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">No</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:color-mix(in srgb,var(--color-border) 25%,transparent);color:var(--color-text);font-weight:700;">Not sure</span>
+              <span style="font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:8px;background:transparent;color:var(--color-text-muted);">Yes</span>
+            </div>
+          </div>
+
+          <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--color-accent);margin-top:1.25rem;margin-bottom:0.5rem;">🌐 Q6 — Where are you from?</div>
+          <select style="width:100%;background:color-mix(in srgb,var(--color-bg-alt) 50%,transparent);border:1px solid color-mix(in srgb,var(--color-border) 20%,transparent);border-radius:12px;padding:0.65rem 1rem;font-family:var(--font-body);font-size:0.875rem;color:var(--color-text);margin-bottom:0.5rem;">
+            <option>Pakistan</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <a href="#" class="btn-secondary" style="flex:1;justify-content:center;">Cancel</a>
+          <a href="#" class="btn-primary" style="flex:1;justify-content:center;">Save Answers</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENTO FEATURES -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Platform Features</div>
+        <h2>Everything Dates, Digitized</h2>
+        <p>From AI-powered classification to geo-tagged farm traceability — all in one platform.</p>
+      </div>
+      <div class="bento-grid">
+        <div class="bento-item tall">
+          <div class="bento-icon">🤖</div>
+          <div class="bento-title">AI Variety Classifier</div>
+          <div class="bento-desc">Upload any date photo and get instant variety identification with nutritional data and market pricing — powered by ResNet-50 at 98.7% accuracy.</div>
+          <div style="margin-top:1.5rem;padding:1rem;background:color-mix(in srgb,var(--color-primary) 6%,transparent);border-radius:12px;border:1px solid color-mix(in srgb,var(--color-primary) 12%,transparent);">
+            <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-accent);">Sample Result</div>
+            <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--color-primary);margin:0.25rem 0;">Mazafati</div>
+            <div style="font-size:0.75rem;color:var(--color-text-muted);">Origin: Iran · PKR 500–800/kg</div>
+          </div>
+        </div>
+        <div class="bento-item">
+          <div class="bento-icon">🛒</div>
+          <div class="bento-title">Direct Marketplace</div>
+          <div class="bento-desc">Farmers connect directly with buyers, bypassing costly middlemen.</div>
+        </div>
+        <div class="bento-item">
+          <div class="bento-icon">🌿</div>
+          <div class="bento-title">Variety Database</div>
+          <div class="bento-desc">8 verified varieties with nutritional profiles and origin traceability.</div>
+        </div>
+        <div class="bento-item">
+          <div class="bento-icon">🗺️</div>
+          <div class="bento-title">Tree GIS Tracking</div>
+          <div class="bento-desc">Geo-tagged palm tree digitization with QR-linked yield records.</div>
+        </div>
+        <div class="bento-item">
+          <div class="bento-icon">📊</div>
+          <div class="bento-title">Export Analytics</div>
+          <div class="bento-desc">Real-time market intelligence with demand forecasting for exporters.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VARIETIES -->
+  <section class="section" id="varieties">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Date Varieties</div>
+        <h2>Pakistan's Finest Date Varieties</h2>
+        <p>Sourced from the Karachi Dates Market Survey across Water Pump Market and Empress Market.</p>
+      </div>
+      <div class="filter-row">
+        <button class="filter-btn active">All Varieties</button>
+        <button class="filter-btn">🇵🇰 Local</button>
+        <button class="filter-btn">🌍 Imported</button>
+      </div>
+      <div class="varieties-grid">
+        <div class="variety-card">
+          <div class="variety-img">🫒</div>
+          <div class="variety-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;"><div class="variety-name">Ajwa</div><span class="badge-imported">Saudi</span></div>
+            <div class="variety-price">PKR 900 – 4,000 / kg</div>
+            <div style="font-size:0.7rem;color:var(--color-text-muted);margin-top:0.4rem;">Dense &amp; soft • Rich flavor</div>
+          </div>
+        </div>
+        <div class="variety-card">
+          <div class="variety-img">🟤</div>
+          <div class="variety-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;"><div class="variety-name">Rabbi</div><span class="badge-local">Local</span></div>
+            <div class="variety-price">PKR 650 – 1,200 / kg</div>
+            <div style="font-size:0.7rem;color:var(--color-text-muted);margin-top:0.4rem;">Medium-soft • Mild sweet</div>
+          </div>
+        </div>
+        <div class="variety-card">
+          <div class="variety-img">⚫</div>
+          <div class="variety-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;"><div class="variety-name">Mazafati</div><span class="badge-imported">Iran</span></div>
+            <div class="variety-price">PKR 500 – 800 / kg</div>
+            <div style="font-size:0.7rem;color:var(--color-text-muted);margin-top:0.4rem;">Soft &amp; moist • Dark brown</div>
+          </div>
+        </div>
+        <div class="variety-card">
+          <div class="variety-img">🟡</div>
+          <div class="variety-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;"><div class="variety-name">Zahedi</div><span class="badge-imported">Iran</span></div>
+            <div class="variety-price">PKR 400 – 800 / kg</div>
+            <div style="font-size:0.7rem;color:var(--color-text-muted);margin-top:0.4rem;">Semi-dry &amp; firm • Light golden</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ECONOMIC (dark) -->
+  <section class="section section-dark" id="economic">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Economic Footprint</div>
+        <h2>Pakistan's Date Industry</h2>
+        <p class="text-muted">A multi-hundred million dollar export industry with enormous untapped potential.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-big">$500M+</div><div class="stat-label-dark">Annual Export Value</div></div>
+        <div class="stat-card"><div class="stat-big">1.2M</div><div class="stat-label-dark">Metric Tonnes / Year</div></div>
+        <div class="stat-card"><div class="stat-big">3rd</div><div class="stat-label-dark">Largest Producer Globally</div></div>
+        <div class="stat-card"><div class="stat-big">40%</div><div class="stat-label-dark">Lost to Middlemen</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEALTH -->
+  <section class="section" id="health">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Nutritional Science</div>
+        <h2>Health &amp; Industrial Uses</h2>
+        <p>Dates are a nutritional powerhouse with applications across health, food, and industry.</p>
+      </div>
+      <div class="tabs">
+        <button class="tab active">❤️ Health Benefits</button>
+        <button class="tab">🧪 Nutritional Profile</button>
+        <button class="tab">🏭 Industrial Uses</button>
+      </div>
+      <div class="health-grid">
+        <div class="health-card"><div class="health-icon">💪</div><div><div class="health-title">Natural Energy</div><div class="health-desc">High natural sugar content provides quick, sustained energy release.</div></div></div>
+        <div class="health-card"><div class="health-icon">🫀</div><div><div class="health-title">Heart Health</div><div class="health-desc">Low fat content and antioxidants support cardiovascular health.</div></div></div>
+        <div class="health-card"><div class="health-icon">🦴</div><div><div class="health-title">Bone Strength</div><div class="health-desc">Calcium and magnesium support bone density and muscle function.</div></div></div>
+        <div class="health-card"><div class="health-icon">🩸</div><div><div class="health-title">Iron &amp; Anemia</div><div class="health-desc">Zahedi and Mazafati varieties support red blood cell production.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKETPLACE -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Market Disruption</div>
+        <h2>Eliminating the Middleman</h2>
+        <p>Direct farm-to-buyer connections built into the platform.</p>
+      </div>
+      <div class="market-grid">
+        <div class="market-panel old">
+          <div class="market-title">❌ Traditional Chain</div>
+          <div class="chain-step">🌴 Farmer</div>
+          <div class="chain-step">🏪 Local Middleman</div>
+          <div class="chain-step">🚛 Regional Wholesaler</div>
+          <div class="chain-step">🏬 Retailer</div>
+          <div class="chain-step highlight">🛒 Buyer → pays 2.5× more</div>
+        </div>
+        <div class="market-vs">VS</div>
+        <div class="market-panel new">
+          <div class="market-title">✅ Fruitelligence</div>
+          <div class="chain-step highlight">🌴 Farmer → verified &amp; classified</div>
+          <div class="chain-step">📱 Platform (AI + Logistics)</div>
+          <div class="chain-step highlight">🛒 Buyer → fair price, traceable</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">The Team</div>
+        <h2>Meet the Builders</h2>
+        <p>Final Year Project — FAST-NUCES, Karachi</p>
+      </div>
+      <div class="team-grid">
+        <div class="team-card"><div class="team-avatar">AK</div><div class="team-name">Arslan Khan</div><div class="team-role">AI / ML Engineer</div></div>
+        <div class="team-card"><div class="team-avatar">MR</div><div class="team-name">Muhammad Raza</div><div class="team-role">Frontend Developer</div></div>
+        <div class="team-card"><div class="team-avatar">SA</div><div class="team-name">Sara Ahmed</div><div class="team-role">Backend Developer</div></div>
+        <div class="team-card"><div class="team-avatar">FH</div><div class="team-name">Fatima Hassan</div><div class="team-role">Data Analyst</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Project Timeline</div>
+        <h2>Development Roadmap</h2>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item"><div class="timeline-dot done">✓</div><div><div class="timeline-title">Dataset Collection &amp; Model Training</div><div class="timeline-desc">Assembled date fruit dataset, trained ResNet-50 with 98.7% accuracy.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot done">✓</div><div><div class="timeline-title">FastAPI Inference Backend</div><div class="timeline-desc">Deployed on Render with OOD detection and health-check endpoints.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot active">▶</div><div><div class="timeline-title">Frontend Web App</div><div class="timeline-desc">Next.js 16 app with classifier, health profiling, and personalized recommendations.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot pending">○</div><div><div class="timeline-title">GIS Palm Tree Tracking</div><div class="timeline-desc">QR-tagged tree digitization and geo-mapping layer.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot pending">○</div><div><div class="timeline-title">Marketplace Launch</div><div class="timeline-desc">Farmer-to-buyer direct listing and escrow payment system.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">🍂 Fruitelligence</div>
+          <div class="footer-tagline">Digitizing Pakistan's date industry from palm tree to table through AI, GIS, and direct marketplace technology.</div>
+        </div>
+        <div>
+          <div class="footer-heading">Platform</div>
+          <a href="#" class="footer-link">AI Classifier</a>
+          <a href="#" class="footer-link">Variety Gallery</a>
+          <a href="#" class="footer-link">Marketplace</a>
+          <a href="#" class="footer-link">Tree Tracking</a>
+        </div>
+        <div>
+          <div class="footer-heading">Project</div>
+          <a href="#" class="footer-link">About the Team</a>
+          <a href="#" class="footer-link">Roadmap</a>
+          <a href="#" class="footer-link">GitHub</a>
+          <a href="#" class="footer-link">FAST-NUCES</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 Fruitelligence · FYP, FAST-NUCES Karachi</span>
+        <span>Privacy Policy · Terms of Use</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

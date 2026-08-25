@@ -64,6 +64,8 @@ export function checkNonDateImage(
   allProbabilities?: Record<string, number> | null,
   apiResponse?: ClassifyApiResponse
 ): NonDateCheckResult {
+  // Non-date checking logic commented out as requested
+  /*
   if (apiResponse?.is_date === false || apiResponse?.error === "non_date") {
     return {
       isNonDate: true,
@@ -98,6 +100,7 @@ export function checkNonDateImage(
       }
     }
   }
+  */
 
   return { isNonDate: false };
 }
@@ -619,7 +622,13 @@ export default function AIClassifierDemo() {
       <HealthProfileModal
         isOpen={profileModalOpen}
         onClose={() => setProfileModalOpen(false)}
-        onSaved={(profile) => setUserProfile(profile)}
+        onSaved={(profile) => {
+          setUserProfile(profile);
+          if (classifiedResult) {
+            const rec = getRecommendation(classifiedResult.name, profile);
+            setRecommendation(rec);
+          }
+        }}
       />
 
       <Container>

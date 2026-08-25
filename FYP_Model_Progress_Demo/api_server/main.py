@@ -237,6 +237,8 @@ def is_date_image(
     Returns:
         (is_date: bool, reason: str | None)
     """
+    # Non-date checking logic commented out as requested
+    """
     # 1. Top-1 Confidence Check
     if confidence_pct < NON_DATE_CONFIDENCE_THRESHOLD:
         return (
@@ -253,6 +255,7 @@ def is_date_image(
             False,
             f"High prediction entropy detected ({entropy:.2f}). Features do not match date varieties."
         )
+    """
 
     return (True, None)
 
@@ -321,15 +324,13 @@ async def classify(image: UploadFile = File(...)):
 # ---------------------------------------------------------------------------
 
 class UserProfile(BaseModel):
-    """Schema for the user health questionnaire."""
+    """Schema for the user health questionnaire (FYP-Work.docx)."""
     country: str = ""
     diabetes: bool = False
     hypertension: bool = False
     anemia: bool = False
-    digestive_issues: bool = False
-    heart_disease: bool = False
-    kidney_disease: bool = False
-    obesity: bool = False
+    constipation: bool = False
+    weight_management: bool = False
 
 
 @app.post("/profile", status_code=200)

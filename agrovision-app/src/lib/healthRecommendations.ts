@@ -1,11 +1,11 @@
 /**
  * healthRecommendations.ts
  *
- * Pure lookup table + utility function for generating a personalized
- * single-line health recommendation after a date is classified.
+ * Lookup table and utility functions for generating personalized health
+ * recommendations after a date variety is classified.
  *
- * Rules are based on the nutritional data from:
- *   Fruitelligence_Final_Nutritional_Table.xlsx
+ * Mappings and nutritional justifications are derived directly from:
+ *   Dates info/FYP-Work.docx (Final Health Problem → Date Mapping & Master Mapping)
  */
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -18,10 +18,8 @@ export interface UserProfile {
   diabetes?: boolean;
   hypertension?: boolean;
   anemia?: boolean;
-  digestive_issues?: boolean;
-  heart_disease?: boolean;
-  kidney_disease?: boolean;
-  obesity?: boolean;
+  constipation?: boolean;
+  weight_management?: boolean;
 }
 
 export type RecommendationStatus = "beneficial" | "not_recommended" | "neutral";
@@ -32,90 +30,91 @@ export interface RecommendationResult {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Rules
+// Condition Rules (FYP-Work.docx Master Mapping)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Each rule: if the user has this condition AND the classified variety is in
- * 'beneficial' list → show green banner.
- * If in 'not_recommended' list → show red banner.
- * If in neither → no banner for this condition.
- */
 interface ConditionRule {
-  label: string;              // human-readable condition name
-  beneficial: string[];       // variety names that are beneficial
-  not_recommended: string[];  // variety names to avoid
-  beneficial_reason: string;  // short nutritional reason
-  avoid_reason: string;       // short nutritional reason
+  label: string;              // Human-readable condition name
+  beneficial: string[];       // Varieties classified as Favorable (🟢)
+  not_recommended: string[];  // Varieties classified as Less Favorable (🔴)
+  neutral: string[];          // Varieties classified as Neutral (⚪)
+  beneficial_reason: string;  // Nutritional justification for favorable
+  avoid_reason: string;       // Nutritional justification for less favorable
+  neutral_reason?: string;    // Nutritional justification for neutral
 }
 
-const HEALTH_RULES: Record<string, ConditionRule> = {
+export const HEALTH_RULES: Record<
+  keyof Omit<UserProfile, "exists" | "country">,
+  ConditionRule
+> = {
   diabetes: {
-    label: "Diabetes",
-    beneficial: [],
-    not_recommended: ["Amber", "Rabbi", "Sagai"],
-    beneficial_reason: "",
-    avoid_reason: "very high total sugars (78–80 g) — consume with caution",
+    label: "Diabetes / Blood-Glucose Management",
+    beneficial: ["Zahedi"],
+    not_recommended: ["Ajwa", "Amber", "Kalmi", "Mabroom", "Mazafati", "Rabbi", "Sagai"],
+    neutral: [],
+    beneficial_reason:
+      "lower total sugar and carbohydrate profile, making it the most suitable choice for blood-glucose regulation",
+    avoid_reason:
+      "high in total sugars and carbohydrates — consume with portion control to prevent glucose spikes",
   },
   hypertension: {
-    label: "Hypertension",
-    beneficial: ["Mazafati", "Zahedi", "Mabroom"],
-    not_recommended: ["Mazafati", "Zahedi"], // high sodium varieties flagged separately below
-    beneficial_reason: "high potassium (943–966 mg) supports healthy blood pressure",
-    avoid_reason: "elevated sodium (129–135 mg) may raise blood pressure",
+    label: "High Blood Pressure (Hypertension)",
+    beneficial: ["Sagai", "Amber"],
+    not_recommended: ["Ajwa", "Kalmi"],
+    neutral: ["Mabroom", "Mazafati", "Zahedi", "Rabbi"],
+    beneficial_reason:
+      "rich in potassium and low in sodium, supporting healthy blood pressure regulation",
+    avoid_reason:
+      "higher sodium concentration or less optimal potassium-to-sodium ratio for blood pressure",
+    neutral_reason:
+      "moderate electrolyte balance with no specific blood pressure concern",
   },
   anemia: {
-    label: "Anemia",
-    beneficial: ["Zahedi", "Mazafati", "Sagai"],
-    not_recommended: [],
-    beneficial_reason: "rich in iron (1–3 mg per 100 g) to support red blood cell production",
-    avoid_reason: "",
+    label: "Iron-Deficiency Anemia",
+    beneficial: ["Sagai", "Zahedi", "Amber", "Kalmi", "Mabroom", "Mazafati"],
+    not_recommended: ["Ajwa", "Rabbi"],
+    neutral: [],
+    beneficial_reason:
+      "good dietary iron content to support hemoglobin and red blood cell production",
+    avoid_reason:
+      "lower iron content relative to other date varieties",
   },
-  digestive_issues: {
-    label: "Digestive Issues",
-    beneficial: ["Zahedi", "Sagai", "Ajwa"],
-    not_recommended: [],
-    beneficial_reason: "high dietary fiber (8–12 g) aids digestion and gut health",
-    avoid_reason: "",
+  constipation: {
+    label: "Constipation / Inadequate Fiber",
+    beneficial: ["Sagai", "Zahedi", "Ajwa", "Amber", "Mabroom", "Mazafati"],
+    not_recommended: ["Kalmi", "Rabbi"],
+    neutral: [],
+    beneficial_reason:
+      "high dietary fiber content promotes healthy digestion and regular bowel movements",
+    avoid_reason:
+      "lower dietary fiber content compared to other varieties",
   },
-  heart_disease: {
-    label: "Heart Disease",
-    beneficial: ["Ajwa", "Amber", "Kalmi"],
-    not_recommended: [],
-    beneficial_reason: "very low fat (0.12–0.51 g) and traditionally associated with heart health",
-    avoid_reason: "",
-  },
-  kidney_disease: {
-    label: "Kidney Disease",
-    beneficial: [],
-    not_recommended: ["Mazafati", "Zahedi"],
-    beneficial_reason: "",
-    avoid_reason: "very high potassium (943–966 mg) and sodium (129–135 mg) can stress kidneys",
-  },
-  obesity: {
+  weight_management: {
     label: "Weight Management",
-    beneficial: ["Ajwa", "Kalmi"],
-    not_recommended: ["Zahedi", "Rabbi"],
-    beneficial_reason: "lower fat and moderate calorie content (277–282 kcal) compared to other varieties",
-    avoid_reason: "higher calorie density (314–323 kcal) — less suitable for weight management",
+    beneficial: ["Mazafati"],
+    not_recommended: ["Ajwa", "Amber", "Kalmi", "Sagai", "Zahedi", "Rabbi"],
+    neutral: ["Mabroom"],
+    beneficial_reason:
+      "lowest caloric and carbohydrate density on a fresh-weight basis, optimal for calorie control",
+    avoid_reason:
+      "higher calorie and carbohydrate density — consume in smaller portions when managing weight",
+    neutral_reason:
+      "moderate calorie and sugar profile for weight management",
   },
 };
 
-// Sodium-specifically: Mazafati (129 mg) and Zahedi (135 mg) are high-sodium,
-// so for hypertension they're actually NOT recommended despite high potassium.
-// Override: remove them from beneficial and keep in not_recommended for hypertension.
-HEALTH_RULES.hypertension.beneficial = ["Mabroom", "Sagai", "Kalmi", "Rabbi"];
-
 // ─────────────────────────────────────────────────────────────────────────────
-// Main function
+// Recommendation Engine
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Given a classified variety name and the user's saved health profile,
- * return a recommendation status and a short reason string.
+ * return a recommendation status and a concise nutritional reason string.
  *
- * Priority: not_recommended > beneficial > neutral
- * (A contraindication always wins over a benefit.)
+ * Priority order:
+ * 1. Contraindications (not_recommended / 🔴)
+ * 2. Beneficial recommendations (beneficial / 🟢)
+ * 3. Neutral feedback (neutral / ⚪)
  */
 export function getRecommendation(
   variety: string,
@@ -124,52 +123,60 @@ export function getRecommendation(
   if (!profile || !profile.exists) {
     return {
       status: "neutral",
-      reason:
-        "Add your health profile for personalised feedback on this date variety.",
+      reason: "Add your health profile for personalised feedback on this date variety.",
     };
   }
 
-  const profileKeys: Array<keyof typeof HEALTH_RULES> = [
+  const conditionKeys: Array<keyof typeof HEALTH_RULES> = [
     "diabetes",
     "hypertension",
     "anemia",
-    "digestive_issues",
-    "heart_disease",
-    "kidney_disease",
-    "obesity",
+    "constipation",
+    "weight_management",
   ];
 
-  // Check for contraindications first
-  for (const key of profileKeys) {
-    const conditionActive = profile[key as keyof UserProfile] as boolean | undefined;
-    if (!conditionActive) continue;
-
-    const rule = HEALTH_RULES[key];
-    if (rule.not_recommended.includes(variety)) {
-      return {
-        status: "not_recommended",
-        reason: `Less beneficial for ${rule.label.toLowerCase()} — ${rule.avoid_reason}.`,
-      };
+  // 1. Check for contraindications (Less Favorable) first
+  for (const key of conditionKeys) {
+    if (profile[key]) {
+      const rule = HEALTH_RULES[key];
+      if (rule.not_recommended.includes(variety)) {
+        return {
+          status: "not_recommended",
+          reason: `Less favorable for ${rule.label.toLowerCase()} — ${rule.avoid_reason}.`,
+        };
+      }
     }
   }
 
-  // Then check for benefits
-  for (const key of profileKeys) {
-    const conditionActive = profile[key as keyof UserProfile] as boolean | undefined;
-    if (!conditionActive) continue;
-
-    const rule = HEALTH_RULES[key];
-    if (rule.beneficial.includes(variety)) {
-      return {
-        status: "beneficial",
-        reason: `Recommended for ${rule.label.toLowerCase()} — ${rule.beneficial_reason}.`,
-      };
+  // 2. Check for beneficial matches (Favorable)
+  for (const key of conditionKeys) {
+    if (profile[key]) {
+      const rule = HEALTH_RULES[key];
+      if (rule.beneficial.includes(variety)) {
+        return {
+          status: "beneficial",
+          reason: `Recommended for ${rule.label.toLowerCase()} — ${rule.beneficial_reason}.`,
+        };
+      }
     }
   }
 
-  // No active condition matched this variety
+  // 3. Check for neutral matches with a specific condition note
+  for (const key of conditionKeys) {
+    if (profile[key]) {
+      const rule = HEALTH_RULES[key];
+      if (rule.neutral.includes(variety) && rule.neutral_reason) {
+        return {
+          status: "neutral",
+          reason: `Neutral for ${rule.label.toLowerCase()} — ${rule.neutral_reason}.`,
+        };
+      }
+    }
+  }
+
+  // 4. Default neutral when profile is set but no active conditions apply
   return {
     status: "neutral",
-    reason: "No specific health concerns found for this variety based on your profile.",
+    reason: "No specific health concerns found for this variety based on your selected profile.",
   };
 }
