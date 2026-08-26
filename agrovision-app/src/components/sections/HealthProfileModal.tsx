@@ -101,6 +101,8 @@ export default function HealthProfileModal({
     const loadProfile = async () => {
       setLoading(true);
       try {
+        // Data loading from storage/backend commented out as requested
+        /*
         // 1. Check localStorage first (instant, no network)
         const stored = localStorage.getItem(LS_KEY);
         if (stored) {
@@ -132,6 +134,7 @@ export default function HealthProfileModal({
           // Persist to localStorage for future visits
           localStorage.setItem(LS_KEY, JSON.stringify(data));
         }
+        */
       } catch {
         // Silently fail — user gets blank form
       } finally {
@@ -161,6 +164,7 @@ export default function HealthProfileModal({
         weight_management: answers.weight_management === "yes",
       };
 
+      /*
       const payload = {
         country,
         ...conditions,
@@ -175,7 +179,8 @@ export default function HealthProfileModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      }).catch(() => { /* backend unavailable — localStorage already saved */ });
+      }).catch(() => { });
+      */
 
       setSaved(true);
       onSaved({ exists: true, country, ...conditions } as UserProfile);
@@ -184,7 +189,7 @@ export default function HealthProfileModal({
         setSaved(false);
       }, 1200);
     } catch {
-      // Unlikely — only localStorage.setItem can throw here (storage full)
+      // Handle any submission error gracefully
     } finally {
       setSaving(false);
     }

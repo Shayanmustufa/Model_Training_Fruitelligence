@@ -336,14 +336,17 @@ class UserProfile(BaseModel):
 @app.post("/profile", status_code=200)
 async def post_profile(profile: UserProfile):
     """Save the user's health questionnaire answers to a local JSON file."""
-    save_profile(profile.model_dump())
-    return {"status": "saved"}
+    # Data persistence to JSON commented out as requested
+    # save_profile(profile.model_dump())
+    return {"status": "persistence_disabled"}
 
 
 @app.get("/profile")
 async def get_profile():
     """Return the saved health questionnaire answers, or an empty profile if none exist."""
-    data = load_profile()
-    if data is None:
-        return JSONResponse(content={"exists": False})
-    return JSONResponse(content={"exists": True, **data})
+    # Data loading from JSON commented out as requested
+    # data = load_profile()
+    # if data is None:
+    #     return JSONResponse(content={"exists": False})
+    # return JSONResponse(content={"exists": True, **data})
+    return JSONResponse(content={"exists": False})

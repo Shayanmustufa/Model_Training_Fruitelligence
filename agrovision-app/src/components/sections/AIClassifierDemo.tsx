@@ -18,9 +18,9 @@ import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 import HealthProfileModal from "./HealthProfileModal";
 import {
-  getRecommendation,
+  getRecommendations,
   type UserProfile,
-  type RecommendationResult,
+  type MultiRecommendationResult,
 } from "@/lib/healthRecommendations";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -383,36 +383,145 @@ function NutritionTable({ variety }: { variety: string }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Health Recommendation Banner
+// Health Recommendation Banner & Multi-Disease Report
 // ─────────────────────────────────────────────────────────────────────────────
 
-function RecommendationBanner({ result }: { result: RecommendationResult }) {
-  const styles = {
+function RecommendationBanner({ result }: { result: MultiRecommendationResult }) {
+  if (!result.hasProfile || result.items.length === 0) {
+    return (
+      <div className="flex items-start gap-2.5 rounded-xl border border-border/20 bg-background-alt/50 px-4 py-3 text-xs font-body text-foreground-muted animate-in fade-in duration-300">
+        <User className="h-4 w-4 shrink-0 text-foreground-muted mt-0.5" />
+        <div className="leading-relaxed">
+          <span className="font-bold text-primary">Health Profile — </span>
+          <span>{result.fallbackMessage || "Add your health profile for personalized feedback on this date variety."}</span>
+        </div>
+      </div>
+    );
+  }
+
+  // If exactly 1 condition was active in the profile
+  if (result.items.length === 1) {
+    const item = result.items[0];
+    const style = {
+      beneficial: {
+        container: "bg-success/8 border-success/25 text-success",
+        icon: <Heart className="h-4 w-4 shrink-0 text-success" />,
+        badge: "Recommended for you",
+      },
+      not_recommended: {
+        container: "bg-destructive/8 border-destructive/25 text-destructive",
+        icon: <ThumbsDown className="h-4 w-4 shrink-0 text-destructive" />,
+        badge: "Less beneficial for you",
+      },
+      neutral: {
+        container: "bg-background-alt border-border/20 text-foreground-muted",
+        icon: <User className="h-4 w-4 shrink-0 text-foreground-muted" />,
+        badge: "Health profile",
+      },
+    }[item.status];
+
+    return (
+      <div
+        className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs font-body ${style.container} animate-in fade-in duration-300`}
+      >
+        {style.icon}
+        <div className="leading-relaxed">
+          <span className="font-bold">{style.badge} ({item.label}) — </span>
+          <span>{item.reason}</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Multiple conditions evaluated
+  const summaryStyle = {
     beneficial: {
-      container: "bg-success/8 border-success/25 text-success",
-      icon: <Heart className="h-4 w-4 shrink-0 text-success" />,
-      label: "Recommended for you",
+      badge: "bg-success/15 text-success border-success/30",
+      text: "Favorable Choice",
     },
     not_recommended: {
-      container: "bg-destructive/8 border-destructive/25 text-destructive",
-      icon: <ThumbsDown className="h-4 w-4 shrink-0 text-destructive" />,
-      label: "Less beneficial for you",
+      badge: "bg-destructive/15 text-destructive border-destructive/30",
+      text: "Consume with Caution",
+    },
+    mixed: {
+      badge: "bg-accent/15 text-accent border-accent/30",
+      text: "Mixed Suitability",
     },
     neutral: {
-      container: "bg-background-alt border-border/20 text-foreground-muted",
-      icon: <User className="h-4 w-4 shrink-0 text-foreground-muted" />,
-      label: "Health profile",
+      badge: "bg-foreground-muted/15 text-foreground-muted border-foreground-muted/30",
+      text: "Neutral Suitability",
     },
-  }[result.status];
+  }[result.overallStatus];
 
   return (
-    <div
-      className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs font-body ${styles.container} animate-in fade-in duration-300`}
-    >
-      {styles.icon}
-      <div className="leading-relaxed">
-        <span className="font-bold">{styles.label} — </span>
-        <span>{result.reason}</span>
+    <div className="flex flex-col gap-2.5 rounded-2xl border border-primary/15 bg-background-alt/40 p-4 font-body animate-in fade-in duration-300">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-border/10">
+        <div className="flex items-center gap-2">
+          <User className="h-4 w-4 text-primary shrink-0" />
+          <span className="text-xs font-bold text-primary">
+            Personalized Health Assessment
+          </span>
+          <span className="text-[11px] text-foreground-muted">
+            ({result.activeCount} conditions evaluated)
+          </span>
+        </div>
+        <span
+          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${summaryStyle.badge}`}
+        >
+          {summaryStyle.text}
+        </span>
+      </div>
+
+      {/* Individual Condition Cards */}
+      <div className="flex flex-col gap-2 pt-1">
+        {result.items.map((item) => {
+          const itemConfig = {
+            beneficial: {
+              container: "bg-success/8 border-success/20",
+              badge: "bg-success/15 text-success border-success/30",
+              badgeText: "Recommended",
+              icon: <Heart className="h-3.5 w-3.5 shrink-0 text-success" />,
+              textColor: "text-foreground",
+            },
+            not_recommended: {
+              container: "bg-destructive/8 border-destructive/20",
+              badge: "bg-destructive/15 text-destructive border-destructive/30",
+              badgeText: "Less Favorable",
+              icon: <ThumbsDown className="h-3.5 w-3.5 shrink-0 text-destructive" />,
+              textColor: "text-foreground",
+            },
+            neutral: {
+              container: "bg-background-alt/80 border-border/15",
+              badge: "bg-foreground-muted/15 text-foreground-muted border-foreground-muted/30",
+              badgeText: "Neutral",
+              icon: <User className="h-3.5 w-3.5 shrink-0 text-foreground-muted" />,
+              textColor: "text-foreground-muted",
+            },
+          }[item.status];
+
+          return (
+            <div
+              key={item.key}
+              className={`flex items-start gap-2.5 rounded-xl border p-2.5 text-xs ${itemConfig.container}`}
+            >
+              <div className="mt-0.5 shrink-0">{itemConfig.icon}</div>
+              <div className="flex-1 leading-relaxed">
+                <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                  <span className="font-semibold text-primary">{item.label}</span>
+                  <span
+                    className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${itemConfig.badge}`}
+                  >
+                    {itemConfig.badgeText}
+                  </span>
+                </div>
+                <p className={`text-[11px] leading-normal ${itemConfig.textColor}`}>
+                  {item.reason}
+                </p>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -437,13 +546,15 @@ export default function AIClassifierDemo() {
   const [isNonDate, setIsNonDate] = useState<boolean>(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [recommendation, setRecommendation] = useState<RecommendationResult | null>(null);
+  const [recommendation, setRecommendation] = useState<MultiRecommendationResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // ── Load profile on mount (localStorage first, backend fallback) ──────────
-  const LS_KEY = "fruitelligence_health_profile";
+  // ── Profile on mount (persistence commented out as requested) ───────────
+  // const LS_KEY = "fruitelligence_health_profile";
 
   useEffect(() => {
+    // Persistent profile loading commented out as requested
+    /*
     const loadProfile = async () => {
       // 1. Check localStorage immediately (no network delay)
       try {
@@ -471,6 +582,7 @@ export default function AIClassifierDemo() {
       }
     };
     loadProfile();
+    */
   }, []);
 
   // ── File handling ────────────────────────────────────────────────────────
@@ -595,7 +707,7 @@ export default function AIClassifierDemo() {
       setScanCompleted(true);
 
       // Compute health recommendation
-      const rec = getRecommendation(data.variety, userProfile);
+      const rec = getRecommendations(data.variety, userProfile);
       setRecommendation(rec);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Unexpected error occurred.";
@@ -620,12 +732,12 @@ export default function AIClassifierDemo() {
 
       {/* Health Profile Modal */}
       <HealthProfileModal
-        isOpen={profileModalOpen}
+        isOpen={profileModalOpen && !scanning}
         onClose={() => setProfileModalOpen(false)}
         onSaved={(profile) => {
           setUserProfile(profile);
           if (classifiedResult) {
-            const rec = getRecommendation(classifiedResult.name, profile);
+            const rec = getRecommendations(classifiedResult.name, profile);
             setRecommendation(rec);
           }
         }}
@@ -766,11 +878,24 @@ export default function AIClassifierDemo() {
                 )}
               </button>
 
-              {/* Health Profile Button */}
+              {/* Health Profile Button (Blocked during prediction) */}
               <button
                 type="button"
-                onClick={() => setProfileModalOpen(true)}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-border/20 bg-background-alt/40 text-primary font-body text-sm font-semibold hover:bg-primary/6 hover:border-primary/25 transition-all duration-200 cursor-pointer"
+                onClick={() => {
+                  if (scanning) return;
+                  setProfileModalOpen(true);
+                }}
+                disabled={scanning}
+                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl border font-body text-sm font-semibold transition-all duration-200 ${
+                  scanning
+                    ? "opacity-50 cursor-not-allowed border-border/10 bg-background-alt/20 text-foreground-muted pointer-events-none"
+                    : "border-border/20 bg-background-alt/40 text-primary hover:bg-primary/6 hover:border-primary/25 cursor-pointer"
+                }`}
+                title={
+                  scanning
+                    ? "Inference in progress — health menu is locked during classification"
+                    : "Manage your health profile"
+                }
               >
                 <User className="h-4 w-4 shrink-0" />
                 {userProfile?.exists

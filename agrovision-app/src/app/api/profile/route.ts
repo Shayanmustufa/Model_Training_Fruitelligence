@@ -27,6 +27,8 @@ export async function GET() {
  * Body: UserProfile JSON object.
  */
 export async function POST(req: NextRequest) {
+  // Persistence disabled as requested — do not save disease data to backend server
+  /*
   try {
     const body = await req.json();
     const res = await fetch(`${backendBase()}/profile`, {
@@ -42,4 +44,6 @@ export async function POST(req: NextRequest) {
       { status: 503 }
     );
   }
+  */
+  return NextResponse.json({ status: "ok", message: "Persistence disabled" });
 }

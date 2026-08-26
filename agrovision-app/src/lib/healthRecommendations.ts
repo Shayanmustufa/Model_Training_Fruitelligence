@@ -24,6 +24,21 @@ export interface UserProfile {
 
 export type RecommendationStatus = "beneficial" | "not_recommended" | "neutral";
 
+export interface SingleConditionRecommendation {
+  key: keyof Omit<UserProfile, "exists" | "country">;
+  label: string;
+  status: RecommendationStatus;
+  reason: string;
+}
+
+export interface MultiRecommendationResult {
+  hasProfile: boolean;
+  activeCount: number;
+  overallStatus: RecommendationStatus | "mixed";
+  items: SingleConditionRecommendation[];
+  fallbackMessage?: string;
+}
+
 export interface RecommendationResult {
   status: RecommendationStatus;
   reason: string;
@@ -104,79 +119,125 @@ export const HEALTH_RULES: Record<
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Recommendation Engine
+// Multi-Condition Recommendation Engine
 // ─────────────────────────────────────────────────────────────────────────────
 
+export const CONDITION_KEYS: Array<keyof typeof HEALTH_RULES> = [
+  "diabetes",
+  "hypertension",
+  "anemia",
+  "constipation",
+  "weight_management",
+];
+
 /**
- * Given a classified variety name and the user's saved health profile,
- * return a recommendation status and a concise nutritional reason string.
- *
- * Priority order:
- * 1. Contraindications (not_recommended / 🔴)
- * 2. Beneficial recommendations (beneficial / 🟢)
- * 3. Neutral feedback (neutral / ⚪)
+ * Evaluates all active health conditions in the user profile against the classified variety,
+ * returning comprehensive recommendations for each selected disease/condition.
+ */
+export function getRecommendations(
+  variety: string,
+  profile: UserProfile | null
+): MultiRecommendationResult {
+  if (!profile || !profile.exists) {
+    return {
+      hasProfile: false,
+      activeCount: 0,
+      overallStatus: "neutral",
+      items: [],
+      fallbackMessage: "Add your health profile for personalized feedback on this date variety.",
+    };
+  }
+
+  const activeKeys = CONDITION_KEYS.filter((k) => Boolean(profile[k]));
+
+  if (activeKeys.length === 0) {
+    return {
+      hasProfile: true,
+      activeCount: 0,
+      overallStatus: "neutral",
+      items: [],
+      fallbackMessage: "No specific health concerns selected in your profile. This variety is suitable for general consumption.",
+    };
+  }
+
+  const items: SingleConditionRecommendation[] = activeKeys.map((key) => {
+    const rule = HEALTH_RULES[key];
+
+    if (rule.not_recommended.includes(variety)) {
+      return {
+        key,
+        label: rule.label,
+        status: "not_recommended",
+        reason: `Less favorable for ${rule.label.toLowerCase()} — ${rule.avoid_reason}.`,
+      };
+    }
+
+    if (rule.beneficial.includes(variety)) {
+      return {
+        key,
+        label: rule.label,
+        status: "beneficial",
+        reason: `Recommended for ${rule.label.toLowerCase()} — ${rule.beneficial_reason}.`,
+      };
+    }
+
+    if (rule.neutral.includes(variety) && rule.neutral_reason) {
+      return {
+        key,
+        label: rule.label,
+        status: "neutral",
+        reason: `Neutral for ${rule.label.toLowerCase()} — ${rule.neutral_reason}.`,
+      };
+    }
+
+    return {
+      key,
+      label: rule.label,
+      status: "neutral",
+      reason: `Neutral impact for ${rule.label.toLowerCase()}.`,
+    };
+  });
+
+  // Calculate overall summary status
+  const statuses = items.map((item) => item.status);
+  const allBeneficial = statuses.every((s) => s === "beneficial");
+  const allAvoid = statuses.every((s) => s === "not_recommended");
+  const allNeutral = statuses.every((s) => s === "neutral");
+
+  let overallStatus: RecommendationStatus | "mixed" = "mixed";
+  if (allBeneficial) overallStatus = "beneficial";
+  else if (allAvoid) overallStatus = "not_recommended";
+  else if (allNeutral) overallStatus = "neutral";
+
+  return {
+    hasProfile: true,
+    activeCount: items.length,
+    overallStatus,
+    items,
+  };
+}
+
+/**
+ * Backwards compatibility wrapper that returns a single RecommendationResult.
  */
 export function getRecommendation(
   variety: string,
   profile: UserProfile | null
 ): RecommendationResult {
-  if (!profile || !profile.exists) {
+  const multi = getRecommendations(variety, profile);
+  if (!multi.hasProfile || multi.items.length === 0) {
     return {
       status: "neutral",
-      reason: "Add your health profile for personalised feedback on this date variety.",
+      reason: multi.fallbackMessage ?? "Add your health profile for personalized feedback on this date variety.",
     };
   }
 
-  const conditionKeys: Array<keyof typeof HEALTH_RULES> = [
-    "diabetes",
-    "hypertension",
-    "anemia",
-    "constipation",
-    "weight_management",
-  ];
+  // Prioritize avoid, then beneficial, then neutral
+  const avoid = multi.items.find((i) => i.status === "not_recommended");
+  if (avoid) return { status: avoid.status, reason: avoid.reason };
 
-  // 1. Check for contraindications (Less Favorable) first
-  for (const key of conditionKeys) {
-    if (profile[key]) {
-      const rule = HEALTH_RULES[key];
-      if (rule.not_recommended.includes(variety)) {
-        return {
-          status: "not_recommended",
-          reason: `Less favorable for ${rule.label.toLowerCase()} — ${rule.avoid_reason}.`,
-        };
-      }
-    }
-  }
+  const beneficial = multi.items.find((i) => i.status === "beneficial");
+  if (beneficial) return { status: beneficial.status, reason: beneficial.reason };
 
-  // 2. Check for beneficial matches (Favorable)
-  for (const key of conditionKeys) {
-    if (profile[key]) {
-      const rule = HEALTH_RULES[key];
-      if (rule.beneficial.includes(variety)) {
-        return {
-          status: "beneficial",
-          reason: `Recommended for ${rule.label.toLowerCase()} — ${rule.beneficial_reason}.`,
-        };
-      }
-    }
-  }
-
-  // 3. Check for neutral matches with a specific condition note
-  for (const key of conditionKeys) {
-    if (profile[key]) {
-      const rule = HEALTH_RULES[key];
-      if (rule.neutral.includes(variety) && rule.neutral_reason) {
-        return {
-          status: "neutral",
-          reason: `Neutral for ${rule.label.toLowerCase()} — ${rule.neutral_reason}.`,
-        };
-      }
-    }
-  }
-
-  // 4. Default neutral when profile is set but no active conditions apply
-  return {
-    status: "neutral",
-    reason: "No specific health concerns found for this variety based on your selected profile.",
-  };
+  return { status: multi.items[0].status, reason: multi.items[0].reason };
 }
