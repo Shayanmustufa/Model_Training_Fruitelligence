@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Scan, Cpu, ShoppingCart, TreePine, BarChart3, Globe, ShieldCheck } from "lucide-react";
+import { Scan, Cpu, ShoppingCart, TreePine, BarChart3, Globe } from "lucide-react";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 import { BentoGrid, BentoGridItem } from "../layout/BentoGrid";
@@ -19,7 +19,7 @@ export default function BentoFeatures() {
             The Digital Pillars of Fruitelligence
           </h2>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            An end-to-end technological stack digitizing Pakistan's date value chain from cultivation to delivery.
+            An end-to-end technological stack digitizing Pakistan&apos;s date value chain from cultivation to delivery.
           </p>
         </div>
 

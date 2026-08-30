@@ -1,18 +1,43 @@
 "use client";
 
 import React, { useState } from "react";
-import { Leaf, Mail, ArrowRight, Github } from "lucide-react";
+import { Leaf, ArrowRight, Github } from "lucide-react";
 import Container from "./Container";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
-      setSubscribed(true);
-      setEmail("");
+    if (!email.trim() || isLoading) return;
+
+    setIsLoading(true);
+    setErrorMessage("");
+
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setSubscribed(true);
+        setEmail("");
+      } else {
+        setErrorMessage(data.error || "Failed to subscribe. Please try again.");
+      }
+    } catch {
+      setErrorMessage("Network error. Please try again later.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -96,23 +121,30 @@ export default function Footer() {
                 Thank you! You are subscribed.
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} className="relative flex items-center">
-                <input
-                  type="email"
-                  required
-                  placeholder="Your email address"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-background-dark-alt border border-border-dark rounded-xl py-3 pl-4 pr-12 text-sm text-foreground-dark placeholder-foreground-dark-muted/50 focus:border-secondary-dark focus:outline-none focus:ring-1 focus:ring-secondary-dark"
-                />
-                <button
-                  type="submit"
-                  className="absolute right-2 p-2 bg-secondary-dark hover:bg-secondary-dark/95 text-background-dark rounded-lg cursor-pointer transition-colors"
-                  aria-label="Subscribe"
-                >
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </form>
+              <div className="flex flex-col gap-2">
+                <form onSubmit={handleSubscribe} className="relative flex items-center">
+                  <input
+                    type="email"
+                    required
+                    disabled={isLoading}
+                    placeholder="Your email address"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full bg-background-dark-alt border border-border-dark rounded-xl py-3 pl-4 pr-12 text-sm text-foreground-dark placeholder-foreground-dark-muted/50 focus:border-secondary-dark focus:outline-none focus:ring-1 focus:ring-secondary-dark disabled:opacity-60"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="absolute right-2 p-2 bg-secondary-dark hover:bg-secondary-dark/95 text-background-dark rounded-lg cursor-pointer transition-colors disabled:opacity-60"
+                    aria-label="Subscribe"
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </form>
+                {errorMessage && (
+                  <p className="text-xs text-red-400 font-body">{errorMessage}</p>
+                )}
+              </div>
             )}
           </div>
         </div>

@@ -84,11 +84,11 @@ export default function VarietiesGallery() {
       marketSource: "Water Pump & Empress Market",
       imagePlaceholder: "/placeholder-mabroom.jpg",
     },
-    // Pakistani Varieties
+
     {
       name: "Rabbi",
-      type: "pakistani",
-      origin: "Balochistan, Pakistan",
+      type: "iranian",
+      origin: "Irani",
       description: "Medium-soft texture with mild sweetness; a mid-range local favorite from Balochistan.",
       taste: "Mild sweetness",
       texture: "Medium-soft",
@@ -166,11 +166,10 @@ export default function VarietiesGallery() {
               <button
                 key={tab.value}
                 onClick={() => setFilter(tab.value)}
-                className={`font-body text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-all duration-200 cursor-pointer ${
-                  filter === tab.value
+                className={`font-body text-xs md:text-sm font-semibold px-4 py-2 rounded-lg transition-all duration-200 cursor-pointer ${filter === tab.value
                     ? "bg-primary text-white shadow-sm"
                     : "text-primary hover:bg-primary/5"
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>

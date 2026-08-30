@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, User, CheckCircle2, Globe, HeartPulse } from "lucide-react";
+import { X, Globe, CheckCircle2, HeartPulse } from "lucide-react";
 import type { UserProfile } from "@/lib/healthRecommendations";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -74,8 +74,6 @@ interface HealthProfileModalProps {
 // ─────────────────────────────────────────────────────────────────────────────
 // Component
 // ─────────────────────────────────────────────────────────────────────────────
-const LS_KEY = "fruitelligence_health_profile";
-
 export default function HealthProfileModal({
   isOpen,
   onClose,
@@ -96,47 +94,12 @@ export default function HealthProfileModal({
   // ── Load existing profile on open ─────────────────────────────────────────
   useEffect(() => {
     if (!isOpen) return;
-    setSaved(false);
 
     const loadProfile = async () => {
+      setSaved(false);
       setLoading(true);
       try {
-        // Data loading from storage/backend commented out as requested
-        /*
-        // 1. Check localStorage first (instant, no network)
-        const stored = localStorage.getItem(LS_KEY);
-        if (stored) {
-          const data = JSON.parse(stored);
-          setCountry(data.country ?? "");
-          setAnswers({
-            diabetes:          data.raw_answers?.diabetes ?? (data.diabetes ? "yes" : "no"),
-            hypertension:      data.raw_answers?.hypertension ?? (data.hypertension ? "yes" : "no"),
-            anemia:            data.raw_answers?.anemia ?? (data.anemia ? "yes" : "no"),
-            constipation:      data.raw_answers?.constipation ?? (data.constipation || data.digestive_issues ? "yes" : "no"),
-            weight_management: data.raw_answers?.weight_management ?? (data.weight_management || data.obesity ? "yes" : "no"),
-          });
-          setLoading(false);
-          return;
-        }
-
-        // 2. Fallback to backend (first visit or cleared storage)
-        const res = await fetch("/api/profile", { cache: "no-store" });
-        const data = await res.json();
-        if (data.exists) {
-          setCountry(data.country ?? "");
-          setAnswers({
-            diabetes:          data.raw_answers?.diabetes ?? (data.diabetes ? "yes" : "no"),
-            hypertension:      data.raw_answers?.hypertension ?? (data.hypertension ? "yes" : "no"),
-            anemia:            data.raw_answers?.anemia ?? (data.anemia ? "yes" : "no"),
-            constipation:      data.raw_answers?.constipation ?? (data.constipation || data.digestive_issues ? "yes" : "no"),
-            weight_management: data.raw_answers?.weight_management ?? (data.weight_management || data.obesity ? "yes" : "no"),
-          });
-          // Persist to localStorage for future visits
-          localStorage.setItem(LS_KEY, JSON.stringify(data));
-        }
-        */
-      } catch {
-        // Silently fail — user gets blank form
+        // Form starts blank by default
       } finally {
         setLoading(false);
       }

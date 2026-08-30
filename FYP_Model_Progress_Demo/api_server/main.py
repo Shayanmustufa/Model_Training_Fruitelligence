@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import io
 import os
+import json
+import datetime
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Any
 
 import torch
 import torch.nn as nn
@@ -22,7 +24,6 @@ from PIL import Image, UnidentifiedImageError
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from typing import Any
 from profile_store import save_profile, load_profile
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -350,3 +351,47 @@ async def get_profile():
     #     return JSONResponse(content={"exists": False})
     # return JSONResponse(content={"exists": True, **data})
     return JSONResponse(content={"exists": False})
+
+
+class SubscribeRequest(BaseModel):
+    email: str
+
+
+@app.post("/subscribe", status_code=200)
+async def post_subscribe(req: SubscribeRequest):
+    """Save newsletter subscriber email to local JSON and text files."""
+    email = req.email.strip().lower()
+    if not email or "@" not in email:
+        raise HTTPException(status_code=400, detail="Please provide a valid email address.")
+
+    here = Path(__file__).parent
+    json_path = here / "subscribers.json"
+    txt_path = here / "subscribers.txt"
+    now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+    subscribers = []
+    if json_path.exists():
+        try:
+            subscribers = json.loads(json_path.read_text(encoding="utf-8"))
+            if not isinstance(subscribers, list):
+                subscribers = []
+        except Exception:
+            subscribers = []
+
+    existing = any(
+        isinstance(item, dict) and item.get("email") == email
+        for item in subscribers
+    )
+
+    if not existing:
+        subscribers.append({"email": email, "subscribedAt": now_iso})
+        json_path.write_text(json.dumps(subscribers, indent=2, ensure_ascii=False), encoding="utf-8")
+        with open(txt_path, "a", encoding="utf-8") as f:
+            f.write(f"[{now_iso}] {email}\n")
+
+    return {
+        "status": "ok",
+        "message": "Thank you! You are subscribed.",
+        "email": email,
+    }
+

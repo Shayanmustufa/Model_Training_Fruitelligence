@@ -25,7 +25,7 @@ export default function AnimatedCounter({
   useEffect(() => {
     if (!isInView) return;
 
-    let start = 0;
+    const start = 0;
     const end = value;
     const totalFrames = Math.max(Math.floor(duration * 60), 1);
     let frame = 0;

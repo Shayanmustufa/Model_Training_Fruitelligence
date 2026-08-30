@@ -57,7 +57,7 @@ export default function EconomicImpact() {
             Economic Impact
           </p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-foreground-dark mt-2">
-            Pakistan's Date Palm Economic Footprint
+            Pakistan&apos;s Date Palm Economic Footprint
           </h2>
           <p className="font-body text-sm md:text-base text-foreground-dark-muted mt-3">
             Pakistan stands as one of the top global producers of dates. Fruitelligence aims to unlock this economic potential.

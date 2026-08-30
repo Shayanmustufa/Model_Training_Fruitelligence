@@ -57,7 +57,7 @@ export default function AboutUs() {
           
           <p className="font-body text-xs font-bold text-accent uppercase tracking-widest relative z-10">Our Mission</p>
           <h3 className="font-display font-semibold text-xl md:text-2xl text-primary max-w-2xl mx-auto mt-4 leading-relaxed relative z-10">
-            "To empower local date orchard farmers, digitize agricultural palm assets, and build fully transparent, middleman-free supply chains across Pakistan."
+            &ldquo;To empower local date orchard farmers, digitize agricultural palm assets, and build fully transparent, middleman-free supply chains across Pakistan.&rdquo;
           </h3>
         </div>
 

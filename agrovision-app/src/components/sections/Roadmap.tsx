@@ -25,9 +25,9 @@ export default function Roadmap() {
       icon: <CheckCircle2 className="h-5 w-5 text-success" />,
       timeline: "Q3 2025 - Q1 2026",
       milestones: [
-        "Conducted extensive ground surveys across Khairpur, Panjgur, and D.I. Khan orchards.",
-        "Collected over 15,000+ historical price benchmarks from local wholesale broker markets.",
-        "Built first-generation date classification image training dataset (5,000+ high-res images).",
+        "Reviewed and synthesized academic literature to establish baseline metrics and methodologies for model training.",
+        "Conducted a market analysis across Karachi’s key trading hubs to establish date pricing benchmarks and evaluate product availability.",
+        "Built first-generation date classification image training dataset (2,000+ high-res images).",
       ],
     },
     {
@@ -79,9 +79,8 @@ export default function Roadmap() {
             return (
               <div
                 key={item.phase}
-                className={`relative flex flex-col md:flex-row md:items-start mb-16 last:mb-0 ${
-                  isEven ? "md:flex-row-reverse" : ""
-                }`}
+                className={`relative flex flex-col md:flex-row md:items-start mb-16 last:mb-0 ${isEven ? "md:flex-row-reverse" : ""
+                  }`}
               >
                 {/* Timeline center node */}
                 <div className="absolute left-4 md:left-1/2 -translate-x-[17px] md:-translate-x-[17px] z-10 w-9 h-9 rounded-full bg-white border-2 border-primary flex items-center justify-center shadow-sm">
@@ -108,13 +107,12 @@ export default function Roadmap() {
                       <span className="font-semibold">{item.timeline}</span>
                       <span className="text-border">•</span>
                       <span
-                        className={`font-semibold ${
-                          item.status === "completed"
+                        className={`font-semibold ${item.status === "completed"
                             ? "text-success"
                             : item.status === "current"
-                            ? "text-accent"
-                            : "text-primary-light"
-                        }`}
+                              ? "text-accent"
+                              : "text-primary-light"
+                          }`}
                       >
                         {item.statusLabel}
                       </span>

@@ -90,14 +90,16 @@ export default function HealthUses() {
 
         {/* Tab Buttons */}
         <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {[
-            { id: "medicinal", label: "Medicinal & Nutritional" },
-            { id: "industrial", label: "Industrial & Upcycling" },
-            { id: "niche", label: "Niche Products" },
-          ].map((tab) => (
+          {(
+            [
+              { id: "medicinal", label: "Medicinal & Nutritional" },
+              { id: "industrial", label: "Industrial & Upcycling" },
+              { id: "niche", label: "Niche Products" },
+            ] as const
+          ).map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`font-body text-xs sm:text-sm font-semibold px-5 py-3 rounded-xl border transition-all duration-200 cursor-pointer ${
                 activeTab === tab.id
                   ? "bg-primary border-primary text-white shadow-md"
