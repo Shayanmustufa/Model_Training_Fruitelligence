@@ -69,6 +69,28 @@ export async function POST(req: NextRequest) {
       await fs.appendFile(txtPath, txtLine, "utf-8");
     }
 
+    // 2. Dispatch to Google Sheet Webhook (Persistent Cloud Storage & Real-time Alerts)
+    const googleSheetWebhook = process.env.GOOGLE_SHEET_WEBHOOK_URL;
+    if (googleSheetWebhook) {
+      try {
+        await fetch(googleSheetWebhook, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            email,
+            timestamp: now,
+            date: new Date().toLocaleString("en-PK", { timeZone: "Asia/Karachi" }),
+            source: "Website Footer Newsletter",
+          }),
+          redirect: "follow",
+          signal: AbortSignal.timeout(15000),
+        });
+      } catch (err) {
+        console.error("Google Sheets webhook dispatch failed:", err);
+      }
+    }
+
+    // 3. Best-effort sync with Python FastAPI inference backend
     const backendUrl = (process.env.CLASSIFY_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
     try {
       await fetch(`${backendUrl}/subscribe`, {
@@ -78,7 +100,7 @@ export async function POST(req: NextRequest) {
         signal: AbortSignal.timeout(3000),
       });
     } catch {
-      // Backend not running or unreachable — local persistence succeeded
+      // Backend not running or unreachable — cloud/local persistence succeeded
     }
 
     return NextResponse.json({

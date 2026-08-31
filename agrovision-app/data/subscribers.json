@@ -14,5 +14,17 @@
   {
     "email": "verified.subscriber@agrovision.pk",
     "subscribedAt": "2026-08-30T10:33:44.874Z"
+  },
+  {
+    "email": "google.sheet.test@agrovisoon.pk",
+    "subscribedAt": "2026-08-31T07:19:55.760Z"
+  },
+  {
+    "email": "verified.cloud.subscriber@agrovisoon.pk",
+    "subscribedAt": "2026-08-31T07:23:06.979Z"
+  },
+  {
+    "email": "live.test.notification@agrovisoon.pk",
+    "subscribedAt": "2026-08-31T07:26:22.894Z"
   }
 ]

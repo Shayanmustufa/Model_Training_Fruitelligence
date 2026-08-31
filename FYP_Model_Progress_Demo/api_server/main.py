@@ -389,6 +389,25 @@ async def post_subscribe(req: SubscribeRequest):
         with open(txt_path, "a", encoding="utf-8") as f:
             f.write(f"[{now_iso}] {email}\n")
 
+    # Cloud Google Sheet Webhook Sync (optional fallback)
+    webhook_url = os.environ.get("GOOGLE_SHEET_WEBHOOK_URL")
+    if webhook_url:
+        try:
+            import urllib.request
+            payload = json.dumps({
+                "email": email,
+                "timestamp": now_iso,
+                "source": "FastAPI Backend Direct",
+            }).encode("utf-8")
+            h_req = urllib.request.Request(
+                webhook_url,
+                data=payload,
+                headers={"Content-Type": "text/plain;charset=utf-8"},
+            )
+            urllib.request.urlopen(h_req, timeout=5)
+        except Exception as exc:
+            log.warning("Google Sheet webhook forward failed: %s", exc)
+
     return {
         "status": "ok",
         "message": "Thank you! You are subscribed.",
