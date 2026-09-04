@@ -64,43 +64,17 @@ export function checkNonDateImage(
   allProbabilities?: Record<string, number> | null,
   apiResponse?: ClassifyApiResponse
 ): NonDateCheckResult {
-  // Non-date checking logic commented out as requested
-  /*
+  // MobileNetV4 Date Verification Gate check from backend
   if (apiResponse?.is_date === false || apiResponse?.error === "non_date") {
     return {
       isNonDate: true,
       reason:
-        apiResponse.non_date_reason ||
         apiResponse.message ||
-        "The uploaded image was identified as a non-date fruit by the verification model.",
+        apiResponse.non_date_reason ||
+        "Please Enter a Correct Date Image.",
       confidence,
     };
   }
-
-  if (confidence < NON_DATE_CONFIDENCE_THRESHOLD) {
-    return {
-      isNonDate: true,
-      reason: `Low prediction confidence (${confidence.toFixed(1)}%). The image does not match any recognized date fruit varieties.`,
-      confidence,
-    };
-  }
-
-  if (allProbabilities) {
-    const probs = Object.values(allProbabilities).sort((a, b) => b - a);
-    if (probs.length >= 2) {
-      const top1 = probs[0];
-      const top2 = probs[1];
-      if (top1 < 40 && top1 - top2 < 4) {
-        return {
-          isNonDate: true,
-          reason:
-            "Ambiguous image features detected. Please upload a clearer photo of a date fruit.",
-          confidence,
-        };
-      }
-    }
-  }
-  */
 
   return { isNonDate: false };
 }
@@ -667,11 +641,11 @@ export default function AIClassifierDemo() {
     setRecommendation(null);
 
     const steps = [
-      { text: "Initializing image pre-processing pipeline...", delay: 300 },
-      { text: "Resizing & normalizing with ImageNet parameters...", delay: 900 },
-      { text: "Running ResNet-50 Fold 2 CNN classifier...", delay: 1600 },
-      { text: "Computing softmax probabilities across 8 classes...", delay: 2400 },
-      { text: "Compiling classification report & price index...", delay: 3000 },
+      { text: "Initializing image pre-processing pipeline...", delay: 200 },
+      { text: "Running MobileNetV4 Date Verification Gate...", delay: 600 },
+      { text: "Running ResNet-50 Variety Classifier...", delay: 1400 },
+      { text: "Computing softmax probabilities across classes...", delay: 2000 },
+      { text: "Compiling classification report & price index...", delay: 2600 },
     ];
 
     const timers: ReturnType<typeof setTimeout>[] = [];

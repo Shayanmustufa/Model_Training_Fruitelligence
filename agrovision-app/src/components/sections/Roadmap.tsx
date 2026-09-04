@@ -23,7 +23,7 @@ export default function Roadmap() {
       status: "completed",
       statusLabel: "Completed",
       icon: <CheckCircle2 className="h-5 w-5 text-success" />,
-      timeline: "Q3 2025 - Q1 2026",
+      timeline: "Q1 2026 - Q2 2026",
       milestones: [
         "Reviewed and synthesized academic literature to establish baseline metrics and methodologies for model training.",
         "Conducted a market analysis across Karachi’s key trading hubs to establish date pricing benchmarks and evaluate product availability.",
@@ -108,10 +108,10 @@ export default function Roadmap() {
                       <span className="text-border">•</span>
                       <span
                         className={`font-semibold ${item.status === "completed"
-                            ? "text-success"
-                            : item.status === "current"
-                              ? "text-accent"
-                              : "text-primary-light"
+                          ? "text-success"
+                          : item.status === "current"
+                            ? "text-accent"
+                            : "text-primary-light"
                           }`}
                       >
                         {item.statusLabel}
