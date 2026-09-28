@@ -22,6 +22,7 @@ import {
   type UserProfile,
   type MultiRecommendationResult,
 } from "@/lib/healthRecommendations";
+import { resizeImageForInference } from "@/lib/resizeForInference";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -653,8 +654,17 @@ export default function AIClassifierDemo() {
       timers.push(setTimeout(() => setScanStep(step.text), step.delay));
     });
 
+    let inferenceBlob: Blob = rawFile;
+    let inferenceName = rawFile.name;
+    try {
+      inferenceBlob = await resizeImageForInference(rawFile);
+      inferenceName = "inference.jpg";
+    } catch (resizeErr) {
+      console.warn("[classify] Client-side 224×224 resize failed; sending original file", resizeErr);
+    }
+
     const form = new FormData();
-    form.append("image", rawFile, rawFile.name);
+    form.append("image", inferenceBlob, inferenceName);
 
     try {
       const res = await fetch("/api/classify", { method: "POST", body: form });

@@ -8,6 +8,7 @@ Render: auto-started via Procfile
 
 from __future__ import annotations
 
+import gc
 import io
 import os
 import json
@@ -20,7 +21,7 @@ from typing import Dict, Any
 import torch
 import torch.nn as nn
 from torchvision import models, transforms
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -38,6 +39,7 @@ log = logging.getLogger("classifier")
 # ---------------------------------------------------------------------------
 CLASS_NAMES = ["Ajwa", "Amber", "Kalmi", "Mabroom", "Mazafati", "Rabbi", "Sagai", "Zahedi"]
 NUM_CLASSES = len(CLASS_NAMES)
+MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB — client sends 224×224 JPEG; this caps fallbacks
 
 # Inference transform — must match training preprocessing exactly
 INFERENCE_TRANSFORM = transforms.Compose([
@@ -120,18 +122,11 @@ def resolve_checkpoint() -> Path:
     )
 
 # ---------------------------------------------------------------------------
-# MobileNetV4 Gate Resolution & Builder
+# MobileNetV4 Gate Resolution & Builder (ONNX-only — no timm / second PyTorch graph)
 # ---------------------------------------------------------------------------
 
-def resolve_gate_assets() -> tuple[Path | None, Path | None, float]:
-    """
-    Resolves MobileNetV4 Gate checkpoint, ONNX model, and calibrated threshold.
-    """
-    here = Path(__file__).parent
-    gate_dir = here.parent / "Gate"
-
-    # 1. Calibrated Threshold
-    t_gate = 0.0100  # Default calibrated threshold
+def _load_gate_threshold(gate_dir: Path) -> float:
+    t_gate = 0.0100
     config_path = Path(os.getenv("GATE_CONFIG_PATH", str(gate_dir / "gate_config.json")))
     if config_path.exists():
         try:
@@ -141,50 +136,67 @@ def resolve_gate_assets() -> tuple[Path | None, Path | None, float]:
             log.info("Loaded calibrated gate threshold: %.4f", t_gate)
         except Exception as e:
             log.warning("Could not read gate_config.json: %s", e)
-
-    # 2. PyTorch Checkpoint
-    pth_path = Path(os.getenv("GATE_MODEL_PATH", str(gate_dir / "mobilenetv4_gate_best.pth")))
-    resolved_pth = pth_path if pth_path.exists() else None
-
-    # 3. ONNX Model
-    onnx_path = Path(os.getenv("GATE_ONNX_PATH", str(gate_dir / "mobilenetv4_gate.onnx")))
-    resolved_onnx = onnx_path if onnx_path.exists() else None
-
-    return resolved_pth, resolved_onnx, t_gate
+    return t_gate
 
 
-def build_gate_model(pth_path: Path | None, onnx_path: Path | None, device: torch.device):
+def resolve_gate_onnx() -> tuple[Path | None, float]:
     """
-    Builds the MobileNetV4 gate model.
-    Prefers PyTorch checkpoint (timm), falls back to ONNX Runtime.
+    Resolves the ONNX gate and calibrated threshold.
+    Order: GATE_ONNX_PATH → local Gate/mobilenetv4_gate.onnx → GDRIVE_GATE_ONNX_ID cache.
+    Missing ONNX is non-fatal (gate becomes a pass-through).
     """
-    # 1. Try PyTorch + timm first
-    if pth_path is not None:
-        try:
-            import timm
-            model = timm.create_model("mobilenetv4_conv_small.e2400_r224_in1k", pretrained=False, num_classes=2)
-            ckpt = torch.load(pth_path, map_location=device, weights_only=False)
-            model.load_state_dict(ckpt["model_state"] if "model_state" in ckpt else ckpt)
-            model.to(device)
-            model.eval()
-            log.info("MobileNetV4 Gate loaded via PyTorch (timm) from %s", pth_path)
-            return {"type": "pytorch", "model": model}
-        except Exception as e:
-            log.warning("Failed to load PyTorch gate (%s). Attempting ONNX fallback...", e)
+    here = Path(__file__).parent
+    gate_dir = here.parent / "Gate"
+    t_gate = _load_gate_threshold(gate_dir)
 
-    # 2. Fallback to ONNX Runtime
-    if onnx_path is not None:
-        try:
-            import onnxruntime as ort
-            providers = ["CUDAExecutionProvider", "CPUExecutionProvider"] if device.type == "cuda" else ["CPUExecutionProvider"]
-            session = ort.InferenceSession(str(onnx_path), providers=providers)
-            log.info("MobileNetV4 Gate loaded via ONNX Runtime from %s", onnx_path)
-            return {"type": "onnx", "model": session}
-        except Exception as e:
-            log.error("Failed to load ONNX gate: %s", e)
+    env_path = os.getenv("GATE_ONNX_PATH")
+    if env_path:
+        p = Path(env_path)
+        if p.exists():
+            log.info("Using GATE_ONNX_PATH: %s", p)
+            return p, t_gate
+        log.warning("GATE_ONNX_PATH set to '%s' but file not found.", env_path)
 
-    log.warning("No Gate model available. Gate will pass all images through.")
-    return None
+    local_onnx = gate_dir / "mobilenetv4_gate.onnx"
+    if local_onnx.exists():
+        log.info("Local ONNX gate found: %s", local_onnx)
+        return local_onnx, t_gate
+
+    gdrive_id = os.getenv("GDRIVE_GATE_ONNX_ID")
+    if gdrive_id:
+        cache_dir = Path(os.getenv("MODEL_CACHE_DIR", "/tmp/agrovisoon_model"))
+        dest = cache_dir / "mobilenetv4_gate.onnx"
+        if dest.exists():
+            log.info("Using cached ONNX gate download: %s", dest)
+            return dest, t_gate
+        try:
+            return _download_from_gdrive(gdrive_id, dest), t_gate
+        except Exception as e:
+            log.warning("Failed to download ONNX gate from Google Drive: %s", e)
+
+    return None, t_gate
+
+
+def build_gate_model(onnx_path: Path | None) -> dict | None:
+    """Load the MobileNetV4 gate via ONNX Runtime (CPU only)."""
+    if onnx_path is None:
+        log.warning("No Gate ONNX available. Gate will pass all images through.")
+        return None
+
+    try:
+        import onnxruntime as ort
+
+        session = ort.InferenceSession(
+            str(onnx_path),
+            providers=["CPUExecutionProvider"],
+        )
+        input_name = session.get_inputs()[0].name
+        log.info("MobileNetV4 Gate loaded via ONNX Runtime from %s (input=%s)", onnx_path, input_name)
+        return {"type": "onnx", "model": session, "input_name": input_name}
+    except Exception as e:
+        log.error("Failed to load ONNX gate: %s", e)
+        log.warning("Gate will pass all images through.")
+        return None
 
 # ---------------------------------------------------------------------------
 # Model builder
@@ -205,15 +217,23 @@ def build_model(checkpoint_path: Path, device: torch.device) -> nn.Module:
     )
 
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-    model.load_state_dict(checkpoint["model_state_dict"])
+    state_dict = checkpoint["model_state_dict"]
+    val_acc = checkpoint.get("val_accuracy", "N/A")
+    epoch = checkpoint.get("epoch", "N/A")
+    fold = checkpoint.get("fold", "?")
+    del checkpoint
+    gc.collect()
+
+    model.load_state_dict(state_dict)
+    del state_dict
+    gc.collect()
+
     model.to(device)
     model.eval()
 
-    val_acc = checkpoint.get("val_accuracy", "N/A")
-    epoch = checkpoint.get("epoch", "N/A")
     log.info(
         "Model loaded — fold=%s epoch=%s val_accuracy=%.2f%%",
-        checkpoint.get("fold", "?"),
+        fold,
         epoch,
         val_acc if isinstance(val_acc, float) else 0.0,
     )
@@ -229,24 +249,33 @@ app_state: Dict = {}
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load models once at startup; release on shutdown."""
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    log.info("Device: %s", device)
+    torch.set_num_threads(1)
+    device = torch.device("cpu")
+    log.info("Device: %s (torch threads=1)", device)
 
-    # 1. Load Variety Classifier (ResNet-50)
+    # 1. Load Variety Classifier (ResNet-50) — never the unused head-only checkpoint
     checkpoint_path = resolve_checkpoint()
     variety_model = build_model(checkpoint_path, device)
     app_state["model"] = variety_model
     app_state["device"] = device
 
-    # 2. Load MobileNetV4 Date Verification Gate
-    pth_path, onnx_path, t_gate = resolve_gate_assets()
-    gate_data = build_gate_model(pth_path, onnx_path, device)
+    # 2. Load MobileNetV4 Date Verification Gate (ONNX only)
+    onnx_path, t_gate = resolve_gate_onnx()
+    gate_data = build_gate_model(onnx_path)
     app_state["gate"] = gate_data
     app_state["t_gate"] = t_gate
 
-    log.info("Classifier ready — Gate threshold=%.4f, serving %d classes: %s", t_gate, NUM_CLASSES, CLASS_NAMES)
+    gate_status = "onnx" if gate_data is not None else "missing"
+    log.info(
+        "Classifier ready — gate=%s threshold=%.4f, serving %d classes: %s",
+        gate_status,
+        t_gate,
+        NUM_CLASSES,
+        CLASS_NAMES,
+    )
     yield
     app_state.clear()
+    gc.collect()
     log.info("Models unloaded.")
 
 # ---------------------------------------------------------------------------
@@ -282,9 +311,11 @@ app.add_middleware(
 @app.get("/health")
 async def health():
     """Health check — used by Render and proxy."""
+    gate = app_state.get("gate")
     return {
         "status": "ok",
         "model_loaded": "model" in app_state,
+        "gate": "onnx" if gate is not None and gate.get("type") == "onnx" else "missing",
         "classes": CLASS_NAMES,
     }
 
@@ -358,35 +389,42 @@ async def classify(image: UploadFile = File(...)):
     content = await image.read()
     if not content:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Image too large ({len(content)} bytes). Maximum is {MAX_UPLOAD_BYTES} bytes.",
+        )
 
     try:
-        pil_image = Image.open(io.BytesIO(content)).convert("RGB")
-    except UnidentifiedImageError:
-        raise HTTPException(status_code=400, detail="Could not decode image. Upload a valid JPG/PNG/WebP.")
+        opened = Image.open(io.BytesIO(content))
+        oriented = ImageOps.exif_transpose(opened)
+        pil_image = (oriented if oriented is not None else opened).convert("RGB")
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="Could not decode image. Upload a valid JPG/PNG/WebP.",
+        ) from exc
+    finally:
+        del content
 
     # ── Preprocess ────────────────────────────────────────────────────────
     tensor = INFERENCE_TRANSFORM(pil_image).unsqueeze(0).to(device)
+    pil_image.close()
+    del pil_image
 
-    # ── Stage 1: MobileNetV4 Date Verification Gate ─────────────────────────
+    # ── Stage 1: MobileNetV4 Date Verification Gate (ONNX) ──────────────────
     gate_data = app_state.get("gate")
     t_gate = app_state.get("t_gate", 0.0100)
     p_date = 1.0  # Default if gate is disabled
 
-    if gate_data is not None:
-        if gate_data["type"] == "pytorch":
-            gate_model = gate_data["model"]
-            with torch.no_grad():
-                gate_logits = gate_model(tensor)
-                gate_probs = torch.softmax(gate_logits, dim=1).squeeze(0)
-                p_date = float(gate_probs[1].item())
-        elif gate_data["type"] == "onnx":
-            gate_session = gate_data["model"]
-            import numpy as np
-            tensor_np = tensor.cpu().numpy()
-            gate_out = gate_session.run(None, {"input": tensor_np})[0][0]
-            exp_l = np.exp(gate_out - np.max(gate_out))
-            gate_probs = exp_l / np.sum(exp_l)
-            p_date = float(gate_probs[1])
+    if gate_data is not None and gate_data.get("type") == "onnx":
+        gate_session = gate_data["model"]
+        input_name = gate_data.get("input_name") or gate_session.get_inputs()[0].name
+        tensor_np = tensor.detach().cpu().numpy()
+        gate_out = gate_session.run(None, {input_name: tensor_np})[0][0]
+        gate_logits = torch.from_numpy(gate_out.copy())
+        gate_probs = torch.softmax(gate_logits, dim=0)
+        p_date = float(gate_probs[1].item())
 
         # Early rejection if image fails gate verification
         if p_date < t_gate:

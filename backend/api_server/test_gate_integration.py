@@ -20,6 +20,8 @@ def run_integration_tests():
         print("\n[Health Check]:", res_health.json())
         assert res_health.status_code == 200
         assert res_health.json()["status"] == "ok"
+        assert "gate" in res_health.json()
+        assert res_health.json()["gate"] in ("onnx", "missing")
         
         # 2. Date Image Test
         date_dir = Path(r"d:\k230808\data\no_class_dataset\test\dates")
