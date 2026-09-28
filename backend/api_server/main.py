@@ -79,18 +79,19 @@ def _download_from_gdrive(gdrive_id: str, dest: Path) -> Path:
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     url = f"https://drive.google.com/uc?id={gdrive_id}"
-    log.info("Downloading checkpoint from Google Drive → %s", dest)
-    gdown.download(url, str(dest), quiet=False)
+    log.info("Downloading checkpoint from Google Drive (this may take ~30s) → %s", dest)
+    gdown.download(url, str(dest), quiet=True)
     if not dest.exists():
         raise RuntimeError("Google Drive download failed — file not found after download.")
+    log.info("Checkpoint download complete: %s (%.1f MB)", dest, dest.stat().st_size / 1_048_576)
     return dest
 
 
 def resolve_checkpoint() -> Path:
     """
-    Resolves the checkpoint path:
-    1. Local file (relative sibling directory) — used in local dev
-    2. MODEL_PATH env var — explicit override
+    Resolves the checkpoint path in priority order:
+    1. MODEL_PATH env var — explicit override (highest priority)
+    2. Local file (relative sibling directory) — used in local dev
     3. Download from Google Drive using GDRIVE_MODEL_ID env var — used on Render
     """
     # Env var override (highest priority)
