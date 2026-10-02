@@ -19,16 +19,16 @@ export default function AboutUs() {
   const team: TeamMember[] = [
     {
       name: "Abdul Qadir Satti",
-      role: "Project Lead / Core Developer",
+      role: "Data Researcher, Project Strategist & QA Engineer",
       avatarPlaceholder: "/placeholder-abdul-qadir.jpg",
-      bio: "Overseeing system integration, leading machine learning modeling, and coordinating overall agronomy technical milestones.",
+      bio: "Led data research and project strategy while overseeing quality assurance and web application testing to ensure the system’s functionality, reliability, and alignment with project requirements.",
       email: "abdulqadirsatti772@gmail.com",
       github: "https://github.com/AbdulQadir152",
       linkedin: "https://linkedin.com/in/abdul-qadirsatti",
     },
     {
-      name: "Shayan Mustufa",
-      role: "ML & Backend Developer",
+      name: "Syed Shayan Mustufa Rizvi",
+      role: "ML Engineer & Backend Developer",
       avatarPlaceholder: "/placeholder-shayan.jpg",
       bio: "Designing the computer vision pipeline, neural network training, and developing microservice architectures for direct transactions.",
       email: "shayan710rm@gmail.com",
@@ -37,9 +37,9 @@ export default function AboutUs() {
     },
     {
       name: "Arfeen Ahmed Siddiqui",
-      role: "Frontend & System Architect",
+      role: "UI/UX Designer & System Architect",
       avatarPlaceholder: "/placeholder-arfeen.jpg",
-      bio: "Crafting the consumer-facing web experiences, design tokens, data visualizations, and front-end interface flows.",
+      bio: "Architected the web platform and design system from the ground up, engineering intuitive user interfaces, interactive data visualizations, and optimized client-side AI integration workflows.",
       email: "siddiquiarfeenahmed@gmail.com",
       github: "https://github.com/decryptedsoul",
       linkedin: "https://www.linkedin.com/in/arfeen-ahmed-siddiqui-8842a92ba/",
@@ -54,7 +54,7 @@ export default function AboutUs() {
           <div className="absolute top-4 left-6 text-primary/10 select-none">
             <Quote className="h-16 w-16 rotate-180" />
           </div>
-          
+
           <p className="font-body text-xs font-bold text-accent uppercase tracking-widest relative z-10">Our Mission</p>
           <h3 className="font-display font-semibold text-xl md:text-2xl text-primary max-w-2xl mx-auto mt-4 leading-relaxed relative z-10">
             &ldquo;To empower local date orchard farmers, digitize agricultural palm assets, and build fully transparent, middleman-free supply chains across Pakistan.&rdquo;
