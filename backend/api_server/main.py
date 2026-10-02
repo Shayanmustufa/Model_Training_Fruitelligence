@@ -1,6 +1,8 @@
 """
-Agrovisoon — Date Variety Classifier API
-FastAPI inference server for ResNet-50 Fold 2 checkpoint.
+Agrovisoon — Multi-Classifier API
+FastAPI inference server supporting:
+  • Date Variety Classifier  — ResNet-50 Fold 2   (POST /classify)
+  • Fruit Classifier         — EfficientNet-B0     (POST /classify/fruits)
 
 Local:  uvicorn main:app --reload --port 8000
 Render: auto-started via Procfile
@@ -39,6 +41,14 @@ log = logging.getLogger("classifier")
 # ---------------------------------------------------------------------------
 CLASS_NAMES = ["Ajwa", "Amber", "Kalmi", "Mabroom", "Mazafati", "Rabbi", "Sagai", "Zahedi"]
 NUM_CLASSES = len(CLASS_NAMES)
+
+# Fruit classifier classes (EfficientNet-B0, 3-class)
+FRUIT_CLASS_NAMES = ["Apple", "Banana", "Guava"]
+FRUIT_NUM_CLASSES = len(FRUIT_CLASS_NAMES)
+
+# Gate thresholds
+DATE_GATE_THRESHOLD  = 0.40   # P(date)  must exceed this to proceed to date classifier
+FRUIT_GATE_THRESHOLD = 0.50   # P(fruit) must exceed this to proceed to fruit classifier
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB — client sends 224×224 JPEG; this caps fallbacks
 
 # Inference transform — must match training preprocessing exactly
@@ -127,13 +137,14 @@ def resolve_checkpoint() -> Path:
 # ---------------------------------------------------------------------------
 
 def _load_gate_threshold(gate_dir: Path) -> float:
-    t_gate = 0.0100
+    """Load calibrated date gate threshold from gate_config.json (falls back to DATE_GATE_THRESHOLD)."""
+    t_gate = DATE_GATE_THRESHOLD
     config_path = Path(os.getenv("GATE_CONFIG_PATH", str(gate_dir / "gate_config.json")))
     if config_path.exists():
         try:
             with open(config_path, "r") as f:
                 cfg = json.load(f)
-            t_gate = float(cfg.get("calibrated_threshold", 0.0100))
+            t_gate = float(cfg.get("calibrated_threshold", DATE_GATE_THRESHOLD))
             log.info("Loaded calibrated gate threshold: %.4f", t_gate)
         except Exception as e:
             log.warning("Could not read gate_config.json: %s", e)
@@ -200,7 +211,7 @@ def build_gate_model(onnx_path: Path | None) -> dict | None:
         return None
 
 # ---------------------------------------------------------------------------
-# Model builder
+# Date Model builder (ResNet-50)
 # ---------------------------------------------------------------------------
 
 def build_model(checkpoint_path: Path, device: torch.device) -> nn.Module:
@@ -233,10 +244,126 @@ def build_model(checkpoint_path: Path, device: torch.device) -> nn.Module:
     model.eval()
 
     log.info(
-        "Model loaded — fold=%s epoch=%s val_accuracy=%.2f%%",
+        "Date classifier loaded — fold=%s epoch=%s val_accuracy=%.2f%%",
         fold,
         epoch,
         val_acc if isinstance(val_acc, float) else 0.0,
+    )
+    return model
+
+
+# ---------------------------------------------------------------------------
+# Fruit Model resolvers
+# ---------------------------------------------------------------------------
+
+def resolve_fruit_gate_checkpoint() -> Path | None:
+    """
+    Resolves the fruit OOD gate checkpoint (ood_gate_best.pth).
+    Priority: FRUIT_GATE_PATH env → backend/FruitModels/ood_gate_best.pth
+    """
+    env_path = os.getenv("FRUIT_GATE_PATH")
+    if env_path:
+        p = Path(env_path)
+        if p.exists():
+            log.info("Using FRUIT_GATE_PATH env override: %s", p)
+            return p
+        log.warning("FRUIT_GATE_PATH set to '%s' but file not found.", env_path)
+
+    here = Path(__file__).parent
+    local = here.parent / "FruitModels" / "ood_gate_best.pth"
+    if local.exists():
+        log.info("Local fruit gate found: %s", local)
+        return local
+
+    log.warning("Fruit gate checkpoint not found. Fruit gate will pass all images through.")
+    return None
+
+
+def resolve_fruit_classifier_checkpoint() -> Path | None:
+    """
+    Resolves the fruit classifier checkpoint (efficientnet_b0_finetuned_best.pth).
+    Priority: FRUIT_CLASSIFIER_PATH env → backend/FruitModels/efficientnet_b0_finetuned_best.pth
+    """
+    env_path = os.getenv("FRUIT_CLASSIFIER_PATH")
+    if env_path:
+        p = Path(env_path)
+        if p.exists():
+            log.info("Using FRUIT_CLASSIFIER_PATH env override: %s", p)
+            return p
+        log.warning("FRUIT_CLASSIFIER_PATH set to '%s' but file not found.", env_path)
+
+    here = Path(__file__).parent
+    local = here.parent / "FruitModels" / "efficientnet_b0_finetuned_best.pth"
+    if local.exists():
+        log.info("Local fruit classifier found: %s", local)
+        return local
+
+    log.warning("Fruit classifier checkpoint not found. /classify/fruits endpoint will be unavailable.")
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Fruit Model builders (EfficientNet-B0)
+# ---------------------------------------------------------------------------
+
+def build_fruit_gate_model(checkpoint_path: Path | None, device: torch.device) -> nn.Module | None:
+    """
+    EfficientNet-B0 with a single sigmoid output (binary fruit/non-fruit gate).
+    The final classifier head has shape [1, 1280] → raw logit; sigmoid gives P(fruit).
+    """
+    if checkpoint_path is None:
+        log.warning("No fruit gate checkpoint available. Gate will pass all images through.")
+        return None
+
+    model = models.efficientnet_b0(weights=None)
+    model.classifier[1] = nn.Linear(model.classifier[1].in_features, 1)
+
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    state_dict = checkpoint.get("model_state_dict", checkpoint)
+    epoch = checkpoint.get("epoch", "N/A") if isinstance(checkpoint, dict) else "N/A"
+    val_f1 = checkpoint.get("best_val_f1", checkpoint.get("val_f1", "N/A")) if isinstance(checkpoint, dict) else "N/A"
+    del checkpoint
+    gc.collect()
+
+    model.load_state_dict(state_dict)
+    del state_dict
+    gc.collect()
+
+    model.to(device)
+    model.eval()
+    log.info("Fruit gate loaded — epoch=%s val_f1=%s", epoch, val_f1)
+    return model
+
+
+def build_fruit_classifier_model(checkpoint_path: Path | None, device: torch.device) -> nn.Module | None:
+    """
+    EfficientNet-B0 with a 3-class head (Apple / Banana / Guava).
+    """
+    if checkpoint_path is None:
+        log.warning("No fruit classifier checkpoint available.")
+        return None
+
+    model = models.efficientnet_b0(weights=None)
+    model.classifier[1] = nn.Linear(model.classifier[1].in_features, FRUIT_NUM_CLASSES)
+
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    state_dict = checkpoint.get("model_state_dict", checkpoint)
+    epoch = checkpoint.get("epoch", "N/A") if isinstance(checkpoint, dict) else "N/A"
+    val_acc = checkpoint.get("best_val_accuracy", checkpoint.get("val_accuracy", "N/A")) if isinstance(checkpoint, dict) else "N/A"
+    del checkpoint
+    gc.collect()
+
+    model.load_state_dict(state_dict)
+    del state_dict
+    gc.collect()
+
+    model.to(device)
+    model.eval()
+    log.info(
+        "Fruit classifier loaded — epoch=%s best_val_accuracy=%s classes=%s",
+        epoch,
+        val_acc,
+        FRUIT_CLASS_NAMES,
     )
     return model
 
@@ -249,35 +376,50 @@ app_state: Dict = {}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load models once at startup; release on shutdown."""
+    """Load all models once at startup; release on shutdown."""
     torch.set_num_threads(1)
     device = torch.device("cpu")
     log.info("Device: %s (torch threads=1)", device)
 
-    # 1. Load Variety Classifier (ResNet-50) — never the unused head-only checkpoint
+    # ── 1. Date Variety Classifier (ResNet-50) ──────────────────────────────
     checkpoint_path = resolve_checkpoint()
     variety_model = build_model(checkpoint_path, device)
     app_state["model"] = variety_model
     app_state["device"] = device
 
-    # 2. Load MobileNetV4 Date Verification Gate (ONNX only)
+    # ── 2. MobileNetV4 Date Verification Gate (ONNX) ───────────────────────
     onnx_path, t_gate = resolve_gate_onnx()
     gate_data = build_gate_model(onnx_path)
     app_state["gate"] = gate_data
     app_state["t_gate"] = t_gate
 
+    # ── 3. Fruit OOD Gate (EfficientNet-B0 sigmoid) ────────────────────────
+    fruit_gate_path = resolve_fruit_gate_checkpoint()
+    fruit_gate_model = build_fruit_gate_model(fruit_gate_path, device)
+    app_state["fruit_gate"] = fruit_gate_model
+    app_state["t_fruit_gate"] = FRUIT_GATE_THRESHOLD
+
+    # ── 4. Fruit Variety Classifier (EfficientNet-B0, 3-class) ────────────
+    fruit_clf_path = resolve_fruit_classifier_checkpoint()
+    fruit_clf_model = build_fruit_classifier_model(fruit_clf_path, device)
+    app_state["fruit_model"] = fruit_clf_model
+    app_state["fruit_classes"] = FRUIT_CLASS_NAMES
+
     gate_status = "onnx" if gate_data is not None else "missing"
+    fruit_gate_status = "pytorch" if fruit_gate_model is not None else "missing"
+    fruit_clf_status = "pytorch" if fruit_clf_model is not None else "missing"
     log.info(
-        "Classifier ready — gate=%s threshold=%.4f, serving %d classes: %s",
-        gate_status,
-        t_gate,
-        NUM_CLASSES,
-        CLASS_NAMES,
+        "Date classifier ready — gate=%s threshold=%.4f, serving %d classes: %s",
+        gate_status, t_gate, NUM_CLASSES, CLASS_NAMES,
+    )
+    log.info(
+        "Fruit classifier ready — gate=%s threshold=%.4f, classifier=%s, serving %d classes: %s",
+        fruit_gate_status, FRUIT_GATE_THRESHOLD, fruit_clf_status, FRUIT_NUM_CLASSES, FRUIT_CLASS_NAMES,
     )
     yield
     app_state.clear()
     gc.collect()
-    log.info("Models unloaded.")
+    log.info("All models unloaded.")
 
 # ---------------------------------------------------------------------------
 # FastAPI application
@@ -290,18 +432,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS — allow Next.js dev server and Vercel deployments
+# CORS — allow Next.js dev server, Vite local ports, and Vercel deployments
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:3000",
+        "http://localhost:3000",   # Next.js default
+        "http://localhost:5173",   # Vite default
+        "http://localhost:5174",   # Vite alt port
+        "http://localhost:8080",   # generic local fallback
         "https://*.vercel.app",
         # Add your specific Vercel domain below after deploying:
         # "https://agrovision-app.vercel.app",
     ],
     allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
-    allow_methods=["POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -315,9 +460,14 @@ async def health():
     gate = app_state.get("gate")
     return {
         "status": "ok",
-        "model_loaded": "model" in app_state,
-        "gate": "onnx" if gate is not None and gate.get("type") == "onnx" else "missing",
-        "classes": CLASS_NAMES,
+        # Date classifier
+        "date_model_loaded": "model" in app_state,
+        "date_gate": "onnx" if gate is not None and gate.get("type") == "onnx" else "missing",
+        "date_classes": CLASS_NAMES,
+        # Fruit classifier
+        "fruit_model_loaded": app_state.get("fruit_model") is not None,
+        "fruit_gate": "pytorch" if app_state.get("fruit_gate") is not None else "missing",
+        "fruit_classes": app_state.get("fruit_classes", FRUIT_CLASS_NAMES),
     }
 
 
@@ -464,6 +614,126 @@ async def classify(image: UploadFile = File(...)):
         "t_gate": round(t_gate * 100, 2),
         "message": f"Successfully identified {predicted_class} date.",
         "non_date_reason": None,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Fruit Classifier Endpoint
+# ---------------------------------------------------------------------------
+
+@app.post("/classify/fruits")
+async def classify_fruits(image: UploadFile = File(...)):
+    """
+    Two-stage fruit image classification.
+
+    Stage 1 — EfficientNet-B0 binary gate (sigmoid):
+        Rejects images with P(fruit) < FRUIT_GATE_THRESHOLD (0.50).
+    Stage 2 — EfficientNet-B0 3-class classifier:
+        Identifies the fruit variety: Apple | Banana | Guava.
+
+    Returns:
+        {
+            "variety": "Apple",
+            "confidence": 94.3,
+            "all_probabilities": {"Apple": 94.3, "Banana": 3.1, "Guava": 2.6},
+            "is_fruit": true,
+            "p_gate": 97.5,
+            "t_gate": 50.0,
+            "message": "Successfully identified Apple.",
+            "non_fruit_reason": null
+        }
+    """
+    fruit_model: nn.Module | None = app_state.get("fruit_model")
+    device: torch.device = app_state.get("device")
+    fruit_classes: list = app_state.get("fruit_classes", FRUIT_CLASS_NAMES)
+
+    if fruit_model is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Fruit classifier model not loaded. Ensure FruitModels checkpoints are present.",
+        )
+
+    # ── Read and validate image ────────────────────────────────────────────
+    content = await image.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Image too large ({len(content)} bytes). Maximum is {MAX_UPLOAD_BYTES} bytes.",
+        )
+
+    try:
+        opened = Image.open(io.BytesIO(content))
+        oriented = ImageOps.exif_transpose(opened)
+        pil_image = (oriented if oriented is not None else opened).convert("RGB")
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="Could not decode image. Upload a valid JPG/PNG/WebP.",
+        ) from exc
+    finally:
+        del content
+
+    # ── Preprocess ────────────────────────────────────────────────────────
+    tensor = INFERENCE_TRANSFORM(pil_image).unsqueeze(0).to(device)
+    pil_image.close()
+    del pil_image
+
+    # ── Stage 1: EfficientNet-B0 Fruit Verification Gate (sigmoid) ─────────
+    fruit_gate: nn.Module | None = app_state.get("fruit_gate")
+    t_fruit_gate: float = app_state.get("t_fruit_gate", FRUIT_GATE_THRESHOLD)
+    p_fruit = 1.0  # Default if gate is disabled
+
+    if fruit_gate is not None:
+        with torch.no_grad():
+            gate_logit = fruit_gate(tensor).squeeze()     # scalar logit
+            p_fruit = float(torch.sigmoid(gate_logit).item())
+
+        if p_fruit < t_fruit_gate:
+            log.info(
+                "Fruit gate rejected image: P(fruit)=%.4f < T_gate=%.4f",
+                p_fruit, t_fruit_gate,
+            )
+            return {
+                "variety": None,
+                "confidence": 0.0,
+                "all_probabilities": None,
+                "is_fruit": False,
+                "p_gate": round(p_fruit * 100, 2),
+                "t_gate": round(t_fruit_gate * 100, 2),
+                "message": "Please upload a valid fruit image (Apple, Banana, or Guava).",
+                "non_fruit_reason": "The uploaded image does not appear to be a recognized fruit (verified by EfficientNet-B0 gate).",
+            }
+
+    # ── Stage 2: EfficientNet-B0 Fruit Variety Classification ──────────────
+    with torch.no_grad():
+        outputs = fruit_model(tensor)
+        probabilities = torch.softmax(outputs, dim=1).squeeze(0)
+
+    confidence_val, predicted_idx = probabilities.max(dim=0)
+    predicted_class = fruit_classes[predicted_idx.item()]
+    confidence_pct = round(confidence_val.item() * 100, 2)
+
+    all_probs = {
+        name: round(prob.item() * 100, 2)
+        for name, prob in zip(fruit_classes, probabilities)
+    }
+
+    log.info(
+        "Fruit classified: %s (%.2f%%) | P(fruit)=%.4f",
+        predicted_class, confidence_pct, p_fruit,
+    )
+
+    return {
+        "variety": predicted_class,
+        "confidence": confidence_pct,
+        "all_probabilities": all_probs,
+        "is_fruit": True,
+        "p_gate": round(p_fruit * 100, 2),
+        "t_gate": round(t_fruit_gate * 100, 2),
+        "message": f"Successfully identified {predicted_class}.",
+        "non_fruit_reason": None,
     }
 
 

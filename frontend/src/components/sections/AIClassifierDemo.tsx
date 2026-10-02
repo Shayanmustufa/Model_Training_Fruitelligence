@@ -3,6 +3,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   Upload,
+  Camera,
   Scan,
   Sparkles,
   CheckCircle2,
@@ -17,12 +18,15 @@ import {
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 import HealthProfileModal from "./HealthProfileModal";
+import CameraFeed from "./CameraFeed";
 import {
   getRecommendations,
   type UserProfile,
   type MultiRecommendationResult,
 } from "@/lib/healthRecommendations";
 import { resizeImageForInference } from "@/lib/resizeForInference";
+
+type InputMode = "upload" | "camera";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -516,6 +520,7 @@ export default function AIClassifierDemo() {
   const [classifiedResult, setClassifiedResult] = useState<ClassifiedVariety | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
+  const [inputMode, setInputMode] = useState<InputMode>("upload");
   const [error, setError] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isNonDate, setIsNonDate] = useState<boolean>(false);
@@ -579,6 +584,20 @@ export default function AIClassifierDemo() {
     const reader = new FileReader();
     reader.onload = (e) => { setUploadedImage(e.target?.result as string); };
     reader.readAsDataURL(file);
+  }, []);
+
+  const handleCapture = useCallback((blob: Blob, url: string) => {
+    setUploadedImage(url);
+    const file = new File([blob], "live-capture.jpg", { type: "image/jpeg" });
+    setRawFile(file);
+    setFileName("Live Capture");
+    setScanCompleted(false);
+    setClassifiedResult(null);
+    setConfidence(null);
+    setError(null);
+    setValidationError(null);
+    setIsNonDate(false);
+    setRecommendation(null);
   }, []);
 
   const handleDrop = useCallback(
@@ -668,10 +687,24 @@ export default function AIClassifierDemo() {
 
     try {
       const res = await fetch("/api/classify", { method: "POST", body: form });
-      const data: ClassifyApiResponse = await res.json();
 
-      if (!res.ok || data.error) {
-        throw new Error(data.error ?? `Server responded with ${res.status}`);
+      if (!res.ok) {
+        let errorMsg = `Server responded with ${res.status}`;
+        try {
+          const errData = await res.json();
+          if (errData?.error) errorMsg = errData.error;
+        } catch {
+          const text = await res.text();
+          if (text) {
+            errorMsg = text.length > 200 ? text.substring(0, 200) + "..." : text;
+          }
+        }
+        throw new Error(errorMsg);
+      }
+
+      const data: ClassifyApiResponse = await res.json();
+      if (data.error) {
+        throw new Error(data.error);
       }
 
       const nonDateCheck = checkNonDateImage(data.confidence, data.all_probabilities, data);
@@ -747,46 +780,83 @@ export default function AIClassifierDemo() {
           {/* ── Left Column: Image Upload ─────────────────────────────── */}
           <div className="lg:col-span-5 bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-between shadow-sm">
             <div className="flex flex-col gap-5 sm:gap-6">
-              <h3 className="font-display font-semibold text-lg sm:text-xl text-primary">
-                Upload Date Image
-              </h3>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <h3 className="font-display font-semibold text-lg sm:text-xl text-primary">
+                  Upload Date Image
+                </h3>
+
+                {/* Input Mode Toggle */}
+                {!uploadedImage && (
+                  <div className="flex bg-background-alt/50 p-1 rounded-xl border border-border/10">
+                    <button
+                      type="button"
+                      onClick={() => setInputMode("upload")}
+                      className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                        inputMode === "upload"
+                          ? "bg-white text-primary shadow-sm"
+                          : "text-foreground-muted hover:text-primary"
+                      }`}
+                    >
+                      <Upload className="w-3.5 h-3.5" /> File
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInputMode("camera")}
+                      className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                        inputMode === "camera"
+                          ? "bg-white text-primary shadow-sm"
+                          : "text-foreground-muted hover:text-primary"
+                      }`}
+                    >
+                      <Camera className="w-3.5 h-3.5" /> Camera
+                    </button>
+                  </div>
+                )}
+              </div>
 
               {!uploadedImage ? (
-                /* Drop Zone */
-                <div
-                  onDrop={handleDrop}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`relative flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-2xl p-8 sm:p-10 cursor-pointer transition-all duration-300 ${
-                    isDragOver
-                      ? "border-accent bg-accent/5 scale-[1.02]"
-                      : "border-border/20 bg-background-alt/30 hover:border-primary/30 hover:bg-primary/5"
-                  }`}
-                >
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center border border-primary/15">
-                    <Upload
-                      className={`h-6 w-6 sm:h-7 sm:w-7 transition-colors ${
-                        isDragOver ? "text-accent" : "text-primary"
-                      }`}
+                inputMode === "camera" ? (
+                  /* Camera Feed */
+                  <div className="h-64 sm:h-72 w-full mt-2">
+                    <CameraFeed onCapture={handleCapture} disabled={scanning} />
+                  </div>
+                ) : (
+                  /* Drop Zone */
+                  <div
+                    onDrop={handleDrop}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`relative flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-2xl p-8 sm:p-10 cursor-pointer transition-all duration-300 ${
+                      isDragOver
+                        ? "border-accent bg-accent/5 scale-[1.02]"
+                        : "border-border/20 bg-background-alt/30 hover:border-primary/30 hover:bg-primary/5"
+                    }`}
+                  >
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center border border-primary/15">
+                      <Upload
+                        className={`h-6 w-6 sm:h-7 sm:w-7 transition-colors ${
+                          isDragOver ? "text-accent" : "text-primary"
+                        }`}
+                      />
+                    </div>
+                    <div className="text-center">
+                      <p className="font-body text-sm font-semibold text-primary">
+                        {isDragOver ? "Drop image here" : "Drag & drop an image"}
+                      </p>
+                      <p className="font-body text-xs text-foreground-muted mt-1">
+                        or click to browse — JPG, PNG, WebP
+                      </p>
+                    </div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileInput}
+                      className="hidden"
                     />
                   </div>
-                  <div className="text-center">
-                    <p className="font-body text-sm font-semibold text-primary">
-                      {isDragOver ? "Drop image here" : "Drag & drop an image"}
-                    </p>
-                    <p className="font-body text-xs text-foreground-muted mt-1">
-                      or click to browse — JPG, PNG, WebP
-                    </p>
-                  </div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileInput}
-                    className="hidden"
-                  />
-                </div>
+                )
               ) : (
                 /* Image Preview */
                 <div className="relative rounded-2xl overflow-hidden border border-border/10 bg-background-alt/30">

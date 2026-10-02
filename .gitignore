@@ -46,3 +46,6 @@ _scratch/write_tsx_components.py
 
 # TypeScript build info (large, regenerated)
 frontend/tsconfig.tsbuildinfo
+
+# Ignore the new demo clone in the parent repo
+frontend-local/
