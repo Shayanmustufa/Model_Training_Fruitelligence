@@ -28,7 +28,7 @@ export default function AboutUs() {
     },
     {
       name: "Syed Shayan Mustufa Rizvi",
-      role: "ML Engineer & Backend Developer",
+      role: "Project Lead (ML Engineer & Backend Developer)",
       avatarPlaceholder: "/placeholder-shayan.jpg",
       bio: "Designing the computer vision pipeline, neural network training, and developing microservice architectures for direct transactions.",
       email: "shayan710rm@gmail.com",
