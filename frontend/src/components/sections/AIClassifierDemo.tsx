@@ -507,6 +507,82 @@ function RecommendationBanner({ result }: { result: MultiRecommendationResult })
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Backend warm-up status & retry (Render free tier sleeps when idle)
+// ─────────────────────────────────────────────────────────────────────────────
+
+type BackendStatus = "checking" | "waking" | "ready";
+
+const STATUS_POLL_MS = 5000;
+const STATUS_MAX_POLLS = 30; // ~2.5 minutes, then stop polling quietly
+
+/** Polls /api/keepalive until the inference backend reports its model is loaded. */
+function useBackendStatus(): [BackendStatus, () => void] {
+  const [status, setStatus] = useState<BackendStatus>("checking");
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let polls = 0;
+
+    const check = async () => {
+      polls += 1;
+      let ready = false;
+      try {
+        const res = await fetch("/api/keepalive", { cache: "no-store" });
+        const data = await res.json();
+        ready = data?.backend === "alive" && data?.detail?.date_model_loaded !== false;
+      } catch {
+        // Treat any failure as "still waking"
+      }
+      if (cancelled) return;
+      setStatus(ready ? "ready" : "waking");
+      if (!ready && polls < STATUS_MAX_POLLS) {
+        timer = setTimeout(check, STATUS_POLL_MS);
+      }
+    };
+
+    check();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+
+  const markReady = useCallback(() => setStatus("ready"), []);
+  return [status, markReady];
+}
+
+const CLASSIFY_MAX_ATTEMPTS = 4;
+const CLASSIFY_RETRY_DELAY_MS = 4000;
+// Gateway / unavailable statuses mean the backend is cold-starting — worth retrying
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+
+const WAKING_ERROR_MESSAGE =
+  "The AI model server is still waking up. Please wait a few seconds and try again.";
+
+/**
+ * POSTs to /api/classify, retrying network failures and 502/503/504 responses.
+ * Returns the final Response (which may still be non-OK), or throws if every
+ * attempt failed at the network level.
+ */
+async function classifyWithRetry(
+  form: FormData,
+  onRetry: (attempt: number) => void
+): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    const isLast = attempt >= CLASSIFY_MAX_ATTEMPTS;
+    try {
+      const res = await fetch("/api/classify", { method: "POST", body: form });
+      if (res.ok || isLast || !RETRYABLE_STATUSES.has(res.status)) return res;
+    } catch (err) {
+      if (isLast) throw err;
+    }
+    onRetry(attempt + 1);
+    await new Promise((resolve) => setTimeout(resolve, CLASSIFY_RETRY_DELAY_MS));
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Main Component
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -527,6 +603,7 @@ export default function AIClassifierDemo() {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [recommendation, setRecommendation] = useState<MultiRecommendationResult | null>(null);
+  const [backendStatus, markBackendReady] = useBackendStatus();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // ── Profile on mount (persistence commented out as requested) ───────────
@@ -686,23 +763,35 @@ export default function AIClassifierDemo() {
     form.append("image", inferenceBlob, inferenceName);
 
     try {
-      const res = await fetch("/api/classify", { method: "POST", body: form });
+      let res: Response;
+      try {
+        res = await classifyWithRetry(form, (attempt) => {
+          // Stop the scripted steps so they don't overwrite the retry message
+          timers.forEach(clearTimeout);
+          setScanStep(
+            `Model server is waking up — retrying (${attempt}/${CLASSIFY_MAX_ATTEMPTS})...`
+          );
+        });
+      } catch {
+        throw new Error(WAKING_ERROR_MESSAGE);
+      }
 
       if (!res.ok) {
-        let errorMsg = `Server responded with ${res.status}`;
+        if (RETRYABLE_STATUSES.has(res.status)) {
+          throw new Error(WAKING_ERROR_MESSAGE);
+        }
+        let errorMsg = "Something went wrong while classifying this image. Please try another image.";
         try {
           const errData = await res.json();
-          if (errData?.error) errorMsg = errData.error;
+          if (typeof errData?.error === "string" && errData.error) errorMsg = errData.error;
         } catch {
-          const text = await res.text();
-          if (text) {
-            errorMsg = text.length > 200 ? text.substring(0, 200) + "..." : text;
-          }
+          // Non-JSON body — keep the friendly default
         }
         throw new Error(errorMsg);
       }
 
       const data: ClassifyApiResponse = await res.json();
+      markBackendReady();
       if (data.error) {
         throw new Error(data.error);
       }
@@ -957,6 +1046,22 @@ export default function AIClassifierDemo() {
                   : "Set Health Profile"}
               </button>
 
+              <div
+                role="status"
+                className="flex items-center justify-center gap-1.5 font-body text-[10px] text-foreground-muted"
+              >
+                <span
+                  className={`inline-block w-1.5 h-1.5 rounded-full ${
+                    backendStatus === "ready" ? "bg-green-500" : "bg-amber-500 animate-pulse"
+                  }`}
+                />
+                {backendStatus === "ready"
+                  ? "AI model online"
+                  : backendStatus === "waking"
+                    ? "AI model warming up — first result may take up to a minute"
+                    : "Connecting to AI model..."}
+              </div>
+
               <p className="font-body text-[10px] text-foreground-muted/60 text-center">
                 ResNet-50 · Fold 2 · 98.7% validation accuracy
               </p>
@@ -1025,9 +1130,13 @@ export default function AIClassifierDemo() {
                     {error}
                   </p>
                 </div>
-                <p className="font-body text-[10px] text-foreground-muted/60 italic">
-                  Make sure the inference server is running and try again.
-                </p>
+                <button
+                  type="button"
+                  onClick={handleClassify}
+                  className="text-xs font-semibold text-primary hover:text-accent underline underline-offset-4 cursor-pointer transition-colors"
+                >
+                  Try again
+                </button>
               </div>
             )}
 
