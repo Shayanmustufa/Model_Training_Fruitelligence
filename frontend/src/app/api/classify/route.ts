@@ -46,10 +46,21 @@ export async function POST(req: NextRequest) {
     });
 
     if (!backendResponse.ok) {
-      const detail = await backendResponse.text();
-      console.error("[/api/classify] Backend error:", backendResponse.status, detail);
+      const raw = await backendResponse.text();
+      console.error("[/api/classify] Backend error:", backendResponse.status, raw);
+
+      // FastAPI errors look like {"detail": "..."}; surface only the message
+      let detail = raw;
+      try {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.detail === "string") detail = parsed.detail;
+      } catch {
+        // Not JSON (e.g. an HTML error page from Render) — keep a short excerpt
+        detail = raw.slice(0, 200);
+      }
+
       return NextResponse.json(
-        { error: `Inference server error: ${detail}` },
+        { error: detail || `Inference server error (${backendResponse.status}).` },
         { status: backendResponse.status }
       );
     }
