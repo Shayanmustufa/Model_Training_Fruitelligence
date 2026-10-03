@@ -47,17 +47,15 @@ export default function LiveDemoLayout({ children, rightPanel }: LiveDemoLayoutP
 
   return (
     <LiveDemoContext.Provider value={{ isLiveDemo, setIsLiveDemo, capturedImage, setCapturedImage }}>
-      <div className={isLiveDemo ? "flex h-screen overflow-hidden bg-background" : "block"}>
-        <div className={isLiveDemo ? "flex-1 overflow-y-auto" : ""}>
-          {children}
-        </div>
-        
-        {isLiveDemo && (
-          <div className="hidden lg:flex w-[480px] xl:w-[540px] border-l border-border/10 bg-white overflow-y-auto flex-shrink-0 shadow-xl flex-col">
-            {rightPanel}
-          </div>
-        )}
+      <div className={isLiveDemo ? "lg:mr-[480px] xl:mr-[540px]" : ""}>
+        {children}
       </div>
+      
+      {isLiveDemo && (
+        <div className="hidden lg:flex fixed top-0 right-0 h-screen w-[480px] xl:w-[540px] border-l border-border/10 bg-white shadow-2xl flex-col z-[60]">
+          {rightPanel}
+        </div>
+      )}
     </LiveDemoContext.Provider>
   );
 }

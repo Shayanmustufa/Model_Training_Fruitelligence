@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Menu, X, Leaf } from "lucide-react";
 import Container from "./Container";
+import { useLiveDemo } from "./LiveDemoLayout";
 
 interface NavbarProps {
   navLinks?: { name: string; href: string }[];
@@ -12,6 +13,7 @@ export default function Navbar({ navLinks }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const { isLiveDemo } = useLiveDemo();
 
   const defaultLinks = [
     { name: "Home", href: "#hero" },
@@ -71,7 +73,9 @@ export default function Navbar({ navLinks }: NavbarProps) {
 
   return (
     <nav
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 z-50 transition-all duration-300 ${
+        isLiveDemo ? "w-full lg:w-[calc(100%-480px)] xl:w-[calc(100%-540px)]" : "w-full"
+      } ${
         scrolled
           ? "bg-background-light/85 backdrop-blur-md border-b border-border/12 shadow-sm py-4"
           : "bg-transparent py-6"
