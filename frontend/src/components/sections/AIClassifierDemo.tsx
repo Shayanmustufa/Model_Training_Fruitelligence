@@ -613,6 +613,7 @@ export default function AIClassifierDemo() {
   const [isNonDate, setIsNonDate] = useState<boolean>(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [showProfileWarning, setShowProfileWarning] = useState(false);
   const [recommendation, setRecommendation] = useState<MultiRecommendationResult | null>(null);
   const [backendStatus, markBackendReady] = useBackendStatus();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -733,6 +734,13 @@ export default function AIClassifierDemo() {
   // ── Classification ───────────────────────────────────────────────────────
 
   const handleClassify = async () => {
+    // Health Profile Gate: show popup and prevent classification until profile is completed and saved
+    if (!userProfile?.exists) {
+      setShowProfileWarning(true);
+      setProfileModalOpen(true);
+      return;
+    }
+
     if (!uploadedImage || !rawFile) {
       setValidationError("Please upload an image of a date fruit first before classifying.");
       setIsNonDate(false);
@@ -853,6 +861,7 @@ export default function AIClassifierDemo() {
         onClose={() => setProfileModalOpen(false)}
         onSaved={(profile) => {
           setUserProfile(profile);
+          setShowProfileWarning(false);
           if (classifiedResult) {
             const rec = getRecommendations(classifiedResult.name, profile);
             setRecommendation(rec);
@@ -1011,6 +1020,33 @@ export default function AIClassifierDemo() {
 
             {/* Actions */}
             <div className="mt-6 flex flex-col gap-3">
+              {showProfileWarning && !userProfile?.exists && (
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/50 flex items-start gap-3 animate-in fade-in slide-in-from-top-1 duration-200">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-semibold text-xs text-amber-800">Health Profile Missing</p>
+                    <p className="text-[11px] text-amber-700 mt-0.5 leading-relaxed">
+                      Complete your Health Profile to receive personalized recommendations for each date variety.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setProfileModalOpen(true)}
+                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-amber-800 underline hover:text-amber-950 cursor-pointer"
+                    >
+                      Complete Health Profile Now &rarr;
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowProfileWarning(false)}
+                    className="p-1 text-amber-500 hover:text-amber-700 rounded-lg transition-colors cursor-pointer shrink-0"
+                    aria-label="Dismiss warning"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={handleClassify}
