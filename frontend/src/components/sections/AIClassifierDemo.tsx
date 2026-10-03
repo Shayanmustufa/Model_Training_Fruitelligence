@@ -58,6 +58,9 @@ interface ClassifyApiResponse {
 
 export const NON_DATE_CONFIDENCE_THRESHOLD = 45.0;
 
+/** ±percentage applied to nutritional values to display as a range */
+const NUTRITION_RANGE_PERCENT = 10;
+
 export interface NonDateCheckResult {
   isNonDate: boolean;
   reason?: string;
@@ -314,6 +317,14 @@ function getConfidenceColor(confidence: number): string {
 // Nutrition Table Sub-component
 // ─────────────────────────────────────────────────────────────────────────────
 
+function formatNutritionRange(value: number | null, unit: string): string {
+  if (value === null) return "—";
+  const factor = NUTRITION_RANGE_PERCENT / 100;
+  const lower = +(value * (1 - factor)).toFixed(1);
+  const upper = +(value * (1 + factor)).toFixed(1);
+  return `${lower} – ${upper} ${unit}`;
+}
+
 function NutritionTable({ variety }: { variety: string }) {
   const rows = NUTRITION_DATA[variety];
   if (!rows) return null;
@@ -334,7 +345,7 @@ function NutritionTable({ variety }: { variety: string }) {
           <div key={row.label} className="flex items-center justify-between gap-2">
             <span className="font-body text-[11px] text-foreground-muted truncate">{row.label}</span>
             <span className="font-body text-[11px] font-semibold text-primary whitespace-nowrap">
-              {row.value !== null ? `${row.value} ${row.unit}` : "—"}
+              {formatNutritionRange(row.value, row.unit)}
             </span>
           </div>
         ))}
@@ -352,7 +363,7 @@ function NutritionTable({ variety }: { variety: string }) {
           <div key={row.label} className="flex items-center justify-between gap-2">
             <span className="font-body text-[11px] text-foreground-muted truncate">{row.label}</span>
             <span className="font-body text-[11px] font-semibold text-primary whitespace-nowrap">
-              {row.value !== null ? `${row.value} ${row.unit}` : "—"}
+              {formatNutritionRange(row.value, row.unit)}
             </span>
           </div>
         ))}
