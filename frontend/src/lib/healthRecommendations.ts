@@ -95,7 +95,7 @@ export const HEALTH_RULES: Record<
       "lower iron content relative to other date varieties",
   },
   constipation: {
-    label: "Constipation / Inadequate Fiber",
+    label: "Digestive Issues / Inadequate Fiber",
     beneficial: ["Sagai", "Zahedi", "Ajwa", "Amber", "Mabroom", "Mazafati"],
     not_recommended: ["Kalmi", "Rabbi"],
     neutral: [],

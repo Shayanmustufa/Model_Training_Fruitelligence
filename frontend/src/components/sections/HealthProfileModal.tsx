@@ -48,9 +48,9 @@ const QUESTIONS: HealthQuestion[] = [
   },
   {
     key: "constipation",
-    title: "Q4 — Constipation",
-    question: "Do you currently experience constipation or have difficulty maintaining regular bowel movements?",
-    hint: "Maps to: Constipation / inadequate fiber intake",
+    title: "Q4 — Digestive Issues",
+    question: "Do you currently experience digestive issues, constipation, or difficulty maintaining regular bowel movements?",
+    hint: "Maps to: Digestive issues / inadequate fiber intake",
   },
   {
     key: "weight_management",
