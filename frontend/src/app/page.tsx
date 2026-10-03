@@ -6,6 +6,7 @@ import EconomicImpact from "@/components/sections/EconomicImpact";
 import HealthUses from "@/components/sections/HealthUses";
 import AboutUs from "@/components/sections/AboutUs";
 import AIClassifierDemo from "@/components/sections/AIClassifierDemo";
+import DatasetVideo from "@/components/sections/DatasetVideo";
 import MarketplaceDemo from "@/components/sections/MarketplaceDemo";
 import TreeDigitization from "@/components/sections/TreeDigitization";
 import Roadmap from "@/components/sections/Roadmap";
@@ -24,6 +25,9 @@ export default function Home() {
 
         {/* AI Classifier Scanner Demo */}
         <AIClassifierDemo />
+
+        {/* Dataset Collection Video */}
+        <DatasetVideo />
 
         {/* Core Pillars Bento Grid */}
         <BentoFeatures />
