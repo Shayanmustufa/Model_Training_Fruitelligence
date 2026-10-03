@@ -11,10 +11,12 @@ import MarketplaceDemo from "@/components/sections/MarketplaceDemo";
 import TreeDigitization from "@/components/sections/TreeDigitization";
 import Roadmap from "@/components/sections/Roadmap";
 import Footer from "@/components/layout/Footer";
+import LiveDemoLayout from "@/components/layout/LiveDemoLayout";
+import LiveDemoPanel from "@/components/sections/LiveDemoPanel";
 
 export default function Home() {
   return (
-    <>
+    <LiveDemoLayout rightPanel={<LiveDemoPanel />}>
       {/* Navigation Header */}
       <Navbar />
 
@@ -56,6 +58,6 @@ export default function Home() {
 
       {/* Footer Branding Area */}
       <Footer />
-    </>
+    </LiveDemoLayout>
   );
 }

@@ -35,12 +35,13 @@ export default function CameraFeed({ onCapture, disabled = false }: CameraFeedPr
         cams.find((c) => PREFERRED.test(c.label)) ||
         cams[0];
       if (pick) setDeviceId(pick.deviceId);
-    } catch (e: any) {
-      setError(e.message || "Failed to access camera.");
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Failed to access camera.");
     }
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDevices();
     navigator.mediaDevices.addEventListener("devicechange", loadDevices);
     return () =>
@@ -50,6 +51,7 @@ export default function CameraFeed({ onCapture, disabled = false }: CameraFeedPr
   useEffect(() => {
     if (!deviceId) return;
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(false);
     (async () => {
       try {
@@ -67,8 +69,8 @@ export default function CameraFeed({ onCapture, disabled = false }: CameraFeedPr
           videoRef.current.srcObject = stream;
         }
         setError("");
-      } catch (e: any) {
-        setError(`Could not open camera: ${e.message}`);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? `Could not open camera: ${e.message}` : "Could not open camera.");
       }
     })();
     return () => {

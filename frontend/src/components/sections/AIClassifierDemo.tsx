@@ -14,11 +14,13 @@ import {
   User,
   Heart,
   ThumbsDown,
+  Monitor,
 } from "lucide-react";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 import HealthProfileModal from "./HealthProfileModal";
 import CameraFeed from "./CameraFeed";
+import { useLiveDemo } from "../layout/LiveDemoLayout";
 import {
   getRecommendations,
   type UserProfile,
@@ -617,6 +619,8 @@ export default function AIClassifierDemo() {
   const [recommendation, setRecommendation] = useState<MultiRecommendationResult | null>(null);
   const [backendStatus, markBackendReady] = useBackendStatus();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const { isLiveDemo, setIsLiveDemo, capturedImage, setCapturedImage } = useLiveDemo();
 
   // ── Profile on mount (persistence commented out as requested) ───────────
   // const LS_KEY = "fruitelligence_health_profile";
@@ -688,6 +692,19 @@ export default function AIClassifierDemo() {
     setIsNonDate(false);
     setRecommendation(null);
   }, []);
+
+  useEffect(() => {
+    if (capturedImage) {
+      handleCapture(capturedImage.blob, capturedImage.url);
+      setCapturedImage(null);
+    }
+  }, [capturedImage, handleCapture, setCapturedImage]);
+
+  useEffect(() => {
+    if (isLiveDemo && inputMode === "camera") {
+      setInputMode("upload");
+    }
+  }, [isLiveDemo, inputMode]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
@@ -874,9 +891,19 @@ export default function AIClassifierDemo() {
           <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">
             Interactive Demonstration
           </p>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
-            AI Date Variety Classifier
-          </h2>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-2">
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary">
+              AI Date Variety Classifier
+            </h2>
+            <button
+              type="button"
+              onClick={() => setIsLiveDemo(!isLiveDemo)}
+              className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/20 bg-primary/5 text-primary font-body text-sm font-semibold hover:bg-primary/10 transition-all cursor-pointer"
+            >
+              <Monitor className="h-4 w-4" />
+              {isLiveDemo ? "Exit Live Demo" : "View Live Demo"}
+            </button>
+          </div>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
             Upload an image of a date fruit and our ResNet-50 model will
             identify the variety with{" "}
@@ -891,11 +918,11 @@ export default function AIClassifierDemo() {
             <div className="flex flex-col gap-5 sm:gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <h3 className="font-display font-semibold text-lg sm:text-xl text-primary">
-                  Upload Date Image
+                  {isLiveDemo ? "Captured Image" : "Upload Date Image"}
                 </h3>
 
                 {/* Input Mode Toggle */}
-                {!uploadedImage && (
+                {!uploadedImage && !isLiveDemo && (
                   <div className="flex bg-background-alt/50 p-1 rounded-xl border border-border/10">
                     <button
                       type="button"
@@ -924,7 +951,12 @@ export default function AIClassifierDemo() {
               </div>
 
               {!uploadedImage ? (
-                inputMode === "camera" ? (
+                isLiveDemo ? (
+                  <div className="relative flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-2xl p-8 sm:p-10 border-border/20 bg-background-alt/30 h-52 sm:h-56">
+                    <Monitor className="h-8 w-8 text-foreground-muted" />
+                    <p className="font-body text-sm text-foreground-muted text-center">Waiting for photo from Live Camera...</p>
+                  </div>
+                ) : inputMode === "camera" ? (
                   /* Camera Feed */
                   <div className="h-64 sm:h-72 w-full mt-2">
                     <CameraFeed onCapture={handleCapture} disabled={scanning} />
