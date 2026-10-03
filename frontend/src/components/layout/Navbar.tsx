@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Menu, X, Leaf } from "lucide-react";
+import { Menu, X, Leaf, Home, LayoutGrid, TrendingUp, HeartPulse, MonitorPlay, Trees, Info } from "lucide-react";
 import Container from "./Container";
 import { useLiveDemo } from "./LiveDemoLayout";
 
 interface NavbarProps {
-  navLinks?: { name: string; href: string }[];
+  navLinks?: { name: string; href: string; icon?: React.ElementType }[];
 }
 
 export default function Navbar({ navLinks }: NavbarProps) {
@@ -16,13 +16,13 @@ export default function Navbar({ navLinks }: NavbarProps) {
   const { isLiveDemo } = useLiveDemo();
 
   const defaultLinks = [
-    { name: "Home", href: "#hero" },
-    { name: "Varieties", href: "#varieties" },
-    { name: "Economic Footprint", href: "#economic-footprint" },
-    { name: "Health & Uses", href: "#health-uses" },
-    { name: "Demos", href: "#demos" },
-    { name: "Tree Tracking", href: "#tree-digitization" },
-    { name: "About Us", href: "#about-us" },
+    { name: "Home", href: "#hero", icon: Home },
+    { name: "Varieties", href: "#varieties", icon: LayoutGrid },
+    { name: "Economic Footprint", href: "#economic-footprint", icon: TrendingUp },
+    { name: "Health & Uses", href: "#health-uses", icon: HeartPulse },
+    { name: "Demos", href: "#demos", icon: MonitorPlay },
+    { name: "Tree Tracking", href: "#tree-digitization", icon: Trees },
+    { name: "About Us", href: "#about-us", icon: Info },
   ];
 
   const links = navLinks || defaultLinks;
@@ -70,6 +70,45 @@ export default function Navbar({ navLinks }: NavbarProps) {
       setActiveSection(href);
     }
   };
+
+  if (isLiveDemo) {
+    return (
+      <nav className="hidden lg:flex fixed top-0 left-0 h-screen w-20 bg-white border-r border-border/10 shadow-sm z-50 flex-col items-center py-6 gap-8">
+        {/* Logo */}
+        <a
+          href="#hero"
+          onClick={(e) => handleLinkClick(e, "#hero")}
+          className="bg-primary/10 p-2.5 rounded-xl text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+          title="Fruitelligence"
+        >
+          <Leaf className="h-6 w-6" />
+        </a>
+        
+        {/* Links */}
+        <div className="flex flex-col gap-4 w-full px-3">
+          {links.map((link) => {
+            const Icon = link.icon;
+            const isActive = activeSection === link.href;
+            return (
+              <a
+                key={link.name}
+                href={link.href}
+                onClick={(e) => handleLinkClick(e, link.href)}
+                title={link.name}
+                className={`flex justify-center p-3 rounded-xl transition-all cursor-pointer ${
+                  isActive
+                    ? "bg-accent/15 text-accent"
+                    : "text-foreground-muted hover:bg-primary/5 hover:text-primary"
+                }`}
+              >
+                {Icon ? <Icon className="w-5 h-5" /> : <span className="text-xs">{link.name.substring(0,2)}</span>}
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+    );
+  }
 
   return (
     <nav

@@ -47,7 +47,7 @@ export default function LiveDemoLayout({ children, rightPanel }: LiveDemoLayoutP
 
   return (
     <LiveDemoContext.Provider value={{ isLiveDemo, setIsLiveDemo, capturedImage, setCapturedImage }}>
-      <div className={isLiveDemo ? "lg:mr-[480px] xl:mr-[540px]" : ""}>
+      <div className={isLiveDemo ? "lg:mr-[480px] xl:mr-[540px] lg:ml-20" : ""}>
         {children}
       </div>
       

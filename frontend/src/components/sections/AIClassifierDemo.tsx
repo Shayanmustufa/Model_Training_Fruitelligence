@@ -695,6 +695,7 @@ export default function AIClassifierDemo() {
 
   useEffect(() => {
     if (capturedImage) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       handleCapture(capturedImage.blob, capturedImage.url);
       setCapturedImage(null);
     }
@@ -702,6 +703,7 @@ export default function AIClassifierDemo() {
 
   useEffect(() => {
     if (isLiveDemo && inputMode === "camera") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setInputMode("upload");
     }
   }, [isLiveDemo, inputMode]);
