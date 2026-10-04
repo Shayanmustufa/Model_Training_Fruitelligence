@@ -4,6 +4,7 @@ import React from "react";
 import { AlertTriangle, ShieldCheck, Quote, Github, Mail, Linkedin } from "lucide-react";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
+import { useLiveDemo } from "../layout/LiveDemoLayout";
 
 interface TeamMember {
   name: string;
@@ -16,6 +17,7 @@ interface TeamMember {
 }
 
 export default function AboutUs() {
+  const { isLiveDemo } = useLiveDemo();
   const team: TeamMember[] = [
     {
       name: "Abdul Qadir Satti",
@@ -135,9 +137,11 @@ export default function AboutUs() {
                 <p className="font-body text-xs text-accent font-semibold uppercase tracking-wider mt-1">
                   {member.role}
                 </p>
-                <p className="font-body text-xs text-foreground-muted mt-3.5 leading-relaxed">
-                  {member.bio}
-                </p>
+                {!isLiveDemo && (
+                  <p className="font-body text-xs text-foreground-muted mt-3.5 leading-relaxed">
+                    {member.bio}
+                  </p>
+                )}
 
                 {/* Contact Links */}
                 <div className="mt-5 flex items-center gap-4">
