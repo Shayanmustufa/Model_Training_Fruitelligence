@@ -40,9 +40,11 @@ export default function LiveDemoLayout({ children, rightPanel }: LiveDemoLayoutP
     return () => window.removeEventListener("resize", handleResize);
   }, [isLiveDemo]);
 
-  // Clean up captured image when exiting
+  // Clean up captured image when exiting live demo
   useEffect(() => {
-    if (!isLiveDemo) setCapturedImage(null);
+    if (isLiveDemo) {
+      return () => setCapturedImage(null);
+    }
   }, [isLiveDemo]);
 
   return (

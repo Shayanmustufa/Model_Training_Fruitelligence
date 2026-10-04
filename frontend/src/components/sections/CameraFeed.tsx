@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Camera, RefreshCw, AlertCircle, Aperture, ChevronDown } from "lucide-react";
 
 const PREFERRED = /droidcam|iriun|camo/i;
@@ -12,12 +12,28 @@ interface CameraFeedProps {
   fullScreen?: boolean;
 }
 
-export default function CameraFeed({
-  onCapture,
-  disabled = false,
-  fullScreen = false,
-}: CameraFeedProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+const CameraFeed = React.forwardRef<HTMLVideoElement, CameraFeedProps>(
+  function CameraFeed(
+    { onCapture, disabled = false, fullScreen = false }: CameraFeedProps,
+    forwardedRef: React.ForwardedRef<HTMLVideoElement>
+  ) {
+  const internalRef = useRef<HTMLVideoElement>(null);
+
+  // Merge forwarded ref + internal ref via a stable callback ref
+  const setVideoRef = useCallback(
+    (el: HTMLVideoElement | null) => {
+      (internalRef as React.MutableRefObject<HTMLVideoElement | null>).current = el;
+      if (typeof forwardedRef === "function") {
+        forwardedRef(el);
+      } else if (forwardedRef) {
+        (forwardedRef as React.MutableRefObject<HTMLVideoElement | null>).current = el;
+      }
+    },
+    [forwardedRef]
+  );
+
+  // Alias so the rest of the component reads `videoRef.current` unchanged
+  const videoRef = internalRef;
   const streamRef = useRef<MediaStream | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceId] = useState<string>("");
@@ -129,7 +145,7 @@ export default function CameraFeed({
 
         {/* Video — fills the entire panel */}
         <video
-          ref={videoRef}
+          ref={setVideoRef}
           autoPlay
           playsInline
           muted
@@ -213,7 +229,7 @@ export default function CameraFeed({
           </div>
         )}
         <video
-          ref={videoRef}
+          ref={setVideoRef}
           autoPlay
           playsInline
           muted
@@ -262,4 +278,7 @@ export default function CameraFeed({
       )}
     </div>
   );
-}
+  }
+);
+
+export default CameraFeed;
