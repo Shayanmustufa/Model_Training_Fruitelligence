@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Heart, Activity, ShieldAlert, Sparkles, Coffee, Droplet, Layers, HelpCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 import { useLiveDemo } from "../layout/LiveDemoLayout";
@@ -15,53 +16,54 @@ interface TabItem {
 export default function HealthUses() {
   const { isLiveDemo } = useLiveDemo();
   const [activeTab, setActiveTab] = useState<"medicinal" | "industrial" | "niche">("medicinal");
+  const t = useTranslations("healthUses");
 
   const medicinalItems: TabItem[] = [
     {
       icon: <Heart className="h-6 w-6 text-accent" />,
-      title: "Cardiovascular Health",
-      description: "Dates contain high levels of potassium and magnesium, which help regulate blood pressure. Rich in antioxidants like carotenoids and phenolic acid, which reduce arterial inflammation.",
+      title: t("med1Title"),
+      description: t("med1Desc"),
     },
     {
       icon: <Activity className="h-6 w-6 text-accent" />,
-      title: "Low Glycemic Index (GI)",
-      description: "Despite their rich caramel sweetness, dates have a low glycemic index. Their high fiber content slows carbohydrate absorption, preventing dangerous spikes in blood glucose levels.",
+      title: t("med2Title"),
+      description: t("med2Desc"),
     },
     {
       icon: <ShieldAlert className="h-6 w-6 text-accent" />,
-      title: "Iron Density & Digestive Wellness",
-      description: "An exceptional organic source of iron, helping combat anemia and boost energy. Packed with insoluble fiber that supports digestive health and fuels beneficial gut microbiomes.",
+      title: t("med3Title"),
+      description: t("med3Desc"),
     },
   ];
 
   const industrialItems: TabItem[] = [
     {
       icon: <Coffee className="h-6 w-6 text-accent" />,
-      title: "Date Seed Coffee",
-      description: "Orchard waste to premium export. Date seeds are roasted and ground to create a caffeine-free coffee alternative packed with antioxidants and offering a deep, toasted profile.",
+      title: t("ind1Title"),
+      description: t("ind1Desc"),
     },
     {
       icon: <Droplet className="h-6 w-6 text-accent" />,
-      title: "Skincare Seed Oil",
-      description: "Cold-pressed date seed oil is rich in oleic, linoleic, and lauric fatty acids. Highly valued in organic skincare cosmetics for its skin-barrier repair and hydration properties.",
+      title: t("ind2Title"),
+      description: t("ind2Desc"),
     },
     {
       icon: <Layers className="h-6 w-6 text-accent" />,
-      title: "Date Syrup, Paste & Bio-Feed",
-      description: "Industrial-grade dates are processed into natural sweeteners, organic date sugar, and fiber-rich pastes. Remaining biomass is repurposed into high-nutrient organic livestock bio-feed.",
+      title: t("ind3Title"),
+      description: t("ind3Desc"),
     },
   ];
 
   const nicheItems: TabItem[] = [
     {
       icon: <Sparkles className="h-6 w-6 text-accent" />,
-      title: "Date Vinegar",
-      description: "A traditional fermented product rich in acetic acid, vitamins, and minerals. Used both as a gourmet culinary ingredient and an organic preservative.",
+      title: t("niche1Title"),
+      description: t("niche1Desc"),
     },
     {
       icon: <HelpCircle className="h-6 w-6 text-accent" />,
-      title: "Date Sugar & Flour",
-      description: "Dehydrated, finely ground dates that serve as a direct, unrefined, whole-food replacement for cane sugar, preserving all the original dietary fiber and minerals.",
+      title: t("niche2Title"),
+      description: t("niche2Desc"),
     },
   ];
 
@@ -81,24 +83,23 @@ export default function HealthUses() {
       <Container className="pt-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">Ecosystem Benefits</p>
+          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">{t("label")}</p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
-            Uses, Nutrition & Health Benefits
+            {t("title")}
           </h2>
           {!isLiveDemo && (
             <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-              Beyond direct consumption, the date palm tree serves as an industrial powerhouse for wellness, cosmetic, and sustainable bio-products.
+              {t("subtitle")}
             </p>
           )}
         </div>
 
-        {/* Tab Buttons */}
         <div className="flex flex-wrap justify-center gap-3 mb-12">
           {(
             [
-              { id: "medicinal", label: "Medicinal & Nutritional" },
-              { id: "industrial", label: "Industrial & Upcycling" },
-              { id: "niche", label: "Niche Products" },
+              { id: "medicinal", label: t("tabMedicinal") },
+              { id: "industrial", label: t("tabIndustrial") },
+              { id: "niche", label: t("tabNiche") },
             ] as const
           ).map((tab) => (
             <button

@@ -2,23 +2,24 @@
 
 import React from "react";
 import { Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 
 export default function DatasetVideo() {
+  const t = useTranslations("datasetVideo");
   return (
     <SectionWrapper id="dataset-video" className="py-24 bg-background-light relative overflow-hidden">
       <Container>
         <div className="text-center max-w-3xl mx-auto mb-12">
           <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">
-            Behind the Scenes
+            {t("behindScenes")}
           </p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
-            Dataset Collection Process
+            {t("title")}
           </h2>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            See how we collect, photograph, and annotate date fruit samples
-            across Karachi&apos;s markets for our AI training pipeline.
+            {t("description")}
           </p>
         </div>
 
@@ -42,10 +43,10 @@ export default function DatasetVideo() {
                 <Play className="h-8 w-8 text-primary ml-1" />
               </div>
               <p className="font-body text-sm font-semibold text-primary mt-4">
-                Video Coming Soon
+                {t("comingSoon")}
               </p>
               <p className="font-body text-xs text-foreground-muted mt-1">
-                Dataset collection footage will be added here
+                {t("comingSoonDesc")}
               </p>
             </div>
           </div>

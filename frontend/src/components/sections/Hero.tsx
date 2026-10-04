@@ -2,9 +2,11 @@
 
 import React from "react";
 import { ArrowRight, Play, Sprout } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Container from "../layout/Container";
 
 export default function Hero() {
+  const t = useTranslations("hero");
   const handleScrollTo = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -37,19 +39,19 @@ export default function Hero() {
             {/* Tag / Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/8 border border-primary/10 text-primary font-body font-semibold text-xs md:text-sm tracking-wide">
               <Sprout className="h-4 w-4 text-primary animate-pulse" />
-              <span>Pioneering Agri-Tech Solutions</span>
+              <span>{t("tag")}</span>
             </div>
 
             {/* Headline */}
             <h1 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl text-primary leading-[1.1] tracking-tight">
-              Digitizing the <br />
-              <span className="text-accent">Date Ecosystem</span> <br />
-              <span className="text-primary-hover">From Palm Tree to Table</span>
+              {t("headlineLine1")}<br />
+              <span className="text-accent">{t("headlineLine2")}</span> <br />
+              <span className="text-primary-hover">{t("headlineLine3")}</span>
             </h1>
 
             {/* Sub-headline */}
             <p className="font-body text-base md:text-lg text-foreground-muted max-w-xl leading-relaxed">
-              Fruitelligence connects local Pakistani orchards directly to buyers. Our platform introduces AI quality classification, geo-tagged palm tree digitization, and transaction transparency to eliminate middleman exploitation.
+              {t("description")}
             </p>
 
             {/* Action Buttons */}
@@ -58,32 +60,32 @@ export default function Hero() {
                 onClick={() => handleScrollTo("varieties")}
                 className="btn-primary flex items-center justify-center gap-2 cursor-pointer focus-ring-custom"
               >
-                <span>Explore Varieties</span>
-                <ArrowRight className="h-4 w-4" />
+                <span>{t("exploreBtn")}</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </button>
 
               <button
                 onClick={() => handleScrollTo("demos")}
                 className="btn-secondary flex items-center justify-center gap-2 cursor-pointer focus-ring-custom"
               >
-                <Play className="h-4 w-4 fill-primary" />
-                <span>Try Interactive Demos</span>
+                <Play className="h-4 w-4 fill-primary rtl:rotate-180" />
+                <span>{t("tryDemoBtn")}</span>
               </button>
             </div>
 
             {/* Visual Stats Row */}
             <div className="grid grid-cols-3 gap-6 md:gap-10 border-t border-border/12 pt-8 mt-6 w-full max-w-lg">
               <div>
-                <h4 className="font-display font-bold text-2xl md:text-3xl text-primary">500k+</h4>
-                <p className="font-body text-[11px] md:text-xs text-foreground-muted tracking-wide uppercase mt-1">Annual Tons Production</p>
+                <h4 className="font-display font-bold text-2xl md:text-3xl text-primary">{t("statYield")}</h4>
+                <p className="font-body text-[11px] md:text-xs text-foreground-muted tracking-wide uppercase mt-1">{t("statYieldLabel")}</p>
               </div>
               <div>
-                <h4 className="font-display font-bold text-2xl md:text-3xl text-primary">100%</h4>
-                <p className="font-body text-[11px] md:text-xs text-foreground-muted tracking-wide uppercase mt-1">Traceable Supply</p>
+                <h4 className="font-display font-bold text-2xl md:text-3xl text-primary">{t("statTrace")}</h4>
+                <p className="font-body text-[11px] md:text-xs text-foreground-muted tracking-wide uppercase mt-1">{t("statTraceLabel")}</p>
               </div>
               <div>
-                <h4 className="font-display font-bold text-2xl md:text-3xl text-primary">Zero</h4>
-                <p className="font-body text-[11px] md:text-xs text-foreground-muted tracking-wide uppercase mt-1">Middlemen Expenses</p>
+                <h4 className="font-display font-bold text-2xl md:text-3xl text-primary">{t("statMiddlemen")}</h4>
+                <p className="font-body text-[11px] md:text-xs text-foreground-muted tracking-wide uppercase mt-1">{t("statMiddlemenLabel")}</p>
               </div>
             </div>
           </div>
@@ -105,19 +107,19 @@ export default function Hero() {
                 />
 
                 {/* Overlaid Floating Glass Badge */}
-                <div className="absolute bottom-6 left-6 right-6 glass-card rounded-2xl p-4 text-left shadow-lg border border-white/20 z-20">
-                  <p className="font-body text-[11px] text-accent font-bold uppercase tracking-wider">Tracing Tech</p>
+                <div className="absolute bottom-6 start-6 end-6 glass-card rounded-2xl p-4 text-start shadow-lg border border-white/20 z-20">
+                  <p className="font-body text-[11px] text-accent font-bold uppercase tracking-wider">{t("badgeTitle")}</p>
                   <p className="font-display text-primary font-semibold text-sm mt-1">
-                    Geo-Tagged Palm tree registry for premium date palm orchards.
+                    {t("badgeText")}
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Circular Badge Ring */}
-            <div className="absolute top-[-20px] right-[-20px] bg-white border border-border/10 rounded-full p-4 shadow-md w-24 h-24 flex items-center justify-center text-center animate-spin-slow">
+            <div className="absolute top-[-20px] end-[-20px] bg-white border border-border/10 rounded-full p-4 shadow-md w-24 h-24 flex items-center justify-center text-center animate-spin-slow">
               <span className="font-body text-[10px] font-bold text-accent uppercase leading-none tracking-wider">
-                Orchard • To • Table • Direct •
+                {t("circleBadge")}
               </span>
             </div>
           </div>

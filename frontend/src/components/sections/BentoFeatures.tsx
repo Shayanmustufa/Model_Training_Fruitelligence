@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Scan, Cpu, ShoppingCart, TreePine, BarChart3, Globe } from "lucide-react";
+import { useTranslations } from "next-intl";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 import { BentoGrid, BentoGridItem } from "../layout/BentoGrid";
@@ -9,6 +10,7 @@ import { useLiveDemo } from "../layout/LiveDemoLayout";
 
 export default function BentoFeatures() {
   const { isLiveDemo } = useLiveDemo();
+  const t = useTranslations("bentoFeatures");
   return (
     <SectionWrapper id="features" className="py-24 bg-background-alt/50 relative overflow-hidden">
       {/* Decorative Blur */}
@@ -16,13 +18,13 @@ export default function BentoFeatures() {
 
       <Container>
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">Platform Core</p>
+          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">{t("coreLabel")}</p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
-            The Digital Pillars of Fruitelligence
+            {t("title")}
           </h2>
           {!isLiveDemo && (
             <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-              An end-to-end technological stack digitizing Pakistan&apos;s date value chain from cultivation to delivery.
+              {t("subtitle")}
             </p>
           )}
         </div>
@@ -31,11 +33,11 @@ export default function BentoFeatures() {
           /* Live Demo: compact horizontal pill strip — icon + title only */
           <div className="flex flex-wrap gap-3">
             {[
-              { icon: <Scan className="h-4 w-4 text-primary" />, label: "AI Quality Assessment" },
-              { icon: <TreePine className="h-4 w-4 text-primary" />, label: "Orchard Digitization" },
-              { icon: <ShoppingCart className="h-4 w-4 text-primary" />, label: "B2B/B2C Marketplace" },
-              { icon: <BarChart3 className="h-4 w-4 text-primary" />, label: "Price Intelligence" },
-              { icon: <Globe className="h-4 w-4 text-primary" />, label: "Global Varieties" },
+              { icon: <Scan className="h-4 w-4 text-primary" />, label: t("liveAI") },
+              { icon: <TreePine className="h-4 w-4 text-primary" />, label: t("liveOrchard") },
+              { icon: <ShoppingCart className="h-4 w-4 text-primary" />, label: t("liveMarket") },
+              { icon: <BarChart3 className="h-4 w-4 text-primary" />, label: t("livePrice") },
+              { icon: <Globe className="h-4 w-4 text-primary" />, label: t("liveGlobal") },
             ].map(({ icon, label }) => (
               <div
                 key={label}
@@ -58,18 +60,18 @@ export default function BentoFeatures() {
                   <Scan className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="font-display font-semibold text-xl md:text-2xl text-primary">
-                  AI-Assisted Quality Assessment
+                  {t("feat1Title")}
                 </h3>
                 <p className="font-body text-sm md:text-base text-foreground-muted mt-3 leading-relaxed">
-                  Empowering farmers to grade date quality instantly using computer vision classification. Our ML models detect moisture content, physical defects, skin blemishes, and size metrics, ensuring standardized pricing matches global standards.
+                  {t("feat1Desc")}
                 </p>
               </div>
               <div className="mt-8 border-t border-border/12 pt-4 flex items-center gap-3">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent font-body text-[11px] font-semibold">
                   <Cpu className="h-3 w-3" />
-                  <span>CNN Image Model</span>
+                  <span>{t("feat1Badge")}</span>
                 </span>
-                <span className="text-xs text-foreground-muted">Grade Ajwa, Rabbi, Kalmi & featured varieties instantly.</span>
+                <span className="text-xs text-foreground-muted">{t("feat1Note")}</span>
               </div>
             </BentoGridItem>
 
@@ -80,15 +82,15 @@ export default function BentoFeatures() {
                   <TreePine className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="font-display font-semibold text-xl text-primary">
-                  Orchard Digitization
+                  {t("feat2Title")}
                 </h3>
                 <p className="font-body text-sm text-foreground-muted mt-2.5 leading-relaxed">
-                  Traceability from the palm. Geo-tagging individual trees with unique RFID/QR identifiers, providing telemetry and health parameters directly from orchard to table.
+                  {t("feat2Desc")}
                 </p>
               </div>
               <div className="mt-6 font-body text-xs font-semibold text-primary flex items-center gap-1 cursor-pointer hover:underline">
-                <span>View live map demo</span>
-                <span>→</span>
+                <span>{t("feat2Link")}</span>
+                <span className="rtl:scale-x-[-1]">→</span>
               </div>
             </BentoGridItem>
 
@@ -99,9 +101,9 @@ export default function BentoFeatures() {
                   <ShoppingCart className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-display font-semibold text-lg text-primary">B2B/B2C Marketplace</h3>
+                  <h3 className="font-display font-semibold text-lg text-primary">{t("feat3Title")}</h3>
                   <p className="font-body text-xs text-foreground-muted mt-1">
-                    Connecting dates farmers directly with wholesalers, processors, and retailers.
+                    {t("feat3Desc")}
                   </p>
                 </div>
               </div>
@@ -114,9 +116,9 @@ export default function BentoFeatures() {
                   <BarChart3 className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-display font-semibold text-lg text-primary">Price Intelligence</h3>
+                  <h3 className="font-display font-semibold text-lg text-primary">{t("feat4Title")}</h3>
                   <p className="font-body text-xs text-foreground-muted mt-1">
-                    Eliminating middleman opacity by displaying crop yields, market rates, and export indexes.
+                    {t("feat4Desc")}
                   </p>
                 </div>
               </div>
@@ -129,9 +131,9 @@ export default function BentoFeatures() {
                   <Globe className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-display font-semibold text-lg text-primary">Global Varieties</h3>
+                  <h3 className="font-display font-semibold text-lg text-primary">{t("feat5Title")}</h3>
                   <p className="font-body text-xs text-foreground-muted mt-1">
-                    Database mapping domestic and imported dates with detailed specifications.
+                    {t("feat5Desc")}
                   </p>
                 </div>
               </div>

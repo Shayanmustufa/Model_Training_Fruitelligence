@@ -2,6 +2,7 @@
 
 import React from "react";
 import { CheckCircle2, RefreshCw, Calendar, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 
@@ -16,44 +17,46 @@ interface RoadmapPhase {
 }
 
 export default function Roadmap() {
+  const t = useTranslations("roadmap");
+
   const phases: RoadmapPhase[] = [
     {
       phase: "Phase 1",
-      title: "Market Research & Baseline Collection",
+      title: t("phase1Title"),
       status: "completed",
-      statusLabel: "Completed",
+      statusLabel: t("statusCompleted"),
       icon: <CheckCircle2 className="h-5 w-5 text-success" />,
-      timeline: "Q1 2026 - Q2 2026",
+      timeline: t("phase1Timeline"),
       milestones: [
-        "Reviewed and synthesized academic literature to establish baseline metrics and methodologies for model training.",
-        "Conducted a market analysis across Karachi’s key trading hubs to establish date pricing benchmarks and evaluate product availability.",
-        "Built first-generation date classification image training dataset (2,000+ high-res images).",
+        t("phase1M1"),
+        t("phase1M2"),
+        t("phase1M3"),
       ],
     },
     {
       phase: "Phase 2",
-      title: "AI Classifier Training & Web Platform Architecture",
+      title: t("phase2Title"),
       status: "current",
-      statusLabel: "In Progress (Active)",
+      statusLabel: t("statusCurrent"),
       icon: <RefreshCw className="h-5 w-5 text-accent animate-spin-slow" />,
-      timeline: "Q2 2026 - Q4 2026",
+      timeline: t("phase2Timeline"),
       milestones: [
-        "Training custom convolutional neural network (CNN) model for quality grading and size assessment.",
-        "Developing the front-end web portal to support direct cooperative crop cataloging.",
-        "Engineering the mockups and interactive simulations for direct feedback and testing.",
+        t("phase2M1"),
+        t("phase2M2"),
+        t("phase2M3"),
       ],
     },
     {
       phase: "Phase 3",
-      title: "GIS Date Palm Digitization & Escrow Marketplace",
+      title: t("phase3Title"),
       status: "future",
-      statusLabel: "Planned Future Work",
+      statusLabel: t("statusFuture"),
       icon: <Calendar className="h-5 w-5 text-primary-light" />,
-      timeline: "Q1 2027 - Q3 2027",
+      timeline: t("phase3Timeline"),
       milestones: [
-        "Deploying weather-proof RFID tags and QR registration plates across cooperative test orchards.",
-        "Launching the smart escrow payment gateway and integrated transport logistics partnership.",
-        "Publishing AI classification SDK for third-party agricultural inspection agents.",
+        t("phase3M1"),
+        t("phase3M2"),
+        t("phase3M3"),
       ],
     },
   ];
@@ -63,17 +66,17 @@ export default function Roadmap() {
       <Container>
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">Future Vision</p>
+          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">{t("label")}</p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
-            Project Roadmap & Milestone Timeline
+            {t("title")}
           </h2>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            Following a phased approach to digitize agriculture parameters and build supply-chain trust across Pakistani markets.
+            {t("subtitle")}
           </p>
         </div>
 
         {/* Timeline Stack */}
-        <div className="max-w-4xl mx-auto relative before:absolute before:top-0 before:bottom-0 before:left-4 md:before:left-1/2 before:-translate-x-[1px] before:w-[2px] before:bg-border/20">
+        <div className="max-w-4xl mx-auto relative before:absolute before:top-0 before:bottom-0 before:start-4 md:before:start-1/2 before:-translate-x-[1px] before:w-[2px] before:bg-border/20">
           {phases.map((item, index) => {
             const isEven = index % 2 === 0;
             return (
@@ -83,12 +86,12 @@ export default function Roadmap() {
                   }`}
               >
                 {/* Timeline center node */}
-                <div className="absolute left-4 md:left-1/2 -translate-x-[17px] md:-translate-x-[17px] z-10 w-9 h-9 rounded-full bg-white border-2 border-primary flex items-center justify-center shadow-sm">
+                <div className="absolute start-4 md:start-1/2 rtl:translate-x-[17px] ltr:-translate-x-[17px] z-10 w-9 h-9 rounded-full bg-white border-2 border-primary flex items-center justify-center shadow-sm">
                   {item.icon}
                 </div>
 
                 {/* Content Panel (Left or Right side on desktop) */}
-                <div className="w-full md:w-1/2 pl-12 md:pl-0 md:px-8">
+                <div className="w-full md:w-1/2 ps-12 md:ps-0 md:px-8">
                   <div className="bg-white border border-border/10 rounded-2xl p-6 md:p-8 shadow-sm hover:shadow-md transition-shadow">
                     {/* Header Row */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/6 pb-4 mb-4">

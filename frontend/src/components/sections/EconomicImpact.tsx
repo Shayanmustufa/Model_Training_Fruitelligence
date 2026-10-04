@@ -2,6 +2,7 @@
 
 import React from "react";
 import { BarChart3, TrendingUp, Award, DollarSign, MapPin } from "lucide-react";
+import { useTranslations } from "next-intl";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 import AnimatedCounter from "../motion/AnimatedCounter";
@@ -16,29 +17,31 @@ interface RegionInfo {
 
 export default function EconomicImpact() {
   const { isLiveDemo } = useLiveDemo();
+  const t = useTranslations("economicImpact");
+
   const regions: RegionInfo[] = [
     {
-      name: "Sindh (Khairpur)",
-      share: "60% of national yield",
-      notes: "A primary domestic harvest region hosting commercial processing and solar-drying clusters.",
+      name: t("region1Name"),
+      share: t("region1Share"),
+      notes: t("region1Notes"),
       color: "bg-emerald-500",
     },
     {
-      name: "Balochistan (Panjgur & Turbat)",
-      share: "25% of national yield",
-      notes: "Famous for high-quality Rabbi dates grown in pure organic desert oases.",
+      name: t("region2Name"),
+      share: t("region2Share"),
+      notes: t("region2Notes"),
       color: "bg-amber-500",
     },
     {
-      name: "KPK (Dera Ismail Khan)",
-      share: "10% of national yield",
-      notes: "Regional harvest hub specializing in fresh and semi-dry date cultivation.",
+      name: t("region3Name"),
+      share: t("region3Share"),
+      notes: t("region3Notes"),
       color: "bg-orange-500",
     },
     {
-      name: "Punjab (Muzaffargarh & Multan)",
-      share: "5% of national yield",
-      notes: "Emerging clusters specializing in early harvest dates and value-added syrup paste.",
+      name: t("region4Name"),
+      share: t("region4Share"),
+      notes: t("region4Notes"),
       color: "bg-lime-500",
     },
   ];
@@ -56,13 +59,13 @@ export default function EconomicImpact() {
         {/* Header */}
         <div className="max-w-3xl mx-auto text-center mb-16">
           <p className="font-body text-xs font-bold text-secondary-dark uppercase tracking-widest">
-            Economic Impact
+            {t("label")}
           </p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-foreground-dark mt-2">
-            Pakistan&apos;s Date Palm Economic Footprint
+            {t("title")}
           </h2>
           <p className="font-body text-sm md:text-base text-foreground-dark-muted mt-3">
-            Pakistan stands as one of the top global producers of dates. Fruitelligence aims to unlock this economic potential.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -77,32 +80,32 @@ export default function EconomicImpact() {
               value: 8,
               prefix: "#",
               suffix: "",
-              title: "Global Producer Rank",
-              description: "Among the top ten date exporting nations globally.",
+              title: t("stat1Title"),
+              description: t("stat1Desc"),
             },
             {
               icon: <TrendingUp className="h-6 w-6 text-secondary-dark" />,
               value: 535000,
               prefix: "",
               suffix: "+ Tons",
-              title: "Annual Date Yield",
-              description: "Grown across diverse micro-climates in all 4 provinces.",
+              title: t("stat2Title"),
+              description: t("stat2Desc"),
             },
             {
               icon: <DollarSign className="h-6 w-6 text-secondary-dark" />,
               value: 120,
               prefix: "$",
               suffix: "M+",
-              title: "Export Potential",
-              description: "Untapped global demand for premium processed dates.",
+              title: t("stat3Title"),
+              description: t("stat3Desc"),
             },
             {
               icon: <BarChart3 className="h-6 w-6 text-secondary-dark" />,
               value: 45,
               prefix: "",
               suffix: "%+",
-              title: "Arhti Middleman Margin",
-              description: "Average price gap recovered for local farming families.",
+              title: t("stat4Title"),
+              description: t("stat4Desc"),
             },
           ].map((stat, i) =>
             isLiveDemo ? (
@@ -156,15 +159,15 @@ export default function EconomicImpact() {
               <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
                 <div className="relative z-10">
                   <MapPin className="h-10 w-10 text-secondary-dark mx-auto mb-3" />
-                  <h3 className="font-display font-semibold text-lg text-foreground-dark">Geographic Map Placeholder</h3>
+                  <h3 className="font-display font-semibold text-lg text-foreground-dark">{t("mapPlaceholderTitle")}</h3>
                   <p className="font-body text-xs text-foreground-dark-muted mt-2 max-w-[280px]">
-                    [ Place Holder: Interactive map tracking coordinates of registered date palm cooperative orchards across Pakistan ]
+                    {t("mapPlaceholderDesc")}
                   </p>
                 </div>
               </div>
               
               <div className="relative z-10 mt-auto bg-primary-dark/20 border border-primary-dark/30 rounded-xl p-3 text-xs text-secondary-dark">
-                💡 Sindh, Balochistan, KPK, and Punjab host unique micro-climates that yield completely distinct date profiles.
+                {t("mapNote")}
               </div>
             </div>
 

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { QrCode, HeartPulse, ShieldCheck, MapPin, Cpu, ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 import { useLiveDemo } from "../layout/LiveDemoLayout";
@@ -17,30 +18,32 @@ interface DigitizationStep {
 
 export default function TreeDigitization() {
   const { isLiveDemo } = useLiveDemo();
+  const t = useTranslations("treeDigitization");
+
   const steps: DigitizationStep[] = [
     {
       number: "01",
       icon: <QrCode className="h-6 w-6 text-primary" />,
-      title: "Palm Tree Geo-Tagging",
-      subtitle: "Unique RFID & QR Registry",
-      description: "Each date palm tree in our cooperating orchards is geo-mapped using precise coordinate GPS and physically tagged with weather-proof RFID chips or metal QR plates.",
-      highlightBadge: "GIS Registry",
+      title: t("step1Title"),
+      subtitle: t("step1Sub"),
+      description: t("step1Desc"),
+      highlightBadge: t("step1Badge"),
     },
     {
       number: "02",
       icon: <HeartPulse className="h-6 w-6 text-primary" />,
-      title: "Telemetry & Health Tracking",
-      subtitle: "IoT Sensors & Crop Monitoring",
-      description: "Orchard soils are continuously monitored using moisture and pH telemetry. IoT sensors track microclimate data and early-stage pest infestations like the red palm weevil.",
-      highlightBadge: "IoT Telemetry",
+      title: t("step2Title"),
+      subtitle: t("step2Sub"),
+      description: t("step2Desc"),
+      highlightBadge: t("step2Badge"),
     },
     {
       number: "03",
       icon: <ShieldCheck className="h-6 w-6 text-primary" />,
-      title: "Consumer Traceability",
-      subtitle: "Scan QR to Trace Roots",
-      description: "When buying dates, consumers scan the barcode on their package, instantly opening the tree's health profile, harvest coordinates, quality classification logs, and farmer bio.",
-      highlightBadge: "Consumer Trust",
+      title: t("step3Title"),
+      subtitle: t("step3Sub"),
+      description: t("step3Desc"),
+      highlightBadge: t("step3Badge"),
     },
   ];
 
@@ -60,13 +63,13 @@ export default function TreeDigitization() {
       <Container className="pt-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">Traceability Framework</p>
+          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">{t("label")}</p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
-            GIS Tree Digitization & Verification
+            {t("title")}
           </h2>
           {!isLiveDemo && (
             <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-              Mapping and telemetry verification for every single date palm tree. A direct link of accountability between farmer and consumer.
+              {t("subtitle")}
             </p>
           )}
         </div>
@@ -80,7 +83,7 @@ export default function TreeDigitization() {
             >
               {/* Connection Indicator Line (not for last item) */}
               {index < 2 && (
-                <div className="hidden md:block absolute top-[15%] right-[-20%] w-[35%] h-[2px] border-t border-dashed border-accent/30 z-0 pointer-events-none" />
+                <div className="hidden md:block absolute top-[15%] end-[-20%] w-[35%] h-[2px] border-t border-dashed border-accent/30 z-0 pointer-events-none" />
               )}
 
               <div className="relative z-10">
@@ -118,8 +121,8 @@ export default function TreeDigitization() {
               {/* Step Footer Mock */}
               {!isLiveDemo && (
                 <div className="mt-8 border-t border-border/8 pt-4 flex items-center gap-1.5 text-[11px] font-body text-primary font-semibold cursor-pointer hover:text-accent transition-colors">
-                  <span>Explore tech specs</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span>{t("exploreSpecs")}</span>
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                 </div>
               )}
             </div>
@@ -134,14 +137,14 @@ export default function TreeDigitization() {
                 <Cpu className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-lg text-primary">Decentralized Asset Logging</h3>
+                <h3 className="font-display font-semibold text-lg text-primary">{t("calloutTitle")}</h3>
                 <p className="font-body text-xs text-foreground-muted mt-1 leading-relaxed max-w-xl">
-                  Fruitelligence utilizes metadata trees to write verification blocks mapping palm species, geo-tagged coordinates, and quality grades. Ensures tamper-proof traceability.
+                  {t("calloutDesc")}
                 </p>
               </div>
             </div>
             <span className="font-body text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-4 py-2.5 rounded-xl uppercase tracking-wider shrink-0 cursor-pointer hover:bg-primary/15 transition-colors">
-              Read Whitepaper
+              {t("readWhitepaper")}
             </span>
           </div>
         )}
