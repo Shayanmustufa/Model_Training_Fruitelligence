@@ -7,7 +7,7 @@ import HealthUses from "@/components/sections/HealthUses";
 import AboutUs from "@/components/sections/AboutUs";
 import AIClassifierDemo from "@/components/sections/AIClassifierDemo";
 import DatasetVideo from "@/components/sections/DatasetVideo";
-import MarketplaceDemo from "@/components/sections/MarketplaceDemo";
+import MarketplaceDemoGate from "@/components/sections/MarketplaceDemoGate";
 import TreeDigitization from "@/components/sections/TreeDigitization";
 import Roadmap from "@/components/sections/Roadmap";
 import Footer from "@/components/layout/Footer";
@@ -47,7 +47,7 @@ export default function Home() {
         <TreeDigitization />
 
         {/* Farm-to-Buyer Marketplace Comparison Demo */}
-        <MarketplaceDemo />
+        <MarketplaceDemoGate />
 
         {/* Project Creators & Team Bios */}
         <AboutUs />

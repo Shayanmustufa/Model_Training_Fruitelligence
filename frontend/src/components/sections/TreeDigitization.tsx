@@ -4,6 +4,7 @@ import React from "react";
 import { QrCode, HeartPulse, ShieldCheck, MapPin, Cpu, ArrowRight } from "lucide-react";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
+import { useLiveDemo } from "../layout/LiveDemoLayout";
 
 interface DigitizationStep {
   number: string;
@@ -15,6 +16,7 @@ interface DigitizationStep {
 }
 
 export default function TreeDigitization() {
+  const { isLiveDemo } = useLiveDemo();
   const steps: DigitizationStep[] = [
     {
       number: "01",
@@ -62,9 +64,11 @@ export default function TreeDigitization() {
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
             GIS Tree Digitization & Verification
           </h2>
-          <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            Mapping and telemetry verification for every single date palm tree. A direct link of accountability between farmer and consumer.
-          </p>
+          {!isLiveDemo && (
+            <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
+              Mapping and telemetry verification for every single date palm tree. A direct link of accountability between farmer and consumer.
+            </p>
+          )}
         </div>
 
         {/* Horizontal Stepper Grid */}
@@ -104,37 +108,43 @@ export default function TreeDigitization() {
                 </div>
 
                 {/* Description */}
-                <p className="font-body text-xs text-foreground-muted mt-4 leading-relaxed">
-                  {step.description}
-                </p>
+                {!isLiveDemo && (
+                  <p className="font-body text-xs text-foreground-muted mt-4 leading-relaxed">
+                    {step.description}
+                  </p>
+                )}
               </div>
 
               {/* Step Footer Mock */}
-              <div className="mt-8 border-t border-border/8 pt-4 flex items-center gap-1.5 text-[11px] font-body text-primary font-semibold cursor-pointer hover:text-accent transition-colors">
-                <span>Explore tech specs</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </div>
+              {!isLiveDemo && (
+                <div className="mt-8 border-t border-border/8 pt-4 flex items-center gap-1.5 text-[11px] font-body text-primary font-semibold cursor-pointer hover:text-accent transition-colors">
+                  <span>Explore tech specs</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </div>
+              )}
             </div>
           ))}
         </div>
 
-        {/* Infographic Stats/Callout */}
-        <div className="mt-16 bg-primary/5 border border-primary/10 rounded-3xl p-8 max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <div className="bg-primary/10 p-2.5 rounded-xl border border-primary/20 shrink-0 mt-1">
-              <Cpu className="h-6 w-6 text-primary" />
+        {/* Infographic Stats/Callout — hidden in Live Demo */}
+        {!isLiveDemo && (
+          <div className="mt-16 bg-primary/5 border border-primary/10 rounded-3xl p-8 max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <div className="bg-primary/10 p-2.5 rounded-xl border border-primary/20 shrink-0 mt-1">
+                <Cpu className="h-6 w-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-display font-semibold text-lg text-primary">Decentralized Asset Logging</h3>
+                <p className="font-body text-xs text-foreground-muted mt-1 leading-relaxed max-w-xl">
+                  Fruitelligence utilizes metadata trees to write verification blocks mapping palm species, geo-tagged coordinates, and quality grades. Ensures tamper-proof traceability.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-display font-semibold text-lg text-primary">Decentralized Asset Logging</h3>
-              <p className="font-body text-xs text-foreground-muted mt-1 leading-relaxed max-w-xl">
-                Fruitelligence utilizes metadata trees to write verification blocks mapping palm species, geo-tagged coordinates, and quality grades. Ensures tamper-proof traceability.
-              </p>
-            </div>
+            <span className="font-body text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-4 py-2.5 rounded-xl uppercase tracking-wider shrink-0 cursor-pointer hover:bg-primary/15 transition-colors">
+              Read Whitepaper
+            </span>
           </div>
-          <span className="font-body text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-4 py-2.5 rounded-xl uppercase tracking-wider shrink-0 cursor-pointer hover:bg-primary/15 transition-colors">
-            Read Whitepaper
-          </span>
-        </div>
+        )}
       </Container>
     </SectionWrapper>
   );

@@ -914,9 +914,12 @@ export default function AIClassifierDemo() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch max-w-5xl mx-auto">
+        <div className={isLiveDemo
+          ? "flex flex-col gap-6 max-w-5xl mx-auto"
+          : "grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch max-w-5xl mx-auto"
+        }>
           {/* ── Left Column: Image Upload ─────────────────────────────── */}
-          <div className="lg:col-span-5 bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-between shadow-sm">
+          <div className={`${isLiveDemo ? "" : "lg:col-span-5 "}bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-between shadow-sm`}>
             <div className="flex flex-col gap-5 sm:gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <h3 className="font-display font-semibold text-lg sm:text-xl text-primary">
@@ -1150,7 +1153,7 @@ export default function AIClassifierDemo() {
           </div>
 
           {/* ── Right Column: Classification Results ──────────────────── */}
-          <div className="lg:col-span-7 bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-center shadow-sm relative min-h-[350px]">
+          <div className={`${isLiveDemo ? "" : "lg:col-span-7 "}bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-center shadow-sm relative min-h-[350px]`}>
 
             {/* Initial State */}
             {!scanning && !scanCompleted && !error && !isNonDate && (

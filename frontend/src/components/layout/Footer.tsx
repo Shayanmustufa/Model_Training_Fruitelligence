@@ -3,8 +3,10 @@
 import React, { useState } from "react";
 import { Leaf, ArrowRight, Github } from "lucide-react";
 import Container from "./Container";
+import { useLiveDemo } from "./LiveDemoLayout";
 
 export default function Footer() {
+  const { isLiveDemo } = useLiveDemo();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -59,19 +61,24 @@ export default function Footer() {
   return (
     <footer className="bg-background-dark text-foreground-dark border-t border-border-dark py-16">
       <Container>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
-          {/* Brand Info */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2 text-foreground-dark font-display font-bold text-2xl">
-              <div className="bg-primary-dark/20 p-1.5 rounded-lg border border-primary-dark/30">
-                <Leaf className="h-6 w-6 text-secondary-dark" />
+        <div className={isLiveDemo
+          ? "flex flex-row flex-wrap gap-8"
+          : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12"
+        }>
+          {/* Brand Info — hidden in Live Demo */}
+          {!isLiveDemo && (
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-2 text-foreground-dark font-display font-bold text-2xl">
+                <div className="bg-primary-dark/20 p-1.5 rounded-lg border border-primary-dark/30">
+                  <Leaf className="h-6 w-6 text-secondary-dark" />
+                </div>
+                <span>Fruitelligence</span>
               </div>
-              <span>Fruitelligence</span>
+              <p className="font-body text-[15px] text-foreground-dark-muted leading-relaxed">
+                Digitizing the date supply chain across Pakistan, empowering local orchard farmers, and providing transparency directly to consumers.
+              </p>
             </div>
-            <p className="font-body text-[15px] text-foreground-dark-muted leading-relaxed">
-              Digitizing the date supply chain across Pakistan, empowering local orchard farmers, and providing transparency directly to consumers.
-            </p>
-          </div>
+          )}
 
           {/* Quick Links */}
           <div className="flex flex-col gap-4">

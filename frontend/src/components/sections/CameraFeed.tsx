@@ -1,34 +1,38 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Camera, RefreshCw, AlertCircle } from "lucide-react";
+import { Camera, RefreshCw, AlertCircle, Aperture, ChevronDown } from "lucide-react";
 
 const PREFERRED = /droidcam|iriun|camo/i;
 
 interface CameraFeedProps {
   onCapture: (blob: Blob, url: string) => void;
   disabled?: boolean;
+  /** When true the video fills its parent 100% with no aspect-ratio box */
+  fullScreen?: boolean;
 }
 
-export default function CameraFeed({ onCapture, disabled = false }: CameraFeedProps) {
+export default function CameraFeed({
+  onCapture,
+  disabled = false,
+  fullScreen = false,
+}: CameraFeedProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceId] = useState<string>("");
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [showSourcePicker, setShowSourcePicker] = useState(false);
 
   const loadDevices = async () => {
     try {
-      // Permission must be granted before labels are visible
       const tmp = await navigator.mediaDevices.getUserMedia({ video: true });
       tmp.getTracks().forEach((t) => t.stop());
-
       const cams = (await navigator.mediaDevices.enumerateDevices()).filter(
         (d) => d.kind === "videoinput"
       );
       setDevices(cams);
-
       const saved = localStorage.getItem("cameraLabel");
       const pick =
         cams.find((c) => c.label === saved) ||
@@ -41,7 +45,6 @@ export default function CameraFeed({ onCapture, disabled = false }: CameraFeedPr
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDevices();
     navigator.mediaDevices.addEventListener("devicechange", loadDevices);
     return () =>
@@ -51,7 +54,6 @@ export default function CameraFeed({ onCapture, disabled = false }: CameraFeedPr
   useEffect(() => {
     if (!deviceId) return;
     let cancelled = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(false);
     (async () => {
       try {
@@ -65,12 +67,14 @@ export default function CameraFeed({ onCapture, disabled = false }: CameraFeedPr
         });
         if (cancelled) return stream.getTracks().forEach((t) => t.stop());
         streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
+        if (videoRef.current) videoRef.current.srcObject = stream;
         setError("");
       } catch (e: unknown) {
-        setError(e instanceof Error ? `Could not open camera: ${e.message}` : "Could not open camera.");
+        setError(
+          e instanceof Error
+            ? `Could not open camera: ${e.message}`
+            : "Could not open camera."
+        );
       }
     })();
     return () => {
@@ -90,15 +94,107 @@ export default function CameraFeed({ onCapture, disabled = false }: CameraFeedPr
     ctx.drawImage(v, 0, 0);
     canvas.toBlob(
       (blob) => {
-        if (blob) {
-          onCapture(blob, URL.createObjectURL(blob));
-        }
+        if (blob) onCapture(blob, URL.createObjectURL(blob));
       },
       "image/jpeg",
       0.95
     );
   };
 
+  /* ─── Full-screen mode ─────────────────────────────────────────────────── */
+  if (fullScreen) {
+    return (
+      <div className="relative w-full h-full group">
+        {/* Error overlay */}
+        {error && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 text-white p-6 z-20">
+            <AlertCircle className="w-8 h-8 text-red-400" />
+            <p className="text-sm text-center text-white/80">{error}</p>
+            <button
+              onClick={loadDevices}
+              className="text-xs px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 transition-colors cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Spinner while camera initialises */}
+        {!ready && !error && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black text-white/60 z-10">
+            <RefreshCw className="w-7 h-7 animate-spin text-white/40" />
+            <p className="text-xs tracking-wider uppercase">Initializing camera…</p>
+          </div>
+        )}
+
+        {/* Video — fills the entire panel */}
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          onLoadedData={() => setReady(true)}
+          className={`w-full h-full object-cover transition-opacity duration-500 ${
+            ready ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        {/* Capture button — centred bottom, visible on hover */}
+        {ready && (
+          <div className="absolute bottom-14 left-0 right-0 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <button
+              onClick={capture}
+              disabled={!ready || disabled}
+              type="button"
+              className="flex items-center gap-2 px-6 py-3 rounded-full bg-white/15 backdrop-blur-md shadow-xl text-white font-semibold text-sm border border-white/20 hover:bg-white/25 hover:scale-105 active:scale-95 transition-all disabled:opacity-40 disabled:hover:scale-100 cursor-pointer"
+            >
+              <Camera className="w-5 h-5" />
+              Capture Photo
+            </button>
+          </div>
+        )}
+
+        {/* Camera source picker — icon overlay, top-left */}
+        {devices.length > 1 && (
+          <div className="absolute top-3 left-3 z-20">
+            <button
+              onClick={() => setShowSourcePicker((v) => !v)}
+              title="Switch camera"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-black/50 backdrop-blur-md border border-white/10 text-white/70 hover:text-white hover:border-white/30 text-xs font-medium transition-all cursor-pointer"
+            >
+              <Aperture className="w-4 h-4" />
+              <ChevronDown className={`w-3 h-3 transition-transform ${showSourcePicker ? "rotate-180" : ""}`} />
+            </button>
+
+            {showSourcePicker && (
+              <div className="mt-1.5 bg-black/80 backdrop-blur-md border border-white/10 rounded-xl overflow-hidden shadow-2xl min-w-[180px]">
+                {devices.map((d) => (
+                  <button
+                    key={d.deviceId}
+                    onClick={() => {
+                      setDeviceId(d.deviceId);
+                      const label = d.label;
+                      if (label) localStorage.setItem("cameraLabel", label);
+                      setShowSourcePicker(false);
+                    }}
+                    className={`w-full text-left px-4 py-2.5 text-xs transition-colors cursor-pointer truncate ${
+                      d.deviceId === deviceId
+                        ? "text-white bg-white/15 font-semibold"
+                        : "text-white/60 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    {d.label || "Camera"}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* ─── Standard (boxed) mode — unchanged behaviour ─────────────────────── */
   return (
     <div className="flex flex-col gap-4 w-full h-full relative group">
       {error && (

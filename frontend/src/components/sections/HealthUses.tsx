@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Heart, Activity, ShieldAlert, Sparkles, Coffee, Droplet, Layers, HelpCircle } from "lucide-react";
 import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
+import { useLiveDemo } from "../layout/LiveDemoLayout";
 
 interface TabItem {
   icon: React.ReactNode;
@@ -12,6 +13,7 @@ interface TabItem {
 }
 
 export default function HealthUses() {
+  const { isLiveDemo } = useLiveDemo();
   const [activeTab, setActiveTab] = useState<"medicinal" | "industrial" | "niche">("medicinal");
 
   const medicinalItems: TabItem[] = [
@@ -83,9 +85,11 @@ export default function HealthUses() {
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
             Uses, Nutrition & Health Benefits
           </h2>
-          <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            Beyond direct consumption, the date palm tree serves as an industrial powerhouse for wellness, cosmetic, and sustainable bio-products.
-          </p>
+          {!isLiveDemo && (
+            <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
+              Beyond direct consumption, the date palm tree serves as an industrial powerhouse for wellness, cosmetic, and sustainable bio-products.
+            </p>
+          )}
         </div>
 
         {/* Tab Buttons */}
@@ -121,9 +125,11 @@ export default function HealthUses() {
                     {item.icon}
                   </div>
                   <h3 className="font-display font-semibold text-lg text-primary">{item.title}</h3>
-                  <p className="font-body text-xs text-foreground-muted mt-2 leading-relaxed">
-                    {item.description}
-                  </p>
+                  {!isLiveDemo && (
+                    <p className="font-body text-xs text-foreground-muted mt-2 leading-relaxed">
+                      {item.description}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
