@@ -20,6 +20,7 @@ import SectionWrapper from "../layout/SectionWrapper";
 import Container from "../layout/Container";
 import HealthProfileModal from "./HealthProfileModal";
 import CameraFeed from "./CameraFeed";
+import { useTranslations } from "next-intl";
 import { useLiveDemo } from "../layout/LiveDemoLayout";
 import {
   getRecommendations,
@@ -328,6 +329,8 @@ function formatNutritionRange(value: number | null, unit: string): string {
 }
 
 function NutritionTable({ variety }: { variety: string }) {
+  const tClass = useTranslations("classifier");
+  const tNutr = useTranslations("nutritionLabels");
   const rows = NUTRITION_DATA[variety];
   if (!rows) return null;
 
@@ -338,14 +341,14 @@ function NutritionTable({ variety }: { variety: string }) {
   return (
     <div className="bg-background-alt/40 border border-border/8 rounded-2xl p-4">
       <p className="font-body text-[10px] font-bold uppercase tracking-wider text-foreground-muted mb-3">
-        Nutritional Values · per 100 g
+        {tClass("nutritionTitle")}
       </p>
 
       {/* Macros */}
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
         {macros.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-2">
-            <span className="font-body text-[11px] text-foreground-muted truncate">{row.label}</span>
+            <span className="font-body text-[11px] text-foreground-muted truncate">{tNutr(row.label)}</span>
             <span className="font-body text-[11px] font-semibold text-primary whitespace-nowrap">
               {formatNutritionRange(row.value, row.unit)}
             </span>
@@ -358,12 +361,12 @@ function NutritionTable({ variety }: { variety: string }) {
 
       {/* Minerals */}
       <p className="font-body text-[9px] font-bold uppercase tracking-wider text-foreground-muted/70 mb-2">
-        Minerals
+        {tClass("minerals")}
       </p>
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
         {minerals.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-2">
-            <span className="font-body text-[11px] text-foreground-muted truncate">{row.label}</span>
+            <span className="font-body text-[11px] text-foreground-muted truncate">{tNutr(row.label)}</span>
             <span className="font-body text-[11px] font-semibold text-primary whitespace-nowrap">
               {formatNutritionRange(row.value, row.unit)}
             </span>
@@ -379,13 +382,27 @@ function NutritionTable({ variety }: { variety: string }) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function RecommendationBanner({ result }: { result: MultiRecommendationResult }) {
+  const tClass = useTranslations("classifier");
+  const tHealth = useTranslations("healthRules");
+
+  const getReason = (item: any) => {
+    const label = tHealth(`${item.key}.label`);
+    if (item.status === 'not_recommended') {
+       return `${tClass("lessFavorable")} — ${tHealth(`${item.key}.avoid_reason`)}.`;
+    } else if (item.status === 'beneficial') {
+       return `${tClass("recommended")} — ${tHealth(`${item.key}.beneficial_reason`)}.`;
+    } else {
+       return `${tClass("neutral")} — ${tHealth(`${item.key}.neutral_reason`)}.`;
+    }
+  };
+
   if (!result.hasProfile || result.items.length === 0) {
     return (
       <div className="flex items-start gap-2.5 rounded-xl border border-border/20 bg-background-alt/50 px-4 py-3 text-xs font-body text-foreground-muted animate-in fade-in duration-300">
         <User className="h-4 w-4 shrink-0 text-foreground-muted mt-0.5" />
         <div className="leading-relaxed">
-          <span className="font-bold text-primary">Health Profile — </span>
-          <span>{result.fallbackMessage || "Add your health profile for personalized feedback on this date variety."}</span>
+          <span className="font-bold text-primary">{tClass("healthProfilePrefix")}</span>
+          <span>{tClass("addProfilePrompt")}</span>
         </div>
       </div>
     );
@@ -398,17 +415,17 @@ function RecommendationBanner({ result }: { result: MultiRecommendationResult })
       beneficial: {
         container: "bg-success/8 border-success/25 text-success",
         icon: <Heart className="h-4 w-4 shrink-0 text-success" />,
-        badge: "Recommended for you",
+        badge: tClass("recommendedBadge"),
       },
       not_recommended: {
         container: "bg-destructive/8 border-destructive/25 text-destructive",
         icon: <ThumbsDown className="h-4 w-4 shrink-0 text-destructive" />,
-        badge: "Less beneficial for you",
+        badge: tClass("lessBeneficialBadge"),
       },
       neutral: {
         container: "bg-background-alt border-border/20 text-foreground-muted",
         icon: <User className="h-4 w-4 shrink-0 text-foreground-muted" />,
-        badge: "Health profile",
+        badge: tClass("healthProfileBadge"),
       },
     }[item.status];
 
@@ -419,7 +436,7 @@ function RecommendationBanner({ result }: { result: MultiRecommendationResult })
         {style.icon}
         <div className="leading-relaxed">
           <span className="font-bold">{style.badge} ({item.label}) — </span>
-          <span>{item.reason}</span>
+          <span>{getReason(item)}</span>
         </div>
       </div>
     );
@@ -429,19 +446,19 @@ function RecommendationBanner({ result }: { result: MultiRecommendationResult })
   const summaryStyle = {
     beneficial: {
       badge: "bg-success/15 text-success border-success/30",
-      text: "Favorable Choice",
+      text: tClass("favorableChoice"),
     },
     not_recommended: {
       badge: "bg-destructive/15 text-destructive border-destructive/30",
-      text: "Consume with Caution",
+      text: tClass("consumeWithCaution"),
     },
     mixed: {
       badge: "bg-accent/15 text-accent border-accent/30",
-      text: "Mixed Suitability",
+      text: tClass("mixedSuitability"),
     },
     neutral: {
       badge: "bg-foreground-muted/15 text-foreground-muted border-foreground-muted/30",
-      text: "Neutral Suitability",
+      text: tClass("neutralSuitability"),
     },
   }[result.overallStatus];
 
@@ -452,10 +469,10 @@ function RecommendationBanner({ result }: { result: MultiRecommendationResult })
         <div className="flex items-center gap-2">
           <User className="h-4 w-4 text-primary shrink-0" />
           <span className="text-xs font-bold text-primary">
-            Personalized Health Assessment
+            {tClass("personalizedAssessment")}
           </span>
           <span className="text-[11px] text-foreground-muted">
-            ({result.activeCount} conditions evaluated)
+            {tClass("conditionsEvaluated", { count: result.activeCount })}
           </span>
         </div>
         <span
@@ -472,21 +489,21 @@ function RecommendationBanner({ result }: { result: MultiRecommendationResult })
             beneficial: {
               container: "bg-success/8 border-success/20",
               badge: "bg-success/15 text-success border-success/30",
-              badgeText: "Recommended",
+              badgeText: tClass("recommended"),
               icon: <Heart className="h-3.5 w-3.5 shrink-0 text-success" />,
               textColor: "text-foreground",
             },
             not_recommended: {
               container: "bg-destructive/8 border-destructive/20",
               badge: "bg-destructive/15 text-destructive border-destructive/30",
-              badgeText: "Less Favorable",
+              badgeText: tClass("lessFavorable"),
               icon: <ThumbsDown className="h-3.5 w-3.5 shrink-0 text-destructive" />,
               textColor: "text-foreground",
             },
             neutral: {
               container: "bg-background-alt/80 border-border/15",
               badge: "bg-foreground-muted/15 text-foreground-muted border-foreground-muted/30",
-              badgeText: "Neutral",
+              badgeText: tClass("neutral"),
               icon: <User className="h-3.5 w-3.5 shrink-0 text-foreground-muted" />,
               textColor: "text-foreground-muted",
             },
@@ -500,7 +517,7 @@ function RecommendationBanner({ result }: { result: MultiRecommendationResult })
               <div className="mt-0.5 shrink-0">{itemConfig.icon}</div>
               <div className="flex-1 leading-relaxed">
                 <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                  <span className="font-semibold text-primary">{item.label}</span>
+                  <span className="font-semibold text-primary">{tHealth(`${item.key}.label`)}</span>
                   <span
                     className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${itemConfig.badge}`}
                   >
@@ -508,7 +525,7 @@ function RecommendationBanner({ result }: { result: MultiRecommendationResult })
                   </span>
                 </div>
                 <p className={`text-[11px] leading-normal ${itemConfig.textColor}`}>
-                  {item.reason}
+                  {getReason(item)}
                 </p>
               </div>
             </div>
@@ -600,6 +617,7 @@ async function classifyWithRetry(
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function AIClassifierDemo() {
+  const tVar = useTranslations("varieties");
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [rawFile, setRawFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState<string>("");
@@ -1304,7 +1322,7 @@ export default function AIClassifierDemo() {
                     <p className="font-body text-[10px] text-accent font-bold uppercase tracking-wider">Identified Variety</p>
                     <h4 className="font-display font-bold text-2xl text-primary mt-1">{liveVariety.name}</h4>
                     <p className="font-body text-xs text-foreground-muted mt-1">
-                      Origin: {liveVariety.origin} &nbsp;·&nbsp; Confidence: {Math.round(liveResult.confidence)}%
+                      Origin: {tVar(`${liveVariety.name}.origin`)} &nbsp;·&nbsp; Confidence: {Math.round(liveResult.confidence)}%
                     </p>
                   </div>
 
@@ -1320,12 +1338,12 @@ export default function AIClassifierDemo() {
                     </div>
                     <div className="bg-background-alt/50 p-4 rounded-xl border border-border/6">
                       <p className="text-foreground-muted">Texture Profile:</p>
-                      <p className="text-sm font-bold text-primary mt-1">{liveVariety.texture}</p>
+                      <p className="text-sm font-bold text-primary mt-1">{tVar(`${liveVariety.name}.texture`)}</p>
                       <p className="text-[10px] text-foreground-muted mt-0.5">Physical classification</p>
                     </div>
                     <div className="col-span-2 bg-background-alt/50 p-4 rounded-xl border border-border/6">
                       <p className="text-foreground-muted">Description:</p>
-                      <p className="text-sm font-medium text-primary mt-1 leading-relaxed">{liveVariety.description}</p>
+                      <p className="text-sm font-medium text-primary mt-1 leading-relaxed">{tVar(`${liveVariety.name}.description`)}</p>
                     </div>
                   </div>
 
@@ -1335,7 +1353,7 @@ export default function AIClassifierDemo() {
                   {/* Market source */}
                   <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 text-[11px] font-body text-primary leading-relaxed">
                     <span className="font-bold">Market Source:</span>{" "}
-                    {liveVariety.marketSource}. Pricing data from Karachi Dates Market Survey.
+                    {tVar(`${liveVariety.name}.marketSource`)}. Pricing data from Karachi Dates Market Survey.
                   </div>
                 </div>
               ) : null;
@@ -1364,11 +1382,11 @@ export default function AIClassifierDemo() {
                   </p>
                   <div className="mt-1">
                     <h4 className="font-display font-bold text-2xl text-primary">
-                      {classifiedResult.name}
+                      {tVar(`${classifiedResult.name}.name`)}
                     </h4>
                   </div>
                   <p className="font-body text-xs text-foreground-muted mt-1">
-                    Origin: {classifiedResult.origin}
+                    Origin: {tVar(`${classifiedResult.name}.origin`)}
                   </p>
                 </div>
 
@@ -1390,7 +1408,7 @@ export default function AIClassifierDemo() {
                   <div className="bg-background-alt/50 p-4 rounded-xl border border-border/6">
                     <p className="text-foreground-muted">Texture Profile:</p>
                     <p className="text-sm font-bold text-primary mt-1">
-                      {classifiedResult.texture}
+                      {tVar(`${classifiedResult.name}.texture`)}
                     </p>
                     <p className="text-[10px] text-foreground-muted mt-0.5">
                       Physical classification
@@ -1400,7 +1418,7 @@ export default function AIClassifierDemo() {
                   <div className="col-span-2 bg-background-alt/50 p-4 rounded-xl border border-border/6">
                     <p className="text-foreground-muted">Description:</p>
                     <p className="text-sm font-medium text-primary mt-1 leading-relaxed">
-                      {classifiedResult.description}
+                      {tVar(`${classifiedResult.name}.description`)}
                     </p>
                   </div>
                 </div>
@@ -1411,7 +1429,7 @@ export default function AIClassifierDemo() {
                 {/* Market Source */}
                 <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 text-[11px] font-body text-primary leading-relaxed">
                   <span className="font-bold">Market Source:</span>{" "}
-                  {classifiedResult.marketSource}. Pricing data from Karachi
+                  {tVar(`${classifiedResult.name}.marketSource`)}. Pricing data from Karachi
                   Dates Market Survey (Water Pump Dry Fruit Market & Empress
                   Market).
                 </div>

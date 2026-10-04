@@ -15,6 +15,7 @@
 
 import React, { useRef, useCallback, useEffect } from "react";
 import { X, Camera as CameraIcon, Zap, AlertTriangle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useLiveDemo } from "../layout/LiveDemoLayout";
 import type { LiveClassifyResult } from "../layout/LiveDemoLayout";
 import CameraFeed from "./CameraFeed";
@@ -148,6 +149,7 @@ async function cropBox(
 // ──────────────────────────────────────────────────────────────────────────────
 
 export default function LiveDemoPanel() {
+  const t = useTranslations("liveDemo");
   const {
     setIsLiveDemo,
     setCapturedImage,
@@ -314,7 +316,7 @@ export default function LiveDemoPanel() {
                      text-amber-300 text-[11px] font-medium whitespace-nowrap"
         >
           <AlertTriangle className="w-3 h-3 shrink-0" />
-          <span>Detector offline — mock overlay</span>
+          <span>{t("offlineMock")}</span>
         </div>
       )}
 
@@ -326,7 +328,7 @@ export default function LiveDemoPanel() {
                      text-green-300 text-[11px] font-medium whitespace-nowrap"
         >
           <Zap className="w-3 h-3 shrink-0" />
-          <span>YOLO · {detectionMs} ms</span>
+          <span>{t("yoloFPS", { ms: detectionMs })}</span>
         </div>
       )}
 
@@ -341,7 +343,7 @@ export default function LiveDemoPanel() {
         <div className="w-1.5 h-1.5 rounded-full bg-white/20 mx-auto" />
         <button
           onClick={() => setIsLiveDemo(false)}
-          title="Exit Live Demo"
+          title={t("exit")}
           className="flex items-center justify-center w-10 h-10 rounded-xl bg-black/50 backdrop-blur-md border border-white/10 text-white/60 hover:text-red-400 hover:border-red-400/40 hover:bg-red-950/50 transition-all cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -351,7 +353,7 @@ export default function LiveDemoPanel() {
       {/* ── Bottom hint ──────────────────────────────────────────────────── */}
       <div className="absolute bottom-5 left-0 right-0 flex justify-center pointer-events-none z-10">
         <span className="text-[11px] text-white/40 tracking-widest uppercase font-medium select-none">
-          {usingFallback ? "Place date in frame" : "Detecting dates…"}
+          {usingFallback ? t("placeDate") : t("detecting")}
         </span>
       </div>
     </div>

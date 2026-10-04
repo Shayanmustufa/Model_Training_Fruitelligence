@@ -227,5 +227,171 @@
     "phase3M1": "Deploying weather-proof RFID tags and QR registration plates across cooperative test orchards.",
     "phase3M2": "Launching the smart escrow payment gateway and integrated transport logistics partnership.",
     "phase3M3": "Publishing AI classification SDK for third-party agricultural inspection agents."
+  },
+  "liveDemo": {
+    "offlineMock": "Detector offline — mock overlay",
+    "yoloFPS": "YOLO · {ms} ms",
+    "exit": "Exit Live Demo",
+    "placeDate": "Place date in frame",
+    "detecting": "Detecting dates…"
+  },
+  "healthProfile": {
+    "title": "Health Questionnaire",
+    "subtitle": "Personalises AI date recommendations",
+    "loading": "Loading questionnaire…",
+    "assessment": "Health Assessment",
+    "instructions": "Answer each question below. 'No' and 'Not sure' keep the condition neutral.",
+    "btnNo": "No",
+    "btnNotSure": "Not sure",
+    "btnYes": "Yes",
+    "countryLabel": "Q6 — Where are you from?",
+    "countryPlaceholder": "— Select your country (optional) —",
+    "btnCancel": "Cancel",
+    "btnSave": "Save Answers",
+    "btnSaved": "Saved!",
+    "btnSaving": "Saving…",
+    "q1Title": "Q1 — Blood Sugar",
+    "q1Text": "Have you been diagnosed with diabetes or are you currently managing high blood sugar?",
+    "q1Hint": "Maps to: Diabetes / blood-glucose management",
+    "q2Title": "Q2 — Blood Pressure",
+    "q2Text": "Have you been diagnosed with high blood pressure (hypertension) or are you currently managing high blood pressure?",
+    "q2Hint": "Maps to: Hypertension",
+    "q3Title": "Q3 — Iron Deficiency",
+    "q3Text": "Have you been diagnosed with iron-deficiency anemia or advised that you have low iron levels?",
+    "q3Hint": "Maps to: Iron-deficiency anemia",
+    "q4Title": "Q4 — Digestive Issues",
+    "q4Text": "Do you currently experience digestive issues, constipation, or difficulty maintaining regular bowel movements?",
+    "q4Hint": "Maps to: Digestive issues / inadequate fiber intake",
+    "q5Title": "Q5 — Weight Management",
+    "q5Text": "Are you currently trying to manage, reduce, or maintain your body weight?",
+    "q5Hint": "Maps to: Overweight / weight management",
+    "countries": {
+      "Pakistan": "Pakistan",
+      "Saudi Arabia": "Saudi Arabia",
+      "United Arab Emirates": "United Arab Emirates",
+      "Other": "Other"
+    }
+  },
+  "classifier": {
+    "healthProfilePrefix": "Health Profile — ",
+    "addProfilePrompt": "Add your health profile for personalized feedback on this date variety.",
+    "recommendedBadge": "Recommended for you",
+    "lessBeneficialBadge": "Less beneficial for you",
+    "healthProfileBadge": "Health profile",
+    "favorableChoice": "Favorable Choice",
+    "consumeWithCaution": "Consume with Caution",
+    "mixedSuitability": "Mixed Suitability",
+    "neutralSuitability": "Neutral Suitability",
+    "personalizedAssessment": "Personalized Health Assessment",
+    "conditionsEvaluated": "({count} conditions evaluated)",
+    "recommended": "Recommended",
+    "lessFavorable": "Less Favorable",
+    "neutral": "Neutral",
+    "nutritionTitle": "Nutritional Values · per 100 g",
+    "minerals": "Minerals"
+  },
+  "varieties": {
+    "Ajwa": {
+      "name": "Ajwa",
+      "origin": "Saudi Arabia",
+      "description": "Dark, soft, dense flesh with a rich flavor; carries religious and cultural significance as the 'Prophet's date.'",
+      "texture": "Dense & soft",
+      "marketSource": "Water Pump & Empress Market"
+    },
+    "Amber": {
+      "name": "Amber",
+      "origin": "Saudi Arabia",
+      "description": "Large, soft, golden-brown dates with a mild flavor and fleshy pulp.",
+      "texture": "Soft & large",
+      "marketSource": "Water Pump & Empress Market"
+    },
+    "Kalmi": {
+      "name": "Kalmi",
+      "origin": "Saudi Arabia",
+      "description": "Long, slender dates, semi-dry with a caramel-toned flesh.",
+      "texture": "Semi-dry & slender",
+      "marketSource": "Water Pump & Empress Market"
+    },
+    "Sagai": {
+      "name": "Sagai",
+      "origin": "Saudi Arabia",
+      "description": "Multi-toned dates with yellow crunchy tips and soft brown bodies; chewy & mild sweetness.",
+      "texture": "Chewy & crisp tips",
+      "marketSource": "Water Pump Market"
+    },
+    "Rabbi": {
+      "name": "Rabbi",
+      "origin": "Balochistan, Pakistan",
+      "description": "Medium-soft texture with mild sweetness; a mid-range local favorite from Balochistan.",
+      "texture": "Medium-soft",
+      "marketSource": "Water Pump & Empress Market"
+    },
+    "Zahedi": {
+      "name": "Zahedi",
+      "origin": "Iran",
+      "description": "Semi-dry, light golden-brown, firm texture with a mildly astringent taste. The most common everyday date.",
+      "texture": "Semi-dry & firm",
+      "marketSource": "Water Pump & Empress Market"
+    },
+    "Mazafati": {
+      "name": "Mazafati",
+      "origin": "Iran",
+      "description": "Soft and moist, dark brown to black, sweet with a slight tang. Popular soft variety.",
+      "texture": "Soft & moist",
+      "marketSource": "Water Pump & Empress Market"
+    },
+    "Mabroom": {
+      "name": "Mabroom",
+      "origin": "Saudi Arabia",
+      "description": "Firm, elongated, semi-dry with mild sweetness; a common everyday-premium choice.",
+      "texture": "Firm & elongated",
+      "marketSource": "Water Pump & Empress Market"
+    }
+  },
+  "healthRules": {
+    "diabetes": {
+      "label": "Diabetes / Blood-Glucose Management",
+      "beneficial_reason": "lower total sugar and carbohydrate profile, making it the most suitable choice for blood-glucose regulation",
+      "avoid_reason": "high in total sugars and carbohydrates — consume with portion control to prevent glucose spikes",
+      "neutral_reason": "moderate carbohydrate profile with neutral impact on blood glucose"
+    },
+    "hypertension": {
+      "label": "High Blood Pressure (Hypertension)",
+      "beneficial_reason": "rich in potassium and low in sodium, supporting healthy blood pressure regulation",
+      "avoid_reason": "higher sodium concentration or less optimal potassium-to-sodium ratio for blood pressure",
+      "neutral_reason": "moderate electrolyte balance with no specific blood pressure concern"
+    },
+    "anemia": {
+      "label": "Iron-Deficiency Anemia",
+      "beneficial_reason": "good dietary iron content to support hemoglobin and red blood cell production",
+      "avoid_reason": "lower iron content relative to other date varieties",
+      "neutral_reason": "average iron content"
+    },
+    "constipation": {
+      "label": "Digestive Issues / Inadequate Fiber",
+      "beneficial_reason": "high dietary fiber content promotes healthy digestion and regular bowel movements",
+      "avoid_reason": "lower dietary fiber content compared to other varieties",
+      "neutral_reason": "average fiber content"
+    },
+    "weight_management": {
+      "label": "Weight Management",
+      "beneficial_reason": "lowest caloric and carbohydrate density on a fresh-weight basis, optimal for calorie control",
+      "avoid_reason": "higher calorie and carbohydrate density — consume in smaller portions when managing weight",
+      "neutral_reason": "moderate calorie and sugar profile for weight management"
+    }
+  },
+  "nutritionLabels": {
+    "Energy": "Energy",
+    "Carbohydrates": "Carbohydrates",
+    "Total Sugars": "Total Sugars",
+    "Fiber": "Fiber",
+    "Protein": "Protein",
+    "Fat": "Fat",
+    "Moisture": "Moisture",
+    "Potassium": "Potassium",
+    "Calcium": "Calcium",
+    "Magnesium": "Magnesium",
+    "Iron": "Iron",
+    "Sodium": "Sodium"
   }
 }

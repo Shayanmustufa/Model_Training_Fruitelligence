@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { X, Globe, CheckCircle2, HeartPulse } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { UserProfile } from "@/lib/healthRecommendations";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -22,41 +23,41 @@ const COUNTRIES = [
 // ─────────────────────────────────────────────────────────────────────────────
 interface HealthQuestion {
   key: keyof Omit<UserProfile, "exists" | "country">;
-  title: string;
-  question: string;
-  hint: string;
+  titleKey: string;
+  textKey: string;
+  hintKey: string;
 }
 
 const QUESTIONS: HealthQuestion[] = [
   {
     key: "diabetes",
-    title: "Q1 — Blood Sugar",
-    question: "Have you been diagnosed with diabetes or are you currently managing high blood sugar?",
-    hint: "Maps to: Diabetes / blood-glucose management",
+    titleKey: "q1Title",
+    textKey: "q1Text",
+    hintKey: "q1Hint",
   },
   {
     key: "hypertension",
-    title: "Q2 — Blood Pressure",
-    question: "Have you been diagnosed with high blood pressure (hypertension) or are you currently managing high blood pressure?",
-    hint: "Maps to: Hypertension",
+    titleKey: "q2Title",
+    textKey: "q2Text",
+    hintKey: "q2Hint",
   },
   {
     key: "anemia",
-    title: "Q3 — Iron Deficiency",
-    question: "Have you been diagnosed with iron-deficiency anemia or advised that you have low iron levels?",
-    hint: "Maps to: Iron-deficiency anemia",
+    titleKey: "q3Title",
+    textKey: "q3Text",
+    hintKey: "q3Hint",
   },
   {
     key: "constipation",
-    title: "Q4 — Digestive Issues",
-    question: "Do you currently experience digestive issues, constipation, or difficulty maintaining regular bowel movements?",
-    hint: "Maps to: Digestive issues / inadequate fiber intake",
+    titleKey: "q4Title",
+    textKey: "q4Text",
+    hintKey: "q4Hint",
   },
   {
     key: "weight_management",
-    title: "Q5 — Weight Management",
-    question: "Are you currently trying to manage, reduce, or maintain your body weight?",
-    hint: "Maps to: Overweight / weight management",
+    titleKey: "q5Title",
+    textKey: "q5Text",
+    hintKey: "q5Hint",
   },
 ];
 
@@ -79,6 +80,7 @@ export default function HealthProfileModal({
   onClose,
   onSaved,
 }: HealthProfileModalProps) {
+  const t = useTranslations("healthProfile");
   const [country, setCountry] = useState("");
   const [answers, setAnswers] = useState<Record<string, AnswerChoice>>({
     diabetes: "no",
@@ -176,8 +178,8 @@ export default function HealthProfileModal({
               <HeartPulse className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h2 className="font-display font-bold text-lg text-primary">Health Questionnaire</h2>
-              <p className="font-body text-xs text-foreground-muted">Personalises AI date recommendations</p>
+              <h2 className="font-display font-bold text-lg text-primary">{t("title")}</h2>
+              <p className="font-body text-xs text-foreground-muted">{t("subtitle")}</p>
             </div>
           </div>
           <button
@@ -192,7 +194,7 @@ export default function HealthProfileModal({
         {/* Body */}
         {loading ? (
           <div className="flex items-center justify-center py-16 text-foreground-muted font-body text-sm">
-            Loading questionnaire…
+            {t("loading")}
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-6 overflow-y-auto">
@@ -200,14 +202,14 @@ export default function HealthProfileModal({
             {/* Health questions (FYP-Work.docx) */}
             <div className="flex flex-col gap-2">
               <p className="font-body text-xs font-bold uppercase tracking-widest text-accent">
-                Health Assessment
+                {t("assessment")}
               </p>
               <p className="font-body text-xs text-foreground-muted -mt-1">
-                Answer each question below. &apos;No&apos; and &apos;Not sure&apos; keep the condition neutral.
+                {t("instructions")}
               </p>
 
               <div className="flex flex-col gap-3 mt-1">
-                {QUESTIONS.map(({ key, title, question, hint }) => {
+                {QUESTIONS.map(({ key, titleKey, textKey, hintKey }) => {
                   const currentAnswer = answers[key] ?? "no";
                   const isYes = currentAnswer === "yes";
 
@@ -223,13 +225,13 @@ export default function HealthProfileModal({
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
                           <span className="font-body text-[11px] font-bold uppercase tracking-wider text-accent">
-                            {title}
+                            {t(titleKey)}
                           </span>
                           <p className="font-body text-sm font-semibold text-primary mt-0.5 leading-snug">
-                            {question}
+                            {t(textKey)}
                           </p>
                           <p className="font-body text-[11px] text-foreground-muted mt-1">
-                            {hint}
+                            {t(hintKey)}
                           </p>
                         </div>
                       </div>
@@ -245,7 +247,7 @@ export default function HealthProfileModal({
                               : "bg-transparent text-foreground-muted hover:bg-background-alt/60 hover:text-foreground"
                           }`}
                         >
-                          No
+                          {t("btnNo")}
                         </button>
                         <button
                           type="button"
@@ -256,7 +258,7 @@ export default function HealthProfileModal({
                               : "bg-transparent text-foreground-muted hover:bg-background-alt/60 hover:text-foreground"
                           }`}
                         >
-                          Not sure
+                          {t("btnNotSure")}
                         </button>
                         <button
                           type="button"
@@ -267,7 +269,7 @@ export default function HealthProfileModal({
                               : "bg-transparent text-foreground-muted hover:bg-background-alt/60 hover:text-foreground"
                           }`}
                         >
-                          Yes
+                          {t("btnYes")}
                         </button>
                       </div>
                     </div>
@@ -279,17 +281,18 @@ export default function HealthProfileModal({
             {/* Q6 - Country Dropdown */}
             <div className="flex flex-col gap-2 pt-2 border-t border-border/10">
               <label className="font-body text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-1.5">
-                <Globe className="h-3.5 w-3.5" /> Q6 — Where are you from?
+                <Globe className="h-3.5 w-3.5" /> {t("countryLabel")}
               </label>
               <select
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
                 className="font-body text-sm text-foreground bg-background-alt/50 border border-border/20 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
               >
-                <option value="">— Select your country (optional) —</option>
-                {COUNTRIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
+                <option value="">{t("countryPlaceholder")}</option>
+                {COUNTRIES.map((c) => {
+                  const translated = t(`countries.${c}`) || c;
+                  return <option key={c} value={c}>{translated}</option>;
+                })}
               </select>
             </div>
 
@@ -300,7 +303,7 @@ export default function HealthProfileModal({
                 onClick={onClose}
                 className="flex-1 btn-secondary py-3 rounded-xl font-body text-sm cursor-pointer"
               >
-                Cancel
+                {t("btnCancel")}
               </button>
               <button
                 type="submit"
@@ -312,12 +315,12 @@ export default function HealthProfileModal({
                 {saved ? (
                   <>
                     <CheckCircle2 className="h-4 w-4" />
-                    Saved!
+                    {t("btnSaved")}
                   </>
                 ) : saving ? (
-                  "Saving…"
+                  t("btnSaving")
                 ) : (
-                  "Save Answers"
+                  t("btnSave")
                 )}
               </button>
             </div>
