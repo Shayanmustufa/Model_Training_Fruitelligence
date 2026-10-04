@@ -1,0 +1,55 @@
+{
+  "_review": [
+    "health.diabetes.beneficialReason (added in 6c)",
+    "health.diabetes.avoidReason (added in 6c)",
+    "health.hypertension.beneficialReason (added in 6c)",
+    "nutrition.labels.* (added in 6c) — verify unit terms with native speakers",
+    "footer.visionText — verify natural phrasing",
+    "footer.subscribeText — verify natural phrasing"
+  ],
+
+  "metadata": {
+    "title": "Fruitelligence — Digitizing the Date Ecosystem",
+    "description": "Revolutionizing direct-to-consumer date trading, geo-tagged palm tree tracking, and AI-assisted date quality grading."
+  },
+
+  "navbar": {
+    "home": "Home",
+    "varieties": "Varieties",
+    "economicFootprint": "Economic Footprint",
+    "healthUses": "Health & Uses",
+    "demos": "Demos",
+    "treeTracking": "Tree Tracking",
+    "aboutUs": "About Us",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "langSwitcherLabel": "Language",
+    "langEnglish": "English",
+    "langUrdu": "اردو",
+    "langArabic": "العربية"
+  },
+
+  "footer": {
+    "brandDescription": "Digitizing the date supply chain across Pakistan, empowering local orchard farmers, and providing transparency directly to consumers.",
+    "navigationHeading": "Navigation",
+    "orchardVarieties": "Orchard Varieties",
+    "economicFootprint": "Economic Footprint",
+    "healthBenefits": "Health Benefits",
+    "aiClassifier": "AI Classifier",
+    "aboutTeam": "About The Team",
+    "visionHeading": "The Vision",
+    "visionText": "Addressing post-harvest losses, eliminating middleman exploitation, and introducing geo-tagged palm tracing.",
+    "universityNote": "FYP Project — National University of Computer and Emerging Sciences (FAST-NUCES).",
+    "stayConnectedHeading": "Stay Connected",
+    "subscribeText": "Subscribe to updates on platform releases, direct farm prices, and crop data.",
+    "emailPlaceholder": "Your email address",
+    "subscribeAriaLabel": "Subscribe",
+    "subscribedMessage": "Thank you! You are subscribed.",
+    "errorFailed": "Failed to subscribe. Please try again.",
+    "errorNetwork": "Network error. Please try again later.",
+    "copyright": "© {year} Fruitelligence. All rights reserved.",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "githubLabel": "Orchard-Tech GitHub"
+  }
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Playfair_Display, Plus_Jakarta_Sans, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import "./globals.css";
 import ServerKeepAlive from "@/components/motion/ServerKeepAlive";
 
@@ -15,26 +17,58 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Fruitelligence — Digitizing the Date Ecosystem",
-  description: "Revolutionizing direct-to-consumer date trading, geo-tagged palm tree tracking, and AI-assisted date quality grading.",
-  keywords: ["Fruitelligence", "Date farming Pakistan", "Rabbi dates", "Ajwa dates", "Agriculture digitization", "Orchard traceability"],
-};
+const notoNaskhArabic = Noto_Naskh_Arabic({
+  variable: "--font-noto-naskh-arabic",
+  subsets: ["arabic"],
+  display: "swap",
+});
 
-export default function RootLayout({
+const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
+  variable: "--font-noto-nastaliq-urdu",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  display: "swap",
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("metadata");
+  return {
+    title: t("title"),
+    description: t("description"),
+    keywords: ["Fruitelligence", "Date farming Pakistan", "Rabbi dates", "Ajwa dates", "Agriculture digitization", "Orchard traceability"],
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
+  const isRTL = locale === "ur" || locale === "ar";
+  const dir = isRTL ? "rtl" : "ltr";
+
+  let fontClass = `${playfairDisplay.variable} ${plusJakartaSans.variable}`;
+  if (locale === "ur") {
+    fontClass = `${notoNastaliqUrdu.variable} ${fontClass} font-urdu`;
+  } else if (locale === "ar") {
+    fontClass = `${notoNaskhArabic.variable} ${fontClass} font-arabic`;
+  }
+
   return (
     <html
-      lang="en"
-      className={`${playfairDisplay.variable} ${plusJakartaSans.variable} h-full antialiased`}
+      lang={locale}
+      dir={dir}
+      className={`${fontClass} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-body bg-background-light text-foreground">
-        {/* Keep Render backend alive — pings /health every 14 min */}
-        <ServerKeepAlive />
-        {children}
+        <NextIntlClientProvider messages={messages} locale={locale}>
+          {/* Keep Render backend alive — pings /health every 14 min */}
+          <ServerKeepAlive />
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

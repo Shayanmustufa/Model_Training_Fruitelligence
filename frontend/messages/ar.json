@@ -1,0 +1,54 @@
+{
+  "_review": [
+    "كل المفاتيح المتعلقة بالتوصيات الصحية والمصطلحات الغذائية — يرجى التحقق منها مع متحدثين أصليين",
+    "health.* (ستتم إضافتها في 6c)",
+    "nutrition.labels.* (ستتم إضافتها في 6c)",
+    "footer.visionText",
+    "footer.universityNote"
+  ],
+
+  "metadata": {
+    "title": "فروتيليجنس — رقمنة النظام البيئي للتمور",
+    "description": "إحداث ثورة في تجارة التمور المباشرة للمستهلك، تتبع أشجار النخيل عبر تقنية التحديد الجغرافي، وتقييم جودة التمور بمساعدة الذكاء الاصطناعي."
+  },
+
+  "navbar": {
+    "home": "الرئيسية",
+    "varieties": "الأصناف",
+    "economicFootprint": "الأثر الاقتصادي",
+    "healthUses": "الصحة والاستخدامات",
+    "demos": "العروض",
+    "treeTracking": "تتبع الأشجار",
+    "aboutUs": "من نحن",
+    "openMenu": "افتح القائمة",
+    "closeMenu": "أغلق القائمة",
+    "langSwitcherLabel": "اللغة",
+    "langEnglish": "English",
+    "langUrdu": "اردو",
+    "langArabic": "العربية"
+  },
+
+  "footer": {
+    "brandDescription": "رقمنة سلسلة توريد التمور في جميع أنحاء باكستان، تمكين مزارعي البساتين المحليين، وتوفير الشفافية مباشرة للمستهلكين.",
+    "navigationHeading": "التنقل",
+    "orchardVarieties": "أصناف البساتين",
+    "economicFootprint": "الأثر الاقتصادي",
+    "healthBenefits": "الفوائد الصحية",
+    "aiClassifier": "مصنف الذكاء الاصطناعي",
+    "aboutTeam": "عن الفريق",
+    "visionHeading": "رؤيتنا",
+    "visionText": "معالجة خسائر ما بعد الحصاد، القضاء على استغلال الوسطاء، وتقديم نظام تتبع النخيل الجغرافي.",
+    "universityNote": "مشروع التخرج — الجامعة الوطنية للكمبيوتر والعلوم الناشئة (FAST-NUCES).",
+    "stayConnectedHeading": "ابق على تواصل",
+    "subscribeText": "اشترك للحصول على تحديثات حول إصدارات المنصة وأسعار المزارع المباشرة وبيانات المحاصيل.",
+    "emailPlaceholder": "عنوان بريدك الإلكتروني",
+    "subscribeAriaLabel": "اشتراك",
+    "subscribedMessage": "شكراً لك! لقد تم اشتراكك.",
+    "errorFailed": "فشل الاشتراك. يرجى المحاولة مرة أخرى.",
+    "errorNetwork": "خطأ في الشبكة. يرجى المحاولة مرة أخرى لاحقاً.",
+    "copyright": "© {year} Fruitelligence. جميع الحقوق محفوظة.",
+    "privacyPolicy": "سياسة الخصوصية",
+    "termsOfService": "شروط الخدمة",
+    "githubLabel": "Orchard-Tech GitHub"
+  }
+}

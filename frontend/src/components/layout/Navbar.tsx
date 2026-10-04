@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { Menu, X, Leaf, Home, LayoutGrid, TrendingUp, HeartPulse, MonitorPlay, Trees, Info } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Container from "./Container";
 import { useLiveDemo } from "./LiveDemoLayout";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 interface NavbarProps {
   navLinks?: { name: string; href: string; icon?: React.ElementType }[];
@@ -15,14 +17,16 @@ export default function Navbar({ navLinks }: NavbarProps) {
   const [activeSection, setActiveSection] = useState("");
   const { isLiveDemo } = useLiveDemo();
 
+  const t = useTranslations("navbar");
+
   const defaultLinks = [
-    { name: "Home", href: "#hero", icon: Home },
-    { name: "Varieties", href: "#varieties", icon: LayoutGrid },
-    { name: "Economic Footprint", href: "#economic-footprint", icon: TrendingUp },
-    { name: "Health & Uses", href: "#health-uses", icon: HeartPulse },
-    { name: "Demos", href: "#demos", icon: MonitorPlay },
-    { name: "Tree Tracking", href: "#tree-digitization", icon: Trees },
-    { name: "About Us", href: "#about-us", icon: Info },
+    { name: t("home"), href: "#hero", icon: Home },
+    { name: t("varieties"), href: "#varieties", icon: LayoutGrid },
+    { name: t("economicFootprint"), href: "#economic-footprint", icon: TrendingUp },
+    { name: t("healthUses"), href: "#health-uses", icon: HeartPulse },
+    { name: t("demos"), href: "#demos", icon: MonitorPlay },
+    { name: t("treeTracking"), href: "#tree-digitization", icon: Trees },
+    { name: t("aboutUs"), href: "#about-us", icon: Info },
   ];
 
   const links = navLinks || defaultLinks;
@@ -73,7 +77,7 @@ export default function Navbar({ navLinks }: NavbarProps) {
 
   if (isLiveDemo) {
     return (
-      <nav className="hidden lg:flex fixed top-0 left-0 h-screen w-20 bg-white border-r border-border/10 shadow-sm z-50 flex-col items-center py-6 gap-8">
+      <nav className="hidden lg:flex fixed top-0 start-0 h-screen w-20 bg-white border-e border-border/10 shadow-sm z-50 flex-col items-center py-6 gap-8">
         {/* Logo */}
         <a
           href="#hero"
@@ -112,7 +116,7 @@ export default function Navbar({ navLinks }: NavbarProps) {
 
   return (
     <nav
-      className={`fixed top-0 left-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 start-0 z-50 transition-all duration-300 ${
         isLiveDemo ? "w-full lg:w-[calc(100%-480px)] xl:w-[calc(100%-540px)]" : "w-full"
       } ${
         scrolled
@@ -150,13 +154,14 @@ export default function Navbar({ navLinks }: NavbarProps) {
                 {link.name}
               </a>
             ))}
+            <LanguageSwitcher />
           </div>
 
           {/* Hamburger Menu Toggle */}
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="lg:hidden text-primary focus:outline-none cursor-pointer focus-ring-custom rounded-lg p-1.5 hover:bg-primary/6"
-            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-label={isOpen ? t("closeMenu") : t("openMenu")}
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -164,7 +169,10 @@ export default function Navbar({ navLinks }: NavbarProps) {
 
         {/* Mobile Navigation Drawer */}
         {isOpen && (
-          <div className="lg:hidden absolute top-full left-0 w-full bg-background-light/95 backdrop-blur-lg border-b border-border/12 shadow-md py-6 px-4 flex flex-col gap-3">
+          <div className="lg:hidden absolute top-full start-0 w-full bg-background-light/95 backdrop-blur-lg border-b border-border/12 shadow-md py-6 px-4 flex flex-col gap-3">
+            <div className="flex justify-end mb-2">
+              <LanguageSwitcher />
+            </div>
             {links.map((link) => (
               <a
                 key={link.name}

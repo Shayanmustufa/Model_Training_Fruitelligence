@@ -1,0 +1,54 @@
+{
+  "_review": [
+    "تمام کلیدیں جو صحت کی سفارشات اور غذائیت کی اصطلاحات سے متعلق ہیں — براہ کرم مقامی اردو بولنے والے سے تصدیق کریں",
+    "health.* (شامل ہوگا 6c میں)",
+    "nutrition.labels.* (شامل ہوگا 6c میں)",
+    "footer.visionText",
+    "footer.universityNote"
+  ],
+
+  "metadata": {
+    "title": "فروٹیلیجنس — کھجور کا ڈیجیٹل ماحولیاتی نظام",
+    "description": "براہ راست کھجور کی تجارت، جیو ٹیگ درخت ٹریکنگ، اور AI کوالٹی گریڈنگ کا انقلاب۔"
+  },
+
+  "navbar": {
+    "home": "ہوم",
+    "varieties": "اقسام",
+    "economicFootprint": "اقتصادی اثرات",
+    "healthUses": "صحت اور استعمالات",
+    "demos": "مظاہرے",
+    "treeTracking": "درخت ٹریکنگ",
+    "aboutUs": "ہمارے بارے میں",
+    "openMenu": "مینو کھولیں",
+    "closeMenu": "مینو بند کریں",
+    "langSwitcherLabel": "زبان",
+    "langEnglish": "English",
+    "langUrdu": "اردو",
+    "langArabic": "العربية"
+  },
+
+  "footer": {
+    "brandDescription": "پاکستان بھر میں کھجور کی سپلائی چین کو ڈیجیٹل بنانا، مقامی باغبان کسانوں کو بااختیار بنانا، اور صارفین کو براہ راست شفافیت فراہم کرنا۔",
+    "navigationHeading": "نیوی گیشن",
+    "orchardVarieties": "باغات کی اقسام",
+    "economicFootprint": "اقتصادی اثرات",
+    "healthBenefits": "صحت کے فوائد",
+    "aiClassifier": "AI کلاسیفائر",
+    "aboutTeam": "ٹیم کے بارے میں",
+    "visionHeading": "ہمارا وژن",
+    "visionText": "فصل کے بعد نقصانات سے نمٹنا، بیچوانوں کا استحصال ختم کرنا، اور جیو ٹیگ درخت ٹریکنگ متعارف کرانا۔",
+    "universityNote": "فائنل ایئر پروجیکٹ — نیشنل یونیورسٹی آف کمپیوٹر اینڈ ایمرجنگ سائنسز (FAST-NUCES)۔",
+    "stayConnectedHeading": "جڑے رہیں",
+    "subscribeText": "پلیٹ فارم ریلیز، براہ راست فارم قیمتوں اور فصل کے ڈیٹا پر اپڈیٹس کے لیے سبسکرائب کریں۔",
+    "emailPlaceholder": "آپ کا ای میل پتہ",
+    "subscribeAriaLabel": "سبسکرائب",
+    "subscribedMessage": "شکریہ! آپ سبسکرائب ہو گئے ہیں۔",
+    "errorFailed": "سبسکرائب کرنے میں ناکامی۔ براہ کرم دوبارہ کوشش کریں۔",
+    "errorNetwork": "نیٹ ورک خرابی۔ براہ کرم بعد میں دوبارہ کوشش کریں۔",
+    "copyright": "© {year} Fruitelligence۔ تمام حقوق محفوظ ہیں۔",
+    "privacyPolicy": "رازداری کی پالیسی",
+    "termsOfService": "سروس کی شرائط",
+    "githubLabel": "Orchard-Tech GitHub"
+  }
+}
