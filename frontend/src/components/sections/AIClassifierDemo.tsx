@@ -26,6 +26,7 @@ import {
   getRecommendations,
   type UserProfile,
   type MultiRecommendationResult,
+  type SingleConditionRecommendation,
 } from "@/lib/healthRecommendations";
 import { resizeImageForInference } from "@/lib/resizeForInference";
 
