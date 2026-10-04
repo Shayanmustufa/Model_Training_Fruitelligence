@@ -620,7 +620,7 @@ export default function AIClassifierDemo() {
   const [backendStatus, markBackendReady] = useBackendStatus();
   const fileInputRef = useRef<HTMLInputElement>(null);
   
-  const { isLiveDemo, setIsLiveDemo, capturedImage, setCapturedImage } = useLiveDemo();
+  const { isLiveDemo, setIsLiveDemo, capturedImage, setCapturedImage, liveResult, isLiveRetrying } = useLiveDemo();
 
   // ── Profile on mount (persistence commented out as requested) ───────────
   // const LS_KEY = "fruitelligence_health_profile";
@@ -1155,8 +1155,37 @@ export default function AIClassifierDemo() {
           {/* ── Right Column: Classification Results ──────────────────── */}
           <div className={`${isLiveDemo ? "" : "lg:col-span-7 "}bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-center shadow-sm relative min-h-[350px]`}>
 
-            {/* Initial State */}
-            {!scanning && !scanCompleted && !error && !isNonDate && (
+            {/* ── Live Demo: result from 500ms classify loop ───────────── */}
+            {isLiveDemo && liveResult && (
+              <div className="text-center py-4 flex flex-col items-center justify-start gap-1 animate-in fade-in duration-300">
+                <div className="flex items-center gap-2">
+                  <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="font-body text-xs font-semibold text-green-700 uppercase tracking-wider">Live Result</span>
+                  {isLiveRetrying && (
+                    <span className="text-[10px] text-amber-600 font-medium">· retrying…</span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* ── Live Demo: waiting for first result ─────────────────── */}
+            {isLiveDemo && !liveResult && (
+              <div className="text-center py-12 flex flex-col items-center justify-center gap-4">
+                <div className="w-16 h-16 rounded-full bg-background-alt flex items-center justify-center border border-border/10">
+                  <Scan className="h-8 w-8 text-accent animate-pulse" />
+                </div>
+                <h3 className="font-display font-semibold text-lg text-primary">Scanning…</h3>
+                <p className="font-body text-xs sm:text-sm text-foreground-muted max-w-[280px] leading-relaxed">
+                  Place a date fruit in front of the camera. Results update every 500 ms.
+                </p>
+                {isLiveRetrying && (
+                  <span className="text-[11px] text-amber-600 font-medium">Backend retrying…</span>
+                )}
+              </div>
+            )}
+
+            {/* Initial State (non-live) */}
+            {!isLiveDemo && !scanning && !scanCompleted && !error && !isNonDate && (
               <div className="text-center py-12 flex flex-col items-center justify-center gap-4">
                 <div className="w-16 h-16 rounded-full bg-background-alt flex items-center justify-center border border-border/10">
                   <Scan className="h-8 w-8 text-accent animate-pulse" />
@@ -1251,8 +1280,69 @@ export default function AIClassifierDemo() {
               </div>
             )}
 
+            {/* ── Live Demo: stable result full display ──────────────── */}
+            {isLiveDemo && liveResult && (() => {
+              const liveVariety = VARIETY_MAP.get(liveResult.variety) ?? null;
+              const liveRec = liveVariety
+                ? getRecommendations(liveResult.variety, userProfile)
+                : null;
+              return liveVariety ? (
+                <div className="flex flex-col gap-5 animate-in fade-in duration-300">
+                  {/* Header */}
+                  <div className="flex items-center gap-3 border-b border-border/10 pb-4">
+                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0" />
+                    <div>
+                      <h3 className="font-display font-bold text-lg text-primary">Live Classification</h3>
+                      <p className="font-body text-[11px] text-foreground-muted mt-0.5">
+                        ResNet-50 · updates every 500 ms{isLiveRetrying ? " · retrying…" : ""}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Variety + confidence */}
+                  <div className="bg-gradient-to-r from-primary/8 to-accent/5 border border-primary/15 rounded-2xl p-5">
+                    <p className="font-body text-[10px] text-accent font-bold uppercase tracking-wider">Identified Variety</p>
+                    <h4 className="font-display font-bold text-2xl text-primary mt-1">{liveVariety.name}</h4>
+                    <p className="font-body text-xs text-foreground-muted mt-1">
+                      Origin: {liveVariety.origin} &nbsp;·&nbsp; Confidence: {Math.round(liveResult.confidence)}%
+                    </p>
+                  </div>
+
+                  {/* Nutrition table */}
+                  <NutritionTable variety={liveVariety.name} />
+
+                  {/* Specs grid */}
+                  <div className="grid grid-cols-2 gap-3 font-body text-xs">
+                    <div className="bg-background-alt/50 p-4 rounded-xl border border-border/6">
+                      <p className="text-foreground-muted">Market Price Range:</p>
+                      <p className="text-sm font-bold text-accent mt-1">{liveVariety.priceRange}</p>
+                      <p className="text-[10px] text-foreground-muted mt-0.5">Avg: {liveVariety.avgPrice}</p>
+                    </div>
+                    <div className="bg-background-alt/50 p-4 rounded-xl border border-border/6">
+                      <p className="text-foreground-muted">Texture Profile:</p>
+                      <p className="text-sm font-bold text-primary mt-1">{liveVariety.texture}</p>
+                      <p className="text-[10px] text-foreground-muted mt-0.5">Physical classification</p>
+                    </div>
+                    <div className="col-span-2 bg-background-alt/50 p-4 rounded-xl border border-border/6">
+                      <p className="text-foreground-muted">Description:</p>
+                      <p className="text-sm font-medium text-primary mt-1 leading-relaxed">{liveVariety.description}</p>
+                    </div>
+                  </div>
+
+                  {/* Health rec */}
+                  {liveRec && <RecommendationBanner result={liveRec} />}
+
+                  {/* Market source */}
+                  <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 text-[11px] font-body text-primary leading-relaxed">
+                    <span className="font-bold">Market Source:</span>{" "}
+                    {liveVariety.marketSource}. Pricing data from Karachi Dates Market Survey.
+                  </div>
+                </div>
+              ) : null;
+            })()}
+
             {/* Scan Completed State */}
-            {!scanning && scanCompleted && classifiedResult && (
+            {!isLiveDemo && !scanning && scanCompleted && classifiedResult && (
               <div className="flex flex-col gap-5">
                 {/* Result Header */}
                 <div className="flex items-center gap-3 border-b border-border/10 pb-4">
