@@ -385,7 +385,7 @@ function RecommendationBanner({ result }: { result: MultiRecommendationResult })
   const tClass = useTranslations("classifier");
   const tHealth = useTranslations("healthRules");
 
-  const getReason = (item: any) => {
+  const getReason = (item: SingleConditionRecommendation) => {
     const label = tHealth(`${item.key}.label`);
     if (item.status === 'not_recommended') {
        return `${tClass("lessFavorable")} — ${tHealth(`${item.key}.avoid_reason`)}.`;
@@ -926,9 +926,8 @@ export default function AIClassifierDemo() {
             </button>
           </div>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            {tClass("descriptionPart1")}
-            <span className="font-semibold text-primary">{tClass("accuracySpan")}</span>.
-            Pricing data sourced from the Karachi Dates Market Survey.
+            {tClass("descriptionPart1", { accuracy: "98.7%" })}
+            {tClass("descriptionPart2")}
           </p>
         </div>
 
@@ -1234,7 +1233,7 @@ export default function AIClassifierDemo() {
                 </div>
                 <div className="bg-background-alt/50 border border-border/10 rounded-2xl p-4 max-w-md w-full text-[11px] text-foreground-muted text-left">
                   <p className="font-semibold text-primary mb-1">{tClass("supportedVarieties")}</p>
-                  <p className="leading-relaxed">Ajwa, Amber, Kalmi, Mabroom, Mazafati, Rabbi, Sagai, Zahedi</p>
+                  <p className="leading-relaxed">{tClass("supportedList")}</p>
                 </div>
                 <button
                   type="button"

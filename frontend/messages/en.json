@@ -293,9 +293,9 @@
     "aiClassifier": "AI Date Variety Classifier",
     "viewLive": "View Live Demo",
     "exitLive": "Exit Live Demo",
-    "descriptionPart1": "Upload an image of a date fruit and our ResNet-50 model will identify the variety with ",
+    "descriptionPart1": "Upload an image of a date fruit and our ResNet-50 model will identify the variety with {accuracy}.",
     "accuracySpan": "98.7% accuracy",
-    "descriptionPart2": ". Pricing data sourced from the Karachi Dates Market Survey.",
+    "descriptionPart2": "Pricing data sourced from the Karachi Dates Market Survey.",
     "uploadTitle": "Upload Date Image",
     "capturedTitle": "Captured Image",
     "file": "File",
@@ -322,7 +322,7 @@
     "retrying": "retrying…",
     "backendRetrying": "Backend retrying…",
     "scanning": "Scanning…",
-    "placeFruit": "Place a date fruit in front of the camera. Results update every 500 ms.",
+    "placeFruit": "Place a date fruit in front of the camera. Results update every {ms} ms.",
     "readyTitle": "Ready to Classify",
     "readyDesc": "Upload an image of a date fruit and click 'Classify Date Variety' to identify the variety and see nutritional information.",
     "supportedVarieties": "Supported date varieties:",
@@ -340,10 +340,12 @@
     "physicalClass": "Physical classification",
     "descLabel": "Description:",
     "marketSourceLabel": "Market Source:",
-    "pricingFrom": "Pricing data from Karachi Dates Market Survey",
+    "pricingFrom": "Pricing data from Karachi Dates Market Survey.",
     "pricingFrom2": "Pricing data from Karachi Dates Market Survey (Water Pump Dry Fruit Market & Empress Market).",
     "varietyNotFound": "Variety identified but not found in database.",
-    "notRecognized": "The uploaded image does not appear to be one of the recognized date varieties."
+    "notRecognized": "The uploaded image does not appear to be one of the recognized date varieties.",
+    "supportedVarietiesList": "Supported date varieties:",
+    "supportedList": "Ajwa, Amber, Kalmi, Mabroom, Mazafati, Rabbi, Sagai, Zahedi"
   },
   "varieties": {
     "Ajwa": {
@@ -448,5 +450,42 @@
     "Magnesium": "Magnesium",
     "Iron": "Iron",
     "Sodium": "Sodium"
+  },
+  "marketplace": {
+    "title": "Direct Farm-to-Buyer Marketplace",
+    "disintermediation": "Disintermediation Tech",
+    "description": "Removing broker agents (Arhti) margins. Connecting verified date cooperatives directly with commercial processors and wholesalers.",
+    "verifiedCoop": "Verified Fruitelligence Co-Op",
+    "minOrder": "Minimum Order Qty:",
+    "directPrice": "Direct Price:",
+    "arhtiPrice": "Arhti (Middleman) Price:",
+    "netSavings": "Net Savings:",
+    "escrow": "Escrow Payment Protection",
+    "payouts": "Direct Cooperative Payouts",
+    "qualityGrade": "Quality Grade:",
+    "requestSample": "Request Sample Batch",
+    "bulkStock": "Bulk Stock Available:",
+    "varietyOffered": "Variety Offered:",
+    "logistics": "Standardized Logistics Support"
+  },
+  "gallery": {
+    "title": "Varieties Database",
+    "subtitle": "Featured Date Cultivars",
+    "description": "Explore our curated selection of 8 featured date varieties. Pricing data sourced from the Karachi Dates Market Survey.",
+    "profile": "Profile:",
+    "texture": "Texture:",
+    "priceRange": "Price Range:",
+    "market": "Market:",
+    "dropImage": "Drop image into /public"
+  },
+  "camera": {
+    "capture": "Capture Photo",
+    "initializing": "Initializing camera...",
+    "source": "Source",
+    "retry": "Retry",
+    "switchCamera": "Switch camera"
+  },
+  "video": {
+    "unsupported": "Your browser does not support the video tag."
   }
 }

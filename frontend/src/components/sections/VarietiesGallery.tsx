@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { Filter, MapPin, Sparkles, DollarSign } from "lucide-react";
 import SectionWrapper from "../layout/SectionWrapper";
@@ -20,6 +21,7 @@ interface DateVariety {
 }
 
 export default function VarietiesGallery() {
+  const t = useTranslations("gallery");
   const { isLiveDemo } = useLiveDemo();
   const [filter, setFilter] = useState<"all" | "pakistani" | "iranian" | "saudi">("all");
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -153,12 +155,12 @@ export default function VarietiesGallery() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
           <div className="max-w-2xl">
-            <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">Varieties Database</p>
+            <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">{t("title")}</p>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
               Featured Date Cultivars
             </h2>
             <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-              Explore our curated selection of 8 featured date varieties (Ajwa, Amber, Kalmi, Sugai, Rabbi, Zahidi, Muzafati, and Mabroom). Pricing data sourced from the Karachi Dates Market Survey.
+              {t("description")}
             </p>
           </div>
 
@@ -244,7 +246,7 @@ export default function VarietiesGallery() {
                         </div>
                         <span className="font-display font-bold text-sm text-primary">{variety.name} Date</span>
                         <span className="font-body text-[10px] text-foreground-muted mt-1 px-2 py-0.5 bg-white/60 rounded-full border border-border/10">
-                          Drop <code className="font-mono text-[9px] text-primary">{variety.imagePlaceholder}</code> into /public
+                          {t("dropImage").split(" ")[0]} <code className="font-mono text-[9px] text-primary">{variety.imagePlaceholder}</code> 
                         </span>
                       </div>
                     )}
@@ -275,21 +277,21 @@ export default function VarietiesGallery() {
                     {/* Specs / Price Footer */}
                     <div className="mt-5 pt-4 border-t border-border/8 flex flex-col gap-2 font-body text-xs">
                       <div className="flex justify-between">
-                        <span className="text-foreground-muted">Profile:</span>
+                        <span className="text-foreground-muted">{t("profile")}</span>
                         <span className="font-semibold text-primary">{variety.taste}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-foreground-muted">Texture:</span>
+                        <span className="text-foreground-muted">{t("texture")}</span>
                         <span className="font-medium text-primary">{variety.texture}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-foreground-muted">Market:</span>
+                        <span className="text-foreground-muted">{t("market")}</span>
                         <span className="font-medium text-primary text-right text-[10px]">{variety.marketSource}</span>
                       </div>
                       <div className="flex items-center justify-between mt-1 text-sm bg-accent/6 rounded-lg p-2 text-accent font-semibold">
                         <div className="flex items-center gap-0.5">
                           <DollarSign className="h-3.5 w-3.5" />
-                          <span>Price Range:</span>
+                          <span>{t("priceRange")}</span>
                         </div>
                         <span>{variety.priceRange}</span>
                       </div>

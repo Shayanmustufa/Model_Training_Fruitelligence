@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React from "react";
 import { ShoppingCart, Leaf, Percent, MapPin, Check } from "lucide-react";
 import SectionWrapper from "../layout/SectionWrapper";
@@ -19,6 +20,7 @@ interface FarmListing {
 }
 
 export default function MarketplaceDemo() {
+  const t = useTranslations("marketplace");
   const listings: FarmListing[] = [
     {
       id: "listing-1",
@@ -75,12 +77,12 @@ export default function MarketplaceDemo() {
       <Container>
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">Disintermediation Tech</p>
+          <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">{t("disintermediation")}</p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
             Direct Farm-to-Buyer Marketplace
           </h2>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            Removing broker agents (<em>Arhti</em>) margins. Connecting verified date cooperatives directly with commercial processors and wholesalers.
+            Removing broker agents (<em>{t("arhti")}</em>) margins. Connecting verified date cooperatives directly with commercial processors and wholesalers.
           </p>
         </div>
 
@@ -104,46 +106,46 @@ export default function MarketplaceDemo() {
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-lg text-primary">{item.farmName}</h3>
-                  <p className="font-body text-xs text-foreground-muted mt-1">Verified Fruitelligence Co-Op</p>
+                  <p className="font-body text-xs text-foreground-muted mt-1">{t("verifiedCoop")}</p>
                 </div>
               </div>
 
               {/* Card Specs */}
               <div className="p-6 flex flex-col gap-4 font-body text-xs text-foreground-muted">
                 <div className="flex justify-between">
-                  <span>Variety Offered:</span>
+                  <span>{t("varietyOffered")}</span>
                   <span className="font-bold text-primary">{item.variety}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Quality Grade:</span>
+                  <span>{t("qualityGrade")}</span>
                   <span className="font-semibold text-primary">{item.grade}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Minimum Order Qty:</span>
+                  <span>{t("minOrder")}</span>
                   <span className="font-semibold text-primary">500 kg</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Bulk Stock Available:</span>
+                  <span>{t("bulkStock")}</span>
                   <span className="font-semibold text-primary">{item.quantityAvailable}</span>
                 </div>
 
                 {/* Price Matrix */}
                 <div className="mt-4 bg-background-alt/50 border border-border/8 rounded-xl p-4 flex flex-col gap-2.5 text-xs">
                   <div className="flex justify-between items-center">
-                    <span>Arhti (Middleman) Price:</span>
+                    <span>{t("arhtiPrice")}</span>
                     <span className="line-through text-destructive">{item.middlemanPrice}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm font-semibold text-primary">
                     <div className="flex items-center gap-1">
                       <ShoppingCart className="h-4 w-4" />
-                      <span>Direct Price:</span>
+                      <span>{t("directPrice")}</span>
                     </div>
                     <span className="font-bold text-accent">{item.directPrice}</span>
                   </div>
                   <div className="flex justify-between items-center bg-accent/10 border border-accent/25 px-2.5 py-1.5 rounded-lg text-accent font-bold text-xs">
                     <div className="flex items-center gap-1">
                       <Percent className="h-3.5 w-3.5" />
-                      <span>Net Savings:</span>
+                      <span>{t("netSavings")}</span>
                     </div>
                     <span>{item.savings} Saved</span>
                   </div>
@@ -167,15 +169,15 @@ export default function MarketplaceDemo() {
         <div className="mt-12 max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-6 text-xs font-body text-foreground-muted">
           <div className="flex items-center gap-1.5">
             <Check className="h-4 w-4 text-success" />
-            <span>Escrow Payment Protection</span>
+            <span>{t("escrow")}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Check className="h-4 w-4 text-success" />
-            <span>Standardized Logistics Support</span>
+            <span>{t("logistics")}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Check className="h-4 w-4 text-success" />
-            <span>Direct Cooperative Payouts</span>
+            <span>{t("payouts")}</span>
           </div>
         </div>
       </Container>

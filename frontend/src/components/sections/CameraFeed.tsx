@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Camera, RefreshCw, AlertCircle, Aperture, ChevronDown } from "lucide-react";
 
@@ -17,6 +18,7 @@ const CameraFeed = React.forwardRef<HTMLVideoElement, CameraFeedProps>(
     { onCapture, disabled = false, fullScreen = false }: CameraFeedProps,
     forwardedRef: React.ForwardedRef<HTMLVideoElement>
   ) {
+  const t = useTranslations("camera");
   const internalRef = useRef<HTMLVideoElement>(null);
 
   // Merge forwarded ref + internal ref via a stable callback ref
@@ -139,7 +141,7 @@ const CameraFeed = React.forwardRef<HTMLVideoElement, CameraFeedProps>(
         {!ready && !error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black text-white/60 z-10">
             <RefreshCw className="w-7 h-7 animate-spin text-white/40" />
-            <p className="text-xs tracking-wider uppercase">Initializing camera…</p>
+            <p className="text-xs tracking-wider uppercase">{t("initializing")}</p>
           </div>
         )}
 
@@ -175,7 +177,7 @@ const CameraFeed = React.forwardRef<HTMLVideoElement, CameraFeedProps>(
           <div className="absolute top-3 left-3 z-20">
             <button
               onClick={() => setShowSourcePicker((v) => !v)}
-              title="Switch camera"
+              title={t("switchCamera")}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-black/50 backdrop-blur-md border border-white/10 text-white/70 hover:text-white hover:border-white/30 text-xs font-medium transition-all cursor-pointer"
             >
               <Aperture className="w-4 h-4" />
@@ -225,7 +227,7 @@ const CameraFeed = React.forwardRef<HTMLVideoElement, CameraFeedProps>(
         {!ready && !error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-foreground-muted">
             <RefreshCw className="w-6 h-6 animate-spin mb-3 text-primary/70" />
-            <p className="text-sm font-medium">Initializing camera...</p>
+            <p className="text-sm font-medium">{t("initializing")}</p>
           </div>
         )}
         <video
