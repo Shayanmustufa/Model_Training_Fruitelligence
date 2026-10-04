@@ -617,6 +617,7 @@ async function classifyWithRetry(
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function AIClassifierDemo() {
+  const tClass = useTranslations("classifier");
   const tVar = useTranslations("varieties");
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [rawFile, setRawFile] = useState<File | null>(null);
@@ -921,13 +922,12 @@ export default function AIClassifierDemo() {
               className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/20 bg-primary/5 text-primary font-body text-sm font-semibold hover:bg-primary/10 transition-all cursor-pointer"
             >
               <Monitor className="h-4 w-4" />
-              {isLiveDemo ? "Exit Live Demo" : "View Live Demo"}
+              {isLiveDemo ? tClass("exitLive") : tClass("viewLive")}
             </button>
           </div>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            Upload an image of a date fruit and our ResNet-50 model will
-            identify the variety with{" "}
-            <span className="font-semibold text-primary">98.7% accuracy</span>.
+            {tClass("descriptionPart1")}
+            <span className="font-semibold text-primary">{tClass("accuracySpan")}</span>.
             Pricing data sourced from the Karachi Dates Market Survey.
           </p>
         </div>
@@ -941,7 +941,7 @@ export default function AIClassifierDemo() {
             <div className="flex flex-col gap-5 sm:gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <h3 className="font-display font-semibold text-lg sm:text-xl text-primary">
-                  {isLiveDemo ? "Captured Image" : "Upload Date Image"}
+                  {isLiveDemo ? tClass("capturedTitle") : tClass("uploadTitle")}
                 </h3>
 
                 {/* Input Mode Toggle */}
@@ -977,7 +977,7 @@ export default function AIClassifierDemo() {
                 isLiveDemo ? (
                   <div className="relative flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-2xl p-8 sm:p-10 border-border/20 bg-background-alt/30 h-52 sm:h-56">
                     <Monitor className="h-8 w-8 text-foreground-muted" />
-                    <p className="font-body text-sm text-foreground-muted text-center">Waiting for photo from Live Camera...</p>
+                    <p className="font-body text-sm text-foreground-muted text-center">{tClass("waitingLive")}</p>
                   </div>
                 ) : inputMode === "camera" ? (
                   /* Camera Feed */
@@ -1006,7 +1006,7 @@ export default function AIClassifierDemo() {
                     </div>
                     <div className="text-center">
                       <p className="font-body text-sm font-semibold text-primary">
-                        {isDragOver ? "Drop image here" : "Drag & drop an image"}
+                        {isDragOver ? tClass("dropHere") : tClass("dragDrop")}
                       </p>
                       <p className="font-body text-xs text-foreground-muted mt-1">
                         or click to browse — JPG, PNG, WebP
@@ -1056,7 +1056,7 @@ export default function AIClassifierDemo() {
                 <AlertCircle className="h-4 w-4 shrink-0 text-destructive mt-0.5" />
                 <div className="flex-1 text-left">
                   <p className="font-semibold text-xs text-destructive">
-                    {isNonDate ? "Non-Date Image Detected" : "Image Required"}
+                    {isNonDate ? tClass("nonDateDetected") : tClass("imageRequired")}
                   </p>
                   <p className="text-[11px] sm:text-xs text-foreground-muted mt-0.5 leading-relaxed">
                     {validationError}
@@ -1079,9 +1079,9 @@ export default function AIClassifierDemo() {
                 <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/50 flex items-start gap-3 animate-in fade-in slide-in-from-top-1 duration-200">
                   <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
                   <div className="flex-1">
-                    <p className="font-semibold text-xs text-amber-800">Health Profile Missing</p>
+                    <p className="font-semibold text-xs text-amber-800">{tClass("healthMissing")}</p>
                     <p className="text-[11px] text-amber-700 mt-0.5 leading-relaxed">
-                      Complete your Health Profile to receive personalized recommendations for each date variety.
+                      {tClass("healthMissingDesc")}
                     </p>
                     <button
                       type="button"
@@ -1113,12 +1113,12 @@ export default function AIClassifierDemo() {
                 {scanning ? (
                   <>
                     <Cpu className="h-5 w-5 animate-spin text-white shrink-0" />
-                    <span>Classifying Variety...</span>
+                    <span>{tClass("classifying")}</span>
                   </>
                 ) : (
                   <>
                     <Scan className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
-                    <span>Classify Date Variety</span>
+                    <span>{tClass("classifyAction")}</span>
                   </>
                 )}
               </button>
@@ -1144,8 +1144,8 @@ export default function AIClassifierDemo() {
               >
                 <User className="h-4 w-4 shrink-0" />
                 {userProfile?.exists
-                  ? "Update Health Profile"
-                  : "Set Health Profile"}
+                  ? tClass("updateProfile")
+                  : tClass("setProfile")}
               </button>
 
               <div
@@ -1158,14 +1158,14 @@ export default function AIClassifierDemo() {
                   }`}
                 />
                 {backendStatus === "ready"
-                  ? "AI model online"
+                  ? tClass("modelOnline")
                   : backendStatus === "waking"
-                    ? "AI model warming up — first result may take up to a minute"
-                    : "Connecting to AI model..."}
+                    ? tClass("modelWarming")
+                    : tClass("modelConnecting")}
               </div>
 
               <p className="font-body text-[10px] text-foreground-muted/60 text-center">
-                ResNet-50 · Fold 2 · 98.7% validation accuracy
+                {tClass("modelSpecs")}
               </p>
             </div>
           </div>
@@ -1178,9 +1178,9 @@ export default function AIClassifierDemo() {
               <div className="text-center py-4 flex flex-col items-center justify-start gap-1 animate-in fade-in duration-300">
                 <div className="flex items-center gap-2">
                   <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  <span className="font-body text-xs font-semibold text-green-700 uppercase tracking-wider">Live Result</span>
+                  <span className="font-body text-xs font-semibold text-green-700 uppercase tracking-wider">{tClass("liveResult")}</span>
                   {isLiveRetrying && (
-                    <span className="text-[10px] text-amber-600 font-medium">· retrying…</span>
+                    <span className="text-[10px] text-amber-600 font-medium">· {tClass("retrying")}</span>
                   )}
                 </div>
               </div>
@@ -1192,12 +1192,12 @@ export default function AIClassifierDemo() {
                 <div className="w-16 h-16 rounded-full bg-background-alt flex items-center justify-center border border-border/10">
                   <Scan className="h-8 w-8 text-accent animate-pulse" />
                 </div>
-                <h3 className="font-display font-semibold text-lg text-primary">Scanning…</h3>
+                <h3 className="font-display font-semibold text-lg text-primary">{tClass("scanning")}</h3>
                 <p className="font-body text-xs sm:text-sm text-foreground-muted max-w-[280px] leading-relaxed">
-                  Place a date fruit in front of the camera. Results update every 500 ms.
+                  {tClass("placeFruit")}
                 </p>
                 {isLiveRetrying && (
-                  <span className="text-[11px] text-amber-600 font-medium">Backend retrying…</span>
+                  <span className="text-[11px] text-amber-600 font-medium">{tClass("backendRetrying")}</span>
                 )}
               </div>
             )}
@@ -1212,8 +1212,7 @@ export default function AIClassifierDemo() {
                   Ready to Classify
                 </h3>
                 <p className="font-body text-xs sm:text-sm text-foreground-muted max-w-[300px] leading-relaxed">
-                  Upload an image of a date fruit and click &quot;Classify Date Variety&quot; to
-                  identify the variety and see nutritional information.
+                  {tClass("readyDesc")}
                 </p>
               </div>
             )}
@@ -1234,7 +1233,7 @@ export default function AIClassifierDemo() {
                   </p>
                 </div>
                 <div className="bg-background-alt/50 border border-border/10 rounded-2xl p-4 max-w-md w-full text-[11px] text-foreground-muted text-left">
-                  <p className="font-semibold text-primary mb-1">Supported date varieties:</p>
+                  <p className="font-semibold text-primary mb-1">{tClass("supportedVarieties")}</p>
                   <p className="leading-relaxed">Ajwa, Amber, Kalmi, Mabroom, Mazafati, Rabbi, Sagai, Zahedi</p>
                 </div>
                 <button
@@ -1289,7 +1288,7 @@ export default function AIClassifierDemo() {
                 <div>
                   <div className="flex items-center justify-center gap-2 font-display text-primary font-bold text-lg">
                     <Cpu className="h-5 w-5 text-accent animate-spin" />
-                    <span>Analyzing Image...</span>
+                    <span>{tClass("analyzing")}</span>
                   </div>
                   <p className="font-body text-xs text-foreground-muted mt-2 max-w-[280px]">
                     {scanStep}
@@ -1310,7 +1309,7 @@ export default function AIClassifierDemo() {
                   <div className="flex items-center gap-3 border-b border-border/10 pb-4">
                     <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0" />
                     <div>
-                      <h3 className="font-display font-bold text-lg text-primary">Live Classification</h3>
+                      <h3 className="font-display font-bold text-lg text-primary">{tClass("liveResult")}</h3>
                       <p className="font-body text-[11px] text-foreground-muted mt-0.5">
                         ResNet-50 · updates every 500 ms{isLiveRetrying ? " · retrying…" : ""}
                       </p>
@@ -1319,10 +1318,10 @@ export default function AIClassifierDemo() {
 
                   {/* Variety + confidence */}
                   <div className="bg-gradient-to-r from-primary/8 to-accent/5 border border-primary/15 rounded-2xl p-5">
-                    <p className="font-body text-[10px] text-accent font-bold uppercase tracking-wider">Identified Variety</p>
+                    <p className="font-body text-[10px] text-accent font-bold uppercase tracking-wider">{tClass("identified")}</p>
                     <h4 className="font-display font-bold text-2xl text-primary mt-1">{liveVariety.name}</h4>
                     <p className="font-body text-xs text-foreground-muted mt-1">
-                      Origin: {tVar(`${liveVariety.name}.origin`)} &nbsp;·&nbsp; Confidence: {Math.round(liveResult.confidence)}%
+                      {tClass("origin")}: {tVar(`${liveVariety.name}.origin`)} &nbsp;·&nbsp; {tClass("confidence")}: {Math.round(liveResult.confidence)}%
                     </p>
                   </div>
 
@@ -1332,17 +1331,17 @@ export default function AIClassifierDemo() {
                   {/* Specs grid */}
                   <div className="grid grid-cols-2 gap-3 font-body text-xs">
                     <div className="bg-background-alt/50 p-4 rounded-xl border border-border/6">
-                      <p className="text-foreground-muted">Market Price Range:</p>
+                      <p className="text-foreground-muted">{tClass("priceRange")}</p>
                       <p className="text-sm font-bold text-accent mt-1">{liveVariety.priceRange}</p>
-                      <p className="text-[10px] text-foreground-muted mt-0.5">Avg: {liveVariety.avgPrice}</p>
+                      <p className="text-[10px] text-foreground-muted mt-0.5">{tClass("avg")}: {liveVariety.avgPrice}</p>
                     </div>
                     <div className="bg-background-alt/50 p-4 rounded-xl border border-border/6">
-                      <p className="text-foreground-muted">Texture Profile:</p>
+                      <p className="text-foreground-muted">{tClass("textureProfile")}</p>
                       <p className="text-sm font-bold text-primary mt-1">{tVar(`${liveVariety.name}.texture`)}</p>
-                      <p className="text-[10px] text-foreground-muted mt-0.5">Physical classification</p>
+                      <p className="text-[10px] text-foreground-muted mt-0.5">{tClass("physicalClass")}</p>
                     </div>
                     <div className="col-span-2 bg-background-alt/50 p-4 rounded-xl border border-border/6">
-                      <p className="text-foreground-muted">Description:</p>
+                      <p className="text-foreground-muted">{tClass("descLabel")}</p>
                       <p className="text-sm font-medium text-primary mt-1 leading-relaxed">{tVar(`${liveVariety.name}.description`)}</p>
                     </div>
                   </div>
@@ -1352,7 +1351,7 @@ export default function AIClassifierDemo() {
 
                   {/* Market source */}
                   <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 text-[11px] font-body text-primary leading-relaxed">
-                    <span className="font-bold">Market Source:</span>{" "}
+                    <span className="font-bold">{tClass("marketSourceLabel")}</span>{" "}
                     {tVar(`${liveVariety.name}.marketSource`)}. Pricing data from Karachi Dates Market Survey.
                   </div>
                 </div>
@@ -1370,7 +1369,7 @@ export default function AIClassifierDemo() {
                       Classification Report
                     </h3>
                     <p className="font-body text-[11px] text-foreground-muted mt-0.5">
-                      ResNet-50 Fold 2 — 98.7% validation accuracy
+                      {tClass("modelSpecs")}
                     </p>
                   </div>
                 </div>
@@ -1386,7 +1385,7 @@ export default function AIClassifierDemo() {
                     </h4>
                   </div>
                   <p className="font-body text-xs text-foreground-muted mt-1">
-                    Origin: {tVar(`${classifiedResult.name}.origin`)}
+                    {tClass("origin")}: {tVar(`${classifiedResult.name}.origin`)}
                   </p>
                 </div>
 
@@ -1396,17 +1395,17 @@ export default function AIClassifierDemo() {
                 {/* Specs Grid */}
                 <div className="grid grid-cols-2 gap-3 font-body text-xs">
                   <div className="bg-background-alt/50 p-4 rounded-xl border border-border/6">
-                    <p className="text-foreground-muted">Market Price Range:</p>
+                    <p className="text-foreground-muted">{tClass("priceRange")}</p>
                     <p className="text-sm font-bold text-accent mt-1">
                       {classifiedResult.priceRange}
                     </p>
                     <p className="text-[10px] text-foreground-muted mt-0.5">
-                      Avg: {classifiedResult.avgPrice}
+                      {tClass("avg")}: {classifiedResult.avgPrice}
                     </p>
                   </div>
 
                   <div className="bg-background-alt/50 p-4 rounded-xl border border-border/6">
-                    <p className="text-foreground-muted">Texture Profile:</p>
+                    <p className="text-foreground-muted">{tClass("textureProfile")}</p>
                     <p className="text-sm font-bold text-primary mt-1">
                       {tVar(`${classifiedResult.name}.texture`)}
                     </p>
@@ -1416,7 +1415,7 @@ export default function AIClassifierDemo() {
                   </div>
 
                   <div className="col-span-2 bg-background-alt/50 p-4 rounded-xl border border-border/6">
-                    <p className="text-foreground-muted">Description:</p>
+                    <p className="text-foreground-muted">{tClass("descLabel")}</p>
                     <p className="text-sm font-medium text-primary mt-1 leading-relaxed">
                       {tVar(`${classifiedResult.name}.description`)}
                     </p>
@@ -1428,7 +1427,7 @@ export default function AIClassifierDemo() {
 
                 {/* Market Source */}
                 <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 text-[11px] font-body text-primary leading-relaxed">
-                  <span className="font-bold">Market Source:</span>{" "}
+                  <span className="font-bold">{tClass("marketSourceLabel")}</span>{" "}
                   {tVar(`${classifiedResult.name}.marketSource`)}. Pricing data from Karachi
                   Dates Market Survey (Water Pump Dry Fruit Market & Empress
                   Market).
@@ -1441,7 +1440,7 @@ export default function AIClassifierDemo() {
               <div className="text-center py-10 flex flex-col items-center gap-3">
                 <AlertCircle className="h-8 w-8 text-accent" />
                 <p className="font-body text-sm text-foreground-muted">
-                  Variety identified but not found in database.
+                  {tClass("varietyNotFound")}
                 </p>
               </div>
             )}
