@@ -362,70 +362,33 @@ Wrap the page content with `LiveDemoLayout`:
 
 ---
 
-### Phase 5: Bounding Box Scaffold
+### Phase 5: Live Detection Overlay & Classification
 
-> Canvas overlay on the live camera feed in the right panel. Mock detection for demo purposes.
+> Adds a real-time bounding-box overlay onto the Live Demo camera feed, backed by a YOLO ONNX detector loaded in-browser via `onnxruntime-web`. Falls back to a mock box if the model is missing. Also adds a 500ms classification loop.
 
-#### [MODIFY] `LiveDemoPanel.tsx`
+#### [NEW] `scripts/copy-ort.mjs`
+Adds a Node script that copies the necessary single-threaded WASM files from `node_modules/onnxruntime-web/dist/` into `public/ort/`. Added to `package.json` as a `postinstall` script.
 
-Add a `<canvas>` element overlaid on the camera `<video>`:
-
-```tsx
-const canvasRef = useRef<HTMLCanvasElement>(null);
-
-// Mock bounding box drawing function (to be replaced with real model later)
-const drawBoundingBox = useCallback(() => {
-  const canvas = canvasRef.current;
-  const video = videoRef.current;
-  if (!canvas || !video || !video.videoWidth) return;
-
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  
-  // Mock bounding box — centered, covering ~60% of frame
-  const boxW = canvas.width * 0.6;
-  const boxH = canvas.height * 0.6;
-  const boxX = (canvas.width - boxW) / 2;
-  const boxY = (canvas.height - boxH) / 2;
-
-  ctx.strokeStyle = "#22c55e"; // green-500
-  ctx.lineWidth = 3;
-  ctx.setLineDash([8, 4]);
-  ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-  // Label
-  ctx.font = "bold 14px sans-serif";
-  ctx.fillStyle = "#22c55e";
-  ctx.fillRect(boxX, boxY - 24, 120, 24);
-  ctx.fillStyle = "#fff";
-  ctx.fillText("Date Detected", boxX + 6, boxY - 7);
-}, []);
-```
-
-**Timed classification interval logic** — sends a frame to the backend every N seconds:
-
-```typescript
-const CLASSIFY_INTERVAL_MS = 5000; // Classify every 5 seconds
-
-useEffect(() => {
-  if (!isLiveDemo) return;
-  
-  const interval = setInterval(() => {
-    // Capture current frame and send to classify API
-    captureAndClassify();
-  }, CLASSIFY_INTERVAL_MS);
-
-  return () => clearInterval(interval);
-}, [isLiveDemo]);
-```
+#### [NEW] `useDateDetector.ts`
+A custom hook that:
+- Lazily loads `onnxruntime-web` and `public/models/date-detector.onnx`.
+- Runs inference via a `requestAnimationFrame` loop on the video feed.
+- Uses a fallback mode (mock centered dashed green box at ~15fps) if the model file is not found.
 
 #### [MODIFY] `CameraFeed.tsx`
+Wraps the component with `React.forwardRef` to expose the `<video>` element, allowing the parent (`LiveDemoPanel`) to read frames for detection and cropping.
 
-Expose `videoRef` via a `forwardRef` pattern so the parent can access the video element for canvas overlay alignment.
+#### [MODIFY] `LiveDemoPanel.tsx`
+- Adds a full-bleed `<canvas>` overlaid on top of the `<video>` element.
+- The canvas draws the bounding boxes and their labels without triggering React re-renders.
+- Implements a 500ms `setInterval` loop that:
+  1. Crops the highest-confidence bounding box (or captures full frame).
+  2. Sends the image to `/api/classify`.
+  3. Uses a stability buffer: waits for 2 consecutive same-class predictions before committing to context (`liveResult`).
+
+#### [MODIFY] `LiveDemoLayout.tsx` & `AIClassifierDemo.tsx`
+- `LiveDemoLayout.tsx` extends context to include `liveResult` and `isLiveRetrying`.
+- `AIClassifierDemo.tsx` renders a new block displaying the live result (using the existing `NutritionTable` and `RecommendationBanner`) when `isLiveDemo && liveResult` are true.
 
 ---
 
