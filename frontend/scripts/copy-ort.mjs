@@ -24,6 +24,8 @@ const files = [
   "ort-wasm-simd-threaded.mjs",
   "ort-wasm-simd.mjs",
   "ort-wasm.mjs",
+  "ort-wasm-simd-threaded.jsep.wasm",
+  "ort-wasm-simd-threaded.jsep.mjs",
 ];
 
 let copied = 0;
