@@ -51,8 +51,6 @@ interface UseDateDetectorOptions {
   /** Plausible box aspect ratio (width / height) */
   minAspect?: number; // default 1.3
   maxAspect?: number; // default 12
-  /** Log output dims and top score once, to diagnose false positives */
-  debug?: boolean;
   /** Called with [] or exactly one box */
   onBoxes?: (boxes: DetectionBox[]) => void;
 }
@@ -258,7 +256,6 @@ export function useDateDetector({
   maxAreaFrac = 0.2,
   minAspect = 1.3,
   maxAspect = 12,
-  debug = false,
   onBoxes,
 }: UseDateDetectorOptions): UseDateDetectorReturn {
   const [modelReady, setModelReady] = useState(false);
@@ -268,12 +265,12 @@ export function useDateDetector({
   // Latest options live in a ref so the loop never restarts when they change
   const optsRef = useRef({
     confidenceThreshold, objectFit, dateClassIndex, minStableFrames, lingerMs,
-    minAreaFrac, maxAreaFrac, minAspect, maxAspect, debug, onBoxes,
+    minAreaFrac, maxAreaFrac, minAspect, maxAspect, onBoxes,
   });
   useEffect(() => {
     optsRef.current = {
       confidenceThreshold, objectFit, dateClassIndex, minStableFrames, lingerMs,
-      minAreaFrac, maxAreaFrac, minAspect, maxAspect, debug, onBoxes,
+      minAreaFrac, maxAreaFrac, minAspect, maxAspect, onBoxes,
     };
   });
 
@@ -290,7 +287,6 @@ export function useDateDetector({
     let shown = false;
     let lastShownAt = 0;
     let lastMsUpdate = 0;
-    let debugLogged = false;
 
     const publish = (box: DetectionBox | null) => {
       const o = optsRef.current;
@@ -398,14 +394,6 @@ export function useDateDetector({
           for (const b of raw) {
             if (!plausible(b, video.clientWidth, video.clientHeight, o)) continue;
             if (!top || b.confidence > top.confidence) top = b;
-          }
-
-          if (o.debug && !debugLogged) {
-            debugLogged = true;
-            console.log("[useDateDetector] output dims", out.dims, {
-              aboveThreshold: raw.length,
-              topConfidence: top?.confidence ?? null,
-            });
           }
 
           publish(top);

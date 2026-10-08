@@ -17,8 +17,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Bug, X, Download, Trash2, ChevronRight, ChevronDown } from "lucide-react";
-import { useDebugEntries, debugLog, isDebugEnabled } from "@/lib/liveDebug";
-import type { DebugEntry } from "@/lib/liveDebug";
+import { useDebugEntries, debugLog, isDebugEnabled } from "./liveDebug";
+import type { DebugEntry } from "./liveDebug";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers

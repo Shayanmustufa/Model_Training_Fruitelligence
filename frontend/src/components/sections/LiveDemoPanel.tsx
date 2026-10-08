@@ -20,8 +20,6 @@ import { useLiveDemo } from "../layout/LiveDemoLayout";
 import type { LiveClassifyResult } from "../layout/LiveDemoLayout";
 import CameraFeed from "./CameraFeed";
 import { useDateDetector, type DetectionBox } from "@/hooks/useDateDetector";
-import { debugLog } from "@/lib/liveDebug";
-import LiveDebugPanel from "./LiveDebugPanel";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Classification interval
@@ -241,49 +239,22 @@ export default function LiveDemoPanel() {
       const isBboxCrop = !isFallback && boxes.length > 0;
 
       // ── Encode: produce JPEG blob ─────────────────────────────────────────
-      const encodeStart = performance.now();
       let capturedFrame: CapturedFrame | null;
-      let capturedBox: DetectionBox | null = null;
       if (!isBboxCrop) {
         capturedFrame = await captureFullFrame(video);
       } else {
         capturedFrame = await cropBox(video, boxes[0], 0.1);
-        if (capturedFrame) {
-          capturedBox = boxes[0];
-        } else {
+        if (!capturedFrame) {
           capturedFrame = await captureFullFrame(video);
         }
       }
-      const encodeMs = performance.now() - encodeStart;
 
       if (!capturedFrame) return;
       const { blob } = capturedFrame;
 
-      // ── Log entry start ───────────────────────────────────────────────────
-      const entryId = debugLog.start({
-        source: capturedBox ? "bbox-crop" : "full-frame",
-        box: capturedBox
-          ? {
-              x: capturedBox.x1,
-              y: capturedBox.y1,
-              w: capturedBox.x2 - capturedBox.x1,
-              h: capturedBox.y2 - capturedBox.y1,
-            }
-          : null,
-        img: {
-          w: capturedFrame.width,
-          h: capturedFrame.height,
-          bytes: blob.size,
-          mime: blob.type || "image/jpeg",
-        },
-        encodeMs,
-      });
-
       busyRef.current = true;
       const controller = new AbortController();
       abortRef.current = controller;
-
-      const netStart = performance.now();
 
       try {
         const fd = new FormData();
@@ -293,36 +264,17 @@ export default function LiveDemoPanel() {
           method: "POST",
           body: fd,
           signal: controller.signal,
-          headers: entryId ? { "X-Request-Id": entryId } : undefined,
         });
 
-        const networkMs = performance.now() - netStart;
-
-        // Log HTTP status immediately (useful even on error)
-        debugLog.update(entryId, { httpStatus: res.status });
 
         if (!res.ok) throw new Error(`${res.status}`);
         const data: LiveClassifyResult = await res.json();
-
-        // Log ok result with timing
-        debugLog.update(entryId, {
-          status: "ok",
-          timing: { encodeMs, networkMs, totalMs: encodeMs + networkMs },
-          result: {
-            label: data.variety ?? "",
-            confidence: data.confidence ?? 0,
-            raw: data,
-          },
-        });
 
         // Skip if gate rejected the frame (not a date)
         if (data.is_date === false) {
           // Don't thrash — just skip this tick
           prevClassRef.current = null;
           consecutiveRef.current = 0;
-          debugLog.update(entryId, {
-            stability: { buffer: 0, committed: false },
-          });
           return;
         }
 
@@ -335,34 +287,13 @@ export default function LiveDemoPanel() {
             // Update label chip for the primary box
             const label = `${data.variety} · ${Math.round(data.confidence)}%`;
             labelOverridesRef.current.set(0, label);
-            debugLog.update(entryId, {
-              stability: { buffer: consecutiveRef.current, committed: true },
-            });
-          } else {
-            debugLog.update(entryId, {
-              stability: { buffer: consecutiveRef.current, committed: false },
-            });
           }
         } else {
           prevClassRef.current = data.variety ?? null;
           consecutiveRef.current = 1;
-          debugLog.update(entryId, {
-            stability: { buffer: 1, committed: false },
-          });
         }
       } catch (err: unknown) {
-        const networkMs = performance.now() - netStart;
         const isAbort = (err as Error)?.name === "AbortError";
-        debugLog.update(entryId, {
-          status: isAbort ? "aborted" : "error",
-          error: (err as Error)?.message ?? "Unknown error",
-          timing: {
-            encodeMs,
-            networkMs: isAbort ? null : networkMs,
-            totalMs: isAbort ? null : encodeMs + networkMs,
-          },
-          stability: { buffer: consecutiveRef.current, committed: false },
-        });
         if (!isAbort) {
           setIsLiveRetrying(true);
         }
@@ -379,13 +310,9 @@ export default function LiveDemoPanel() {
     };
   }, [isLiveDemo, setLiveResult, setIsLiveRetrying]);
 
-
   // ──────────────────────────────────────────────────────────────────────────
   return (
     <div className="relative w-full h-full bg-black overflow-hidden">
-
-      {/* ── Debug overlay toggle (bottom-left, z-40; panel portals to body) ── */}
-      <LiveDebugPanel />
 
       {/* ── Camera feed ──────────────────────────────────────────────────── */}
       <CameraFeed
