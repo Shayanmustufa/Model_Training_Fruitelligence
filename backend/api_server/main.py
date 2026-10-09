@@ -1,7 +1,7 @@
 """
 Agrovisoon — Multi-Classifier API
 FastAPI inference server supporting:
-  • Date Variety Classifier  — ResNet-50 Fold 2   (POST /classify)
+  • Date Variety Classifier  — MobileViT-S Fold 4 Stage 2   (POST /classify)
   • Fruit Classifier         — EfficientNet-B0     (POST /classify/fruits)
 
 Local:  uvicorn main:app --reload --port 8000
@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Dict, Any
 
 import torch
+import timm
 import torch.nn as nn
 from torchvision import models, transforms
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -41,6 +42,8 @@ log = logging.getLogger("classifier")
 # ---------------------------------------------------------------------------
 CLASS_NAMES = ["Ajwa", "Amber", "Kalmi", "Mabroom", "Mazafati", "Rabbi", "Sagai", "Zahedi"]
 NUM_CLASSES = len(CLASS_NAMES)
+DATE_MODEL_NAME = "mobilevit_s"
+DATE_CHECKPOINT_FILENAME = "mobilevit_fold4_stage2_best.pth"
 
 # Fruit classifier classes (EfficientNet-B0, 3-class)
 FRUIT_CLASS_NAMES = ["Apple", "Banana", "Guava"]
@@ -51,7 +54,7 @@ DATE_GATE_THRESHOLD  = 0.40   # P(date)  must exceed this to proceed to date cla
 FRUIT_GATE_THRESHOLD = 0.50   # P(fruit) must exceed this to proceed to fruit classifier
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB — client sends 224×224 JPEG; this caps fallbacks
 
-# Inference transform — must match training preprocessing exactly
+# Retain existing preprocessing; this checkpoint does not record its training transform.
 INFERENCE_TRANSFORM = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
@@ -68,7 +71,7 @@ def _local_checkpoint_path() -> Path | None:
     (works when running locally from the api_server/ directory).
     """
     here = Path(__file__).parent
-    candidate = here.parent / "ResNet50" / "Fold_2" / "resnet50_fold2_finetuned_best.pth"
+    candidate = here.parent / "Classifier" / DATE_CHECKPOINT_FILENAME
     if candidate.exists():
         log.info("Local checkpoint found: %s", candidate)
         return candidate
@@ -122,7 +125,7 @@ def resolve_checkpoint() -> Path:
     gdrive_id = os.getenv("GDRIVE_MODEL_ID")
     if gdrive_id:
         cache_dir = Path(os.getenv("MODEL_CACHE_DIR", "/tmp/agrovisoon_model"))
-        dest = cache_dir / "resnet50_fold2_finetuned_best.pth"
+        dest = cache_dir / DATE_CHECKPOINT_FILENAME
         if dest.exists():
             log.info("Using cached download: %s", dest)
             return dest
@@ -133,7 +136,7 @@ def resolve_checkpoint() -> Path:
     )
 
 # ---------------------------------------------------------------------------
-# MobileNetV4 Gate Resolution & Builder (ONNX-only — no timm / second PyTorch graph)
+# MobileNetV4 Gate Resolution & Builder (ONNX-only gate)
 # ---------------------------------------------------------------------------
 
 def _load_gate_threshold(gate_dir: Path) -> float:
@@ -211,43 +214,43 @@ def build_gate_model(onnx_path: Path | None) -> dict | None:
         return None
 
 # ---------------------------------------------------------------------------
-# Date Model builder (ResNet-50)
+# Date Model builder (MobileViT-S)
 # ---------------------------------------------------------------------------
 
+def _validate_date_checkpoint(checkpoint: Any) -> dict:
+    """Reject incompatible model metadata or reordered labels before loading weights."""
+    if not isinstance(checkpoint, dict) or not isinstance(checkpoint.get("model_state_dict"), dict):
+        raise ValueError("Date checkpoint must contain a model_state_dict mapping.")
+    for key in ("timm_model_name", "architecture"):
+        if checkpoint.get(key) != DATE_MODEL_NAME:
+            raise ValueError(
+                f"Date checkpoint {key} must be '{DATE_MODEL_NAME}'; got {checkpoint.get(key)!r}. "
+                "Point MODEL_PATH or GDRIVE_MODEL_ID to the MobileViT-S checkpoint."
+            )
+    if checkpoint.get("class_names") != CLASS_NAMES:
+        raise ValueError("Date checkpoint class_names must match the API's eight classes in order.")
+    return checkpoint["model_state_dict"]
+
+
 def build_model(checkpoint_path: Path, device: torch.device) -> nn.Module:
-    """
-    Reconstructs the exact ResNet-50 architecture used during training
-    and loads the saved weights.
-    """
-    model = models.resnet50(weights=None)
-
-    # Recreate the same Sequential FC head (Identity + Linear) as in training
-    in_features = model.fc.in_features
-    model.fc = nn.Sequential(
-        nn.Identity(),
-        nn.Linear(in_features, NUM_CLASSES),
-    )
-
+    """Reconstruct MobileViT-S and strictly load the fine-tuned eight-class checkpoint."""
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-    state_dict = checkpoint["model_state_dict"]
-    val_acc = checkpoint.get("val_accuracy", "N/A")
+    state_dict = _validate_date_checkpoint(checkpoint)
+    model = timm.create_model(DATE_MODEL_NAME, pretrained=False, num_classes=NUM_CLASSES)
+    val_acc = checkpoint.get("val_accuracy")
     epoch = checkpoint.get("epoch", "N/A")
     fold = checkpoint.get("fold", "?")
-    del checkpoint
-    gc.collect()
-
-    model.load_state_dict(state_dict)
-    del state_dict
+    model.load_state_dict(state_dict, strict=True)
+    del state_dict, checkpoint
     gc.collect()
 
     model.to(device)
     model.eval()
-
     log.info(
-        "Date classifier loaded — fold=%s epoch=%s val_accuracy=%.2f%%",
+        "MobileViT-S date classifier loaded - fold=%s epoch=%s val_accuracy=%s",
         fold,
         epoch,
-        val_acc if isinstance(val_acc, float) else 0.0,
+        f"{val_acc * 100:.2f}%" if isinstance(val_acc, (int, float)) else "N/A",
     )
     return model
 
@@ -381,7 +384,7 @@ async def lifespan(app: FastAPI):
     device = torch.device("cpu")
     log.info("Device: %s (torch threads=1)", device)
 
-    # ── 1. Date Variety Classifier (ResNet-50) ──────────────────────────────
+    # ── 1. Date Variety Classifier (MobileViT-S) ──────────────────────────────
     checkpoint_path = resolve_checkpoint()
     variety_model = build_model(checkpoint_path, device)
     app_state["model"] = variety_model
@@ -427,7 +430,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Agrovisoon Date Variety Classifier",
-    description="ResNet-50 Fold 2 — 8-class date variety classification",
+    description="MobileViT-S Fold 4 Stage 2 — 8-class date variety classification",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -591,7 +594,7 @@ async def classify(image: UploadFile = File(...)):
                 "non_date_reason": "The uploaded image does not appear to be a recognized date fruit (verified by MobileNetV4 gate).",
             }
 
-    # ── Stage 2: ResNet-50 Variety Classification ───────────────────────────
+    # ── Stage 2: MobileViT-S Variety Classification ───────────────────────────
     with torch.no_grad():
         outputs = model(tensor)
         probabilities = torch.softmax(outputs, dim=1).squeeze(0)

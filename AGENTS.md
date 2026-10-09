@@ -12,7 +12,7 @@ Agrovisoon/
 ├── backend/
 │   └── api_server/          # FastAPI inference server (Python 3.13)
 │       ├── main.py          # App entry-point; exposes /classify, /classify/fruits, /health
-│       ├── requirements.txt # Python dependencies (PyTorch CPU, ONNX Runtime, FastAPI)
+│       ├── requirements.txt # Python dependencies (PyTorch CPU, timm, ONNX Runtime, FastAPI)
 │       └── render.yaml      # Render.com deployment config
 ├── frontend/                # Next.js 16 + React 19 + Tailwind v4 web app
 │   ├── src/app/             # App Router pages & API routes
@@ -84,9 +84,11 @@ python -m uvicorn main:app --reload --port 8000
 | `http://localhost:8000/health` | Liveness check (returns `{"status":"ok"}`) |
 | `http://localhost:8000/docs` | Interactive Swagger UI |
 | `http://localhost:8000/redoc` | ReDoc API reference |
-| `http://localhost:8000/classify` | POST — date variety classifier (ResNet-50) |
+| `http://localhost:8000/classify` | POST — date variety classifier (MobileViT-S Fold 4 Stage 2) |
 | `http://localhost:8000/classify/fruits` | POST — fruit classifier (EfficientNet-B0) |
 
+> Date weights: `backend/Classifier/mobilevit_fold4_stage2_best.pth`. `MODEL_PATH` overrides this path; on Render, `GDRIVE_MODEL_ID` must refer to this MobileViT checkpoint.
+>
 > Model files are loaded from local disk on first startup; expect ~5-10 s before
 > the first request. The backend logs `Application startup complete.` when ready.
 
