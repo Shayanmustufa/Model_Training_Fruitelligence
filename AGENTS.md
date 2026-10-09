@@ -87,7 +87,8 @@ python -m uvicorn main:app --reload --port 8000
 | `http://localhost:8000/classify` | POST — date variety classifier (MobileViT-S Fold 4 Stage 2) |
 | `http://localhost:8000/classify/fruits` | POST — fruit classifier (EfficientNet-B0) |
 
-> Date weights: `backend/Classifier/mobilevit_fold4_stage2_best.pth`. `MODEL_PATH` overrides this path; on Render, `GDRIVE_MODEL_ID` must refer to this MobileViT checkpoint.
+> Date weights: `backend/Classifier/mobilevit_fold4_stage2_best.pth` are committed to Git. `MODEL_PATH` overrides this path; `GDRIVE_MODEL_ID` is an optional fallback if local weights are unavailable.
+> Render root directory: `backend`; build: `pip install -r api_server/requirements.txt`; start: `uvicorn main:app --app-dir api_server --host 0.0.0.0 --port $PORT --workers 1`.
 >
 > Model files are loaded from local disk on first startup; expect ~5-10 s before
 > the first request. The backend logs `Application startup complete.` when ready.
