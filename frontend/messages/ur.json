@@ -228,6 +228,10 @@
     "phase3M3": "زرعی انسپکٹرز کے لیے AI کلاسیفیکیشن SDK شائع کرنا۔"
   },
   "liveDemo": {
+    "initializationFallback": "ڈیٹیکٹر دستیاب نہیں — نمائشی خاکہ",
+    "inferenceFallback": "شناخت رک گئی — نمائشی خاکہ",
+    "dateLabel": "کھجور",
+    "liveCamera": "لائیو کیمرا",
     "offlineMock": "ڈیٹیکٹر آف لائن — فرضی اوورلے",
     "yoloFPS": "YOLO · {ms} ms",
     "exit": "لائیو ڈیمو بند کریں",

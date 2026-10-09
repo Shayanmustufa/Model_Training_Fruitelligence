@@ -22,6 +22,19 @@ import CameraFeed from "./CameraFeed";
 import { useDateDetector, type DetectionBox } from "@/hooks/useDateDetector";
 
 // ──────────────────────────────────────────────────────────────────────────────
+// Editable fruit-detector settings. Diagnostics never run in production.
+export const DATE_DETECTOR_SETTINGS = {
+  confidenceThreshold: 0.40,
+  minAreaFrac: 0.001,
+  maxAreaFrac: 0.80,
+  minAspect: 0.25,
+  maxAspect: 4,
+  minStableFrames: 2,
+  lingerMs: 600,
+  maxConsecutiveErrors: 3,
+  diagnostics: process.env.NODE_ENV === "development",
+};
+
 // Classification interval
 // ──────────────────────────────────────────────────────────────────────────────
 const CLASSIFY_INTERVAL_MS = 500;
@@ -63,7 +76,8 @@ function drawBoxes(
   videoRef: React.RefObject<HTMLVideoElement | null>,
   boxes: DetectionBox[],
   isFallback: boolean,
-  labelOverrides?: Map<number, string>
+  labelOverrides: Map<number, string> | undefined,
+  defaultLabel: string
 ) {
   const canvas = canvasRef.current;
   const video = videoRef.current;
@@ -86,13 +100,13 @@ function drawBoxes(
     ctx.setLineDash([8, 4]);
     ctx.strokeRect(bx, by, bw, bh);
     const label = labelOverrides?.get(0);
-    drawChip(ctx, bx, by, label ?? "date", "#22c55e");
+    drawChip(ctx, bx, by, label ?? defaultLabel, "#22c55e");
     return;
   }
 
   ctx.setLineDash([]);
   boxes.forEach((box, i) => {
-    const label = labelOverrides?.get(i) ?? "date";
+    const label = labelOverrides?.get(i) ?? defaultLabel;
     ctx.strokeStyle = "#22c55e";
     ctx.lineWidth = 2;
     ctx.strokeRect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1);
@@ -189,10 +203,11 @@ export default function LiveDemoPanel() {
   // ── Detection loop callback ───────────────────────────────────────────────
   const onBoxes = useCallback((boxes: DetectionBox[]) => {
     latestBoxesRef.current = boxes;
-    drawBoxes(canvasRef, videoRef, boxes, false, labelOverridesRef.current);
-  }, []);
+    drawBoxes(canvasRef, videoRef, boxes, usingFallbackRef.current, labelOverridesRef.current, t("dateLabel"));
+  }, [t]);
 
-  const { usingFallback, modelReady, detectionMs } = useDateDetector({
+  const { usingFallback, modelReady, detectionMs, errorReason } = useDateDetector({
+    ...DATE_DETECTOR_SETTINGS,
     videoRef,
     active: isLiveDemo,
     onBoxes,
@@ -207,21 +222,21 @@ export default function LiveDemoPanel() {
   useEffect(() => {
     if (!usingFallback || !isLiveDemo) return;
     const id = setInterval(() => {
-      drawBoxes(canvasRef, videoRef, [], true, labelOverridesRef.current);
+      drawBoxes(canvasRef, videoRef, [], true, labelOverridesRef.current, t("dateLabel"));
     }, 66);
     return () => clearInterval(id);
-  }, [usingFallback, isLiveDemo]);
+  }, [usingFallback, isLiveDemo, t]);
 
   // ── Canvas resize sync ────────────────────────────────────────────────────
   useEffect(() => {
     if (!isLiveDemo) return;
     const onResize = () => {
       const boxes = latestBoxesRef.current;
-      drawBoxes(canvasRef, videoRef, boxes, usingFallbackRef.current, labelOverridesRef.current);
+      drawBoxes(canvasRef, videoRef, boxes, usingFallbackRef.current, labelOverridesRef.current, t("dateLabel"));
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [isLiveDemo]);
+  }, [isLiveDemo, t]);
 
   // ── 500ms crop-classification loop ───────────────────────────────────────
   useEffect(() => {
@@ -336,7 +351,7 @@ export default function LiveDemoPanel() {
                      text-amber-300 text-[11px] font-medium whitespace-nowrap"
         >
           <AlertTriangle className="w-3 h-3 shrink-0" />
-          <span>{t("offlineMock")}</span>
+          <span>{t(errorReason === "inference" ? "inferenceFallback" : "initializationFallback")}</span>
         </div>
       )}
 
@@ -355,7 +370,7 @@ export default function LiveDemoPanel() {
       {/* ── Right-edge floating icon controls ────────────────────────────── */}
       <div className="absolute top-1/2 right-3 -translate-y-1/2 flex flex-col gap-3 z-30">
         <div
-          title="Live Camera"
+          title={t("liveCamera")}
           className="flex items-center justify-center w-10 h-10 rounded-xl bg-black/50 backdrop-blur-md border border-white/10 text-white/80 cursor-default"
         >
           <CameraIcon className="w-5 h-5" />

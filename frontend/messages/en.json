@@ -229,6 +229,10 @@
     "phase3M3": "Publishing AI classification SDK for third-party agricultural inspection agents."
   },
   "liveDemo": {
+    "initializationFallback": "Detector unavailable - mock overlay",
+    "inferenceFallback": "Detection stopped - mock overlay",
+    "dateLabel": "date",
+    "liveCamera": "Live camera",
     "offlineMock": "Detector offline — mock overlay",
     "yoloFPS": "YOLO · {ms} ms",
     "exit": "Exit Live Demo",
