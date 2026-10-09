@@ -8,7 +8,7 @@ services:
     plan: free
     envVars:
       - key: GDRIVE_MODEL_ID
-        sync: false          # Google Drive ID for mobilevit_fold4_stage2_best.pth (not the old ResNet weights)
+        sync: false          # Google Drive ID for mobilevit_fold4_stage2_best.pth
       - key: GDRIVE_GATE_ONNX_ID
         sync: false          # Optional if Gate/mobilenetv4_gate.onnx is in the repo clone
       - key: MODEL_CACHE_DIR

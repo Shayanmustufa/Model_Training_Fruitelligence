@@ -36,6 +36,9 @@ __pycache__/
 # The ONNX gate (9.5 MB) IS committed; only the heavy .pth files are excluded
 *.pth
 
+# Archived ResNet-50 experiments; excluded from deployment source
+_scratch/resnet50-archive/
+
 # Agentic UI Samples & Delegation Runners (now in _scratch/)
 _scratch/ui-samples/
 _scratch/agentic_orchestrator.py
