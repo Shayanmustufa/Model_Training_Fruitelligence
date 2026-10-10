@@ -1333,7 +1333,7 @@ export default function AIClassifierDemo() {
                     <div>
                       <h3 className="font-display font-bold text-lg text-primary">{tClass("liveResult")}</h3>
                       <p className="font-body text-[11px] text-foreground-muted mt-0.5">
-                        {tClass("liveModelUpdates", { ms: 500 })}{isLiveRetrying ? ` · ${tClass("retrying")}` : ""}
+                        {tClass("liveModelUpdates")}{isLiveRetrying ? ` · ${tClass("retrying")}` : ""}
                       </p>
                     </div>
                   </div>

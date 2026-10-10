@@ -327,7 +327,7 @@
     "scanProbabilities": "حساب احتمالات الأصناف...",
     "scanReport": "إعداد تقرير التصنيف ومؤشر الأسعار...",
     "scanRetry": "يبدأ تشغيل خادم النموذج — إعادة المحاولة ({attempt}/{total})...",
-    "liveModelUpdates": "MobileVit · تحديث كل {ms} مللي ثانية",
+    "liveModelUpdates": "MobileVit · تحديث تلقائي للنتائج",
     "liveResult": "نتيجة حية",
     "retrying": "إعادة المحاولة…",
     "backendRetrying": "الخادم يعيد المحاولة…",

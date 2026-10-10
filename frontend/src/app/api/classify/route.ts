@@ -45,6 +45,9 @@ export async function POST(req: NextRequest) {
       body: formData,
     });
 
+    const serverTiming = backendResponse.headers.get("Server-Timing");
+    const responseHeaders = serverTiming ? { "Server-Timing": serverTiming } : undefined;
+
     if (!backendResponse.ok) {
       const raw = await backendResponse.text();
       console.error("[/api/classify] Backend error:", backendResponse.status, raw);
@@ -61,12 +64,12 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json(
         { error: detail || `Inference server error (${backendResponse.status}).` },
-        { status: backendResponse.status }
+        { status: backendResponse.status, headers: responseHeaders }
       );
     }
 
     const data = await backendResponse.json();
-    return NextResponse.json(data);
+    return NextResponse.json(data, { headers: responseHeaders });
   } catch (err) {
     // Network error — backend is unreachable
     console.error("[/api/classify] Backend unreachable:", err);

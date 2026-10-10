@@ -328,7 +328,7 @@
     "scanProbabilities": "Computing softmax probabilities across classes...",
     "scanReport": "Compiling classification report & price index...",
     "scanRetry": "Model server is waking up — retrying ({attempt}/{total})...",
-    "liveModelUpdates": "MobileVit · updates every {ms} ms",
+    "liveModelUpdates": "MobileVit · updates automatically",
     "liveResult": "Live Result",
     "retrying": "retrying…",
     "backendRetrying": "Backend retrying…",

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test:detector": "node scripts/test-date-detector.cjs",
     "test:live-profile": "node scripts/test-live-profile-gate.cjs",
+    "test:live-classification": "node scripts/test-live-classification.cjs",
     "copy-ort": "node scripts/copy-ort.mjs",
     "postinstall": "node scripts/copy-ort.mjs",
     "i18n:check": "node ../scripts/check-i18n.mjs"

@@ -16,6 +16,7 @@ import os
 import json
 import datetime
 import logging
+from time import perf_counter
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, Any
@@ -25,7 +26,7 @@ import timm
 import torch.nn as nn
 from torchvision import models, transforms
 from PIL import Image, ImageOps, UnidentifiedImageError
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from profile_store import save_profile, load_profile
@@ -60,6 +61,34 @@ INFERENCE_TRANSFORM = transforms.Compose([
     transforms.ToTensor(),
     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
+
+
+def build_date_inference_transform() -> transforms.Compose:
+    """Configure only date classification; gate and fruit preprocessing stays fixed."""
+    raw_size = os.getenv("DATE_IMAGE_SIZE", "224")
+    try:
+        image_size = int(raw_size)
+    except ValueError as exc:
+        raise ValueError("DATE_IMAGE_SIZE must be an integer between 32 and 1024.") from exc
+    if not 32 <= image_size <= 1024:
+        raise ValueError("DATE_IMAGE_SIZE must be an integer between 32 and 1024.")
+    normalization = os.getenv("DATE_NORMALIZATION", "imagenet")
+    if normalization not in {"imagenet", "none"}:
+        raise ValueError("DATE_NORMALIZATION must be 'imagenet' or 'none'.")
+    steps = [transforms.Resize((image_size, image_size)), transforms.ToTensor()]
+    if normalization == "imagenet":
+        steps.append(transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]))
+    return transforms.Compose(steps)
+
+
+# Training preprocessing is unavailable; defaults preserve the existing behavior.
+DATE_INFERENCE_TRANSFORM = build_date_inference_transform()
+
+
+def _set_classification_timing(response: Response, preprocess_ms: float, gate_ms: float, classify_ms: float) -> None:
+    response.headers["Server-Timing"] = (
+        f"preprocess;dur={preprocess_ms:.3f}, gate;dur={gate_ms:.3f}, classify;dur={classify_ms:.3f}"
+    )
 
 # ---------------------------------------------------------------------------
 # Model resolution helpers
@@ -520,7 +549,7 @@ def is_date_image(
 
 
 @app.post("/classify")
-async def classify(image: UploadFile = File(...)):
+async def classify(response: Response, image: UploadFile = File(...)):
     """
     Classify an uploaded date image.
 
@@ -549,6 +578,7 @@ async def classify(image: UploadFile = File(...)):
             detail=f"Image too large ({len(content)} bytes). Maximum is {MAX_UPLOAD_BYTES} bytes.",
         )
 
+    preprocess_start = perf_counter()
     try:
         opened = Image.open(io.BytesIO(content))
         oriented = ImageOps.exif_transpose(opened)
@@ -562,9 +592,12 @@ async def classify(image: UploadFile = File(...)):
         del content
 
     # ── Preprocess ────────────────────────────────────────────────────────
-    tensor = INFERENCE_TRANSFORM(pil_image).unsqueeze(0).to(device)
+    gate_tensor = INFERENCE_TRANSFORM(pil_image).unsqueeze(0).to(device)
+    tensor = DATE_INFERENCE_TRANSFORM(pil_image).unsqueeze(0).to(device)
     pil_image.close()
     del pil_image
+    preprocess_ms = (perf_counter() - preprocess_start) * 1000
+    gate_ms = 0.0
 
     # ── Stage 1: MobileNetV4 Date Verification Gate (ONNX) ──────────────────
     gate_data = app_state.get("gate")
@@ -572,17 +605,20 @@ async def classify(image: UploadFile = File(...)):
     p_date = 1.0  # Default if gate is disabled
 
     if gate_data is not None and gate_data.get("type") == "onnx":
+        gate_start = perf_counter()
         gate_session = gate_data["model"]
         input_name = gate_data.get("input_name") or gate_session.get_inputs()[0].name
-        tensor_np = tensor.detach().cpu().numpy()
+        tensor_np = gate_tensor.detach().cpu().numpy()
         gate_out = gate_session.run(None, {input_name: tensor_np})[0][0]
         gate_logits = torch.from_numpy(gate_out.copy())
         gate_probs = torch.softmax(gate_logits, dim=0)
         p_date = float(gate_probs[1].item())
+        gate_ms = (perf_counter() - gate_start) * 1000
 
         # Early rejection if image fails gate verification
         if p_date < t_gate:
             log.info("Image rejected by Gate: P(Date)=%.4f < T_gate=%.4f", p_date, t_gate)
+            _set_classification_timing(response, preprocess_ms, gate_ms, 0.0)
             return {
                 "variety": None,
                 "confidence": 0.0,
@@ -595,6 +631,7 @@ async def classify(image: UploadFile = File(...)):
             }
 
     # ── Stage 2: MobileViT-S Variety Classification ───────────────────────────
+    classify_start = perf_counter()
     with torch.no_grad():
         outputs = model(tensor)
         probabilities = torch.softmax(outputs, dim=1).squeeze(0)
@@ -608,6 +645,8 @@ async def classify(image: UploadFile = File(...)):
         for name, prob in zip(CLASS_NAMES, probabilities)
     }
 
+    classify_ms = (perf_counter() - classify_start) * 1000
+    _set_classification_timing(response, preprocess_ms, gate_ms, classify_ms)
     return {
         "variety": predicted_class,
         "confidence": confidence_pct,

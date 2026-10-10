@@ -68,7 +68,7 @@ powershell -ExecutionPolicy Bypass -File .\dev.ps1
 | Port | **8000** |
 | Start command | `python -m uvicorn main:app --reload --port 8000` |
 | Env vars required | None for local dev (models are loaded from local paths) |
-| Optional Render env vars | `GDRIVE_MODEL_ID`, `GDRIVE_GATE_ONNX_ID`, `MODEL_CACHE_DIR` |
+| Optional Render env vars | `GDRIVE_MODEL_ID`, `GDRIVE_GATE_ONNX_ID`, `MODEL_CACHE_DIR`, `DATE_IMAGE_SIZE`, `DATE_NORMALIZATION` |
 
 **Manual start:**
 
@@ -89,6 +89,10 @@ python -m uvicorn main:app --reload --port 8000
 
 > Date weights: `backend/Classifier/mobilevit_fold4_stage2_best.pth` are committed to Git. `MODEL_PATH` overrides this path; `GDRIVE_MODEL_ID` is an optional fallback if local weights are unavailable.
 > Render root directory: `backend`; build: `pip install -r api_server/requirements.txt`; start: `uvicorn main:app --app-dir api_server --host 0.0.0.0 --port $PORT --workers 1`.
+>
+> Optional date classifier preprocessing: `DATE_IMAGE_SIZE` defaults to `224` (integer, 32-1024); `DATE_NORMALIZATION` defaults to `imagenet` (`imagenet` or `none`). These affect only date classification; date gate and fruit models retain 224x224 ImageNet preprocessing. Confirm settings against training before changing them.
+>
+> `/classify` includes `Server-Timing` metrics `preprocess`, `gate`, and `classify` in milliseconds; the Next.js `/api/classify` proxy forwards this header. Skipped inference stages report zero.
 >
 > Model files are loaded from local disk on first startup; expect ~5-10 s before
 > the first request. The backend logs `Application startup complete.` when ready.

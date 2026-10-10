@@ -327,7 +327,7 @@
     "scanProbabilities": "اقسام کے امکانات کا حساب ہو رہا ہے...",
     "scanReport": "شناختی رپورٹ اور قیمتیں تیار ہو رہی ہیں...",
     "scanRetry": "ماڈل سرور شروع ہو رہا ہے — دوبارہ کوشش ({attempt}/{total})...",
-    "liveModelUpdates": "MobileVit · ہر {ms} ملی سیکنڈ میں تازہ نتیجہ",
+    "liveModelUpdates": "MobileVit · نتائج خودکار طور پر تازہ ہوتے ہیں",
     "liveResult": "لائیو نتیجہ",
     "retrying": "دوبارہ کوشش کی جا رہی ہے…",
     "backendRetrying": "بیک اینڈ دوبارہ کوشش کر رہا ہے…",

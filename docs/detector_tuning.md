@@ -18,6 +18,36 @@ Edit `DATE_DETECTOR_SETTINGS` near the top of `frontend/src/components/sections/
 
 Run `npm run test:detector` from `frontend`. The harness runs the actual hook with mocked browser, React, and ONNX Runtime APIs, checking fruit shape filters, repeated-error fallback, error-count recovery, malformed outputs, initialization failures, and safe session release during cancellation. It does not verify camera quality or model accuracy.
 
+Run `npm run test:live-classification` to check centered cover crop geometry, single-owner encoding/request scheduling, stale response invalidation, class confirmation, timeout recovery, rejection handling, and detector fallback behavior.
+
+## Live classification settings
+
+Edit `LIVE_CLASSIFICATION_SETTINGS` in `frontend/src/lib/liveClassification.ts` (also exported from `LiveDemoPanel.tsx`).
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| minCaptureIntervalMs | 500 | Minimum spacing between capture starts. A slow request triggers the next capture immediately after completion. |
+| requestTimeoutMs | 10000 | Aborts a stalled classification request; encoding remains sequential. |
+| cropPadding | 0.1 | Pads the correctly mapped natural-resolution crop by 10% of its smaller side. |
+| jpegQuality | 0.85 | JPEG encoding quality. |
+| continuityIoU | 0.3 | Lower overlap between successive boxes resets the object generation. |
+| strongConfidence | 75 | Minimum confidence in percentage points for a one-response result. |
+| strongMargin | 20 | Minimum gap between the top two class probabilities for a one-response result. |
+| confirmationSamples | 2 | Consecutive matching responses required when the strong criteria are not met. |
+| diagnostics | development only | Logs encoding duration/bytes, request duration/Server-Timing, discard reasons, and confirmation decisions. |
+
+Detection loss, fallback transitions, large box jumps, and exiting Live Demo clear result/label/history and invalidate in-flight responses. A healthy detector without a box waits; full-frame classification runs only in detector fallback. Rejections and request failures clear the prior result and show retry status. Confidence remains internal.
+
+## Camera benchmark
+
+Before comparing, warm the backend and keep the same camera, lighting, box size, browser, and network. Enable development diagnostics and record at least ten switches in each direction between two date varieties. Time from placing the replacement fruit to the confirmed label; record encoding time, JPEG bytes, total request duration, Server-Timing inference duration, discarded responses, incorrect labels, and median/p95 switch latency. Repeat upright and close-up positions, temporary box loss, rapid replacement with IoU below 0.3, and exit/re-entry during a request. Confirm no old variety reappears and no healthy empty scene uploads. Repeat on the deployed frontend after deployment, using browser network timings when development logging is disabled. Compare against the previous deployment under the same conditions.
+
+Automated checks use deterministic mocks. Actual camera/model accuracy, remote switch latency, and the before/after Vercel benchmark require real camera footage and deployment; they have not been measured by these tests.
+
+Record confirmation delay separately: measure from the first accepted response proposing the replacement variety to the confirmed display. Strong predictions should have no additional confirmation wait; weaker predictions wait for a second matching response. Browser abort cancels the client request but may leave inference already running on the server.
+
+Local CPU smoke check on 2026-10-10: the committed MobileViT checkpoint produced eight finite class probabilities on three synthetic JPEG requests. With the gate disabled for this isolated check and one PyTorch thread, preprocessing took 22.3/19.3/36.5 ms and classification took 821.1/426.1/646.5 ms. These are local stage timings, not end-to-end camera, accuracy, or Render benchmarks.
+
 ## Manual validation
 
 1. Run the frontend locally, allow camera access, and enable Live Demo. In browser developer tools, enable Debug/Verbose console messages to see `[useDateDetector] Filters`.
