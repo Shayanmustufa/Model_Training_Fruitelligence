@@ -300,7 +300,9 @@ export default function LiveDemoPanel() {
             setLiveResult(data);
             setIsLiveRetrying(false);
             // Update label chip for the primary box
-            const label = `${data.variety} · ${Math.round(data.confidence)}%`;
+            // Confidence is retained in API data but hidden in the canvas chip.
+            // const label = `${data.variety} · ${Math.round(data.confidence)}%`;
+            const label = data.variety;
             labelOverridesRef.current.set(0, label);
           }
         } else {

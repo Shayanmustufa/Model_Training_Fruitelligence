@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { X, Globe, CheckCircle2, HeartPulse } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { UserProfile } from "@/lib/healthRecommendations";
@@ -70,6 +70,7 @@ interface HealthProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSaved: (profile: UserProfile) => void;
+  preserveSaveConfirmation?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -79,6 +80,7 @@ export default function HealthProfileModal({
   isOpen,
   onClose,
   onSaved,
+  preserveSaveConfirmation = false,
 }: HealthProfileModalProps) {
   const t = useTranslations("healthProfile");
   const [country, setCountry] = useState("");
@@ -92,6 +94,17 @@ export default function HealthProfileModal({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dismiss = () => {
+    if (preserveSaveConfirmation && closeTimerRef.current) return;
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = null;
+    onClose();
+  };
+  useEffect(() => () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+  }, [isOpen]);
 
   // ── Load existing profile on open ─────────────────────────────────────────
   useEffect(() => {
@@ -149,7 +162,8 @@ export default function HealthProfileModal({
 
       setSaved(true);
       onSaved({ exists: true, country, ...conditions } as UserProfile);
-      setTimeout(() => {
+      closeTimerRef.current = setTimeout(() => {
+        closeTimerRef.current = null;
         onClose();
         setSaved(false);
       }, 1200);
@@ -166,7 +180,7 @@ export default function HealthProfileModal({
     /* Backdrop */
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-foreground/40 backdrop-blur-sm overflow-y-auto"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) dismiss(); }}
     >
       {/* Modal panel */}
       <div className="relative w-full max-w-lg bg-surface rounded-3xl shadow-xl border border-border/10 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
@@ -183,7 +197,8 @@ export default function HealthProfileModal({
             </div>
           </div>
           <button
-            onClick={onClose}
+            onClick={dismiss}
+            disabled={preserveSaveConfirmation && (saving || saved)}
             className="p-2 rounded-xl text-foreground-muted hover:text-foreground hover:bg-background-alt/60 transition-colors cursor-pointer"
             aria-label="Close"
           >
@@ -300,7 +315,8 @@ export default function HealthProfileModal({
             <div className="flex gap-3 pt-2 shrink-0">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={dismiss}
+                disabled={preserveSaveConfirmation && (saving || saved)}
                 className="flex-1 btn-secondary py-3 rounded-xl font-body text-sm cursor-pointer"
               >
                 {t("btnCancel")}

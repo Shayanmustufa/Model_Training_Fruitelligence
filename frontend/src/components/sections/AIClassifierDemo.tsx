@@ -634,13 +634,33 @@ export default function AIClassifierDemo() {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isNonDate, setIsNonDate] = useState<boolean>(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [preserveLiveConfirmation, setPreserveLiveConfirmation] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [showProfileWarning, setShowProfileWarning] = useState(false);
   const [recommendation, setRecommendation] = useState<MultiRecommendationResult | null>(null);
   const [backendStatus, markBackendReady] = useBackendStatus();
+  const pendingLiveEntryRef = useRef(false);
+  const savedLiveProfileRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const { isLiveDemo, setIsLiveDemo, capturedImage, setCapturedImage, liveResult, isLiveRetrying } = useLiveDemo();
+
+  const handleLiveToggle = () => {
+    if (isLiveDemo) { setIsLiveDemo(false); return; }
+    if (userProfile?.exists) { setIsLiveDemo(true); return; }
+    pendingLiveEntryRef.current = true;
+    savedLiveProfileRef.current = false;
+    setPreserveLiveConfirmation(true);
+    setProfileModalOpen(true);
+  };
+  const handleProfileClose = () => {
+    const startLive = pendingLiveEntryRef.current && savedLiveProfileRef.current;
+    pendingLiveEntryRef.current = false;
+    savedLiveProfileRef.current = false;
+    setPreserveLiveConfirmation(false);
+    setProfileModalOpen(false);
+    if (startLive) setIsLiveDemo(true);
+  };
 
   // ── Profile on mount (persistence commented out as requested) ───────────
   // const LS_KEY = "fruitelligence_health_profile";
@@ -796,11 +816,11 @@ export default function AIClassifierDemo() {
     setRecommendation(null);
 
     const steps = [
-      { text: "Initializing image pre-processing pipeline...", delay: 200 },
-      { text: "Running MobileNetV4 Date Verification Gate...", delay: 600 },
-      { text: "Running ResNet-50 Variety Classifier...", delay: 1400 },
-      { text: "Computing softmax probabilities across classes...", delay: 2000 },
-      { text: "Compiling classification report & price index...", delay: 2600 },
+      { text: tClass("scanPreprocess"), delay: 200 },
+      { text: tClass("scanGate"), delay: 600 },
+      { text: tClass("scanVariety"), delay: 1400 },
+      { text: tClass("scanProbabilities"), delay: 2000 },
+      { text: tClass("scanReport"), delay: 2600 },
     ];
 
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -827,7 +847,7 @@ export default function AIClassifierDemo() {
           // Stop the scripted steps so they don't overwrite the retry message
           timers.forEach(clearTimeout);
           setScanStep(
-            `Model server is waking up — retrying (${attempt}/${CLASSIFY_MAX_ATTEMPTS})...`
+            tClass("scanRetry", { attempt, total: CLASSIFY_MAX_ATTEMPTS })
           );
         });
       } catch {
@@ -897,8 +917,10 @@ export default function AIClassifierDemo() {
       {/* Health Profile Modal */}
       <HealthProfileModal
         isOpen={profileModalOpen && !scanning}
-        onClose={() => setProfileModalOpen(false)}
+        preserveSaveConfirmation={preserveLiveConfirmation}
+        onClose={handleProfileClose}
         onSaved={(profile) => {
+          savedLiveProfileRef.current = pendingLiveEntryRef.current;
           setUserProfile(profile);
           setShowProfileWarning(false);
           if (classifiedResult) {
@@ -919,7 +941,7 @@ export default function AIClassifierDemo() {
             </h2>
             <button
               type="button"
-              onClick={() => setIsLiveDemo(!isLiveDemo)}
+              onClick={handleLiveToggle}
               className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/20 bg-primary/5 text-primary font-body text-sm font-semibold hover:bg-primary/10 transition-all cursor-pointer"
             >
               <Monitor className="h-4 w-4" />
@@ -927,7 +949,7 @@ export default function AIClassifierDemo() {
             </button>
           </div>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            {tClass("descriptionPart1", { accuracy: "98.7%" })}
+            {tClass("descriptionPart1", { accuracy: "94.4%" })}
             {tClass("descriptionPart2")}
           </p>
         </div>
@@ -1311,7 +1333,7 @@ export default function AIClassifierDemo() {
                     <div>
                       <h3 className="font-display font-bold text-lg text-primary">{tClass("liveResult")}</h3>
                       <p className="font-body text-[11px] text-foreground-muted mt-0.5">
-                        ResNet-50 · updates every 500 ms{isLiveRetrying ? " · retrying…" : ""}
+                        {tClass("liveModelUpdates", { ms: 500 })}{isLiveRetrying ? ` · ${tClass("retrying")}` : ""}
                       </p>
                     </div>
                   </div>
@@ -1321,7 +1343,8 @@ export default function AIClassifierDemo() {
                     <p className="font-body text-[10px] text-accent font-bold uppercase tracking-wider">{tClass("identified")}</p>
                     <h4 className="font-display font-bold text-2xl text-primary mt-1">{liveVariety.name}</h4>
                     <p className="font-body text-xs text-foreground-muted mt-1">
-                      {tClass("origin")}: {tVar(`${liveVariety.name}.origin`)} &nbsp;·&nbsp; {tClass("confidence")}: {Math.round(liveResult.confidence)}%
+                      {tClass("origin")}: {tVar(`${liveVariety.name}.origin`)}
+                      {/* &nbsp;·&nbsp; {tClass("confidence")}: {Math.round(liveResult.confidence)}% */}
                     </p>
                   </div>
 
