@@ -2,7 +2,7 @@
 Agrovisoon — Multi-Classifier API
 FastAPI inference server supporting:
   • Date Variety Classifier  — MobileViT-S Fold 4 Stage 2   (POST /classify)
-  • Fruit Classifier         — EfficientNet-B0     (POST /classify/fruits)
+  • Fruit Classifier         — EfficientNet-B0 gate + EfficientNetV2-B0 quality     (POST /classify/fruits)
 
 Local:  uvicorn main:app --reload --port 8000
 Render: auto-started via Procfile
@@ -16,6 +16,8 @@ import os
 import json
 import datetime
 import logging
+import numpy as np
+import onnxruntime as ort
 from time import perf_counter
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -46,9 +48,11 @@ NUM_CLASSES = len(CLASS_NAMES)
 DATE_MODEL_NAME = "mobilevit_s"
 DATE_CHECKPOINT_FILENAME = "mobilevit_fold4_stage2_best.pth"
 
-# Fruit classifier classes (EfficientNet-B0, 3-class)
+# Fruit identity classes and quality labels from the supplied nine-class export.
 FRUIT_CLASS_NAMES = ["Apple", "Banana", "Guava"]
-FRUIT_NUM_CLASSES = len(FRUIT_CLASS_NAMES)
+FRUIT_QUALITY_NAMES = ["A_grade", "B_grade", "Rotten"]
+FRUIT_QUALITY_MODEL_FILENAME = "fruit_quality_efficientnetv2_b0.onnx"
+FRUIT_QUALITY_LABELS_FILENAME = "fruit_quality_class_names.json"
 
 # Gate thresholds
 DATE_GATE_THRESHOLD  = 0.40   # P(date)  must exceed this to proceed to date classifier
@@ -311,31 +315,16 @@ def resolve_fruit_gate_checkpoint() -> Path | None:
     return None
 
 
-def resolve_fruit_classifier_checkpoint() -> Path | None:
-    """
-    Resolves the fruit classifier checkpoint (efficientnet_b0_finetuned_best.pth).
-    Priority: FRUIT_CLASSIFIER_PATH env → backend/FruitModels/efficientnet_b0_finetuned_best.pth
-    """
-    env_path = os.getenv("FRUIT_CLASSIFIER_PATH")
-    if env_path:
-        p = Path(env_path)
-        if p.exists():
-            log.info("Using FRUIT_CLASSIFIER_PATH env override: %s", p)
-            return p
-        log.warning("FRUIT_CLASSIFIER_PATH set to '%s' but file not found.", env_path)
-
-    here = Path(__file__).parent
-    local = here.parent / "FruitModels" / "efficientnet_b0_finetuned_best.pth"
-    if local.exists():
-        log.info("Local fruit classifier found: %s", local)
-        return local
-
-    log.warning("Fruit classifier checkpoint not found. /classify/fruits endpoint will be unavailable.")
-    return None
+def resolve_fruit_quality_model() -> Path:
+    """Resolve the bundled nine-class ONNX artifact."""
+    path = Path(__file__).parent.parent / "FruitModels" / FRUIT_QUALITY_MODEL_FILENAME
+    if not path.is_file():
+        raise FileNotFoundError(f"Fruit quality model not found: {path}")
+    return path
 
 
 # ---------------------------------------------------------------------------
-# Fruit Model builders (EfficientNet-B0)
+# Fruit gate and quality-model builders
 # ---------------------------------------------------------------------------
 
 def build_fruit_gate_model(checkpoint_path: Path | None, device: torch.device) -> nn.Module | None:
@@ -367,37 +356,49 @@ def build_fruit_gate_model(checkpoint_path: Path | None, device: torch.device) -
     return model
 
 
-def build_fruit_classifier_model(checkpoint_path: Path | None, device: torch.device) -> nn.Module | None:
-    """
-    EfficientNet-B0 with a 3-class head (Apple / Banana / Guava).
-    """
-    if checkpoint_path is None:
-        log.warning("No fruit classifier checkpoint available.")
-        return None
+def build_fruit_quality_model(model_path: Path) -> dict:
+    """Load the converted EfficientNetV2-B0 with its ordered class contract."""
+    label_path = model_path.parent / FRUIT_QUALITY_LABELS_FILENAME
+    labels = json.loads(label_path.read_text(encoding="utf-8"))
+    expected = [f"{fruit}__{grade}" for fruit in FRUIT_CLASS_NAMES for grade in FRUIT_QUALITY_NAMES]
+    if labels != expected:
+        raise ValueError("Fruit quality class order does not match the nine-class model contract.")
+    session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+    inputs, outputs = session.get_inputs(), session.get_outputs()
+    if len(inputs) != 1 or inputs[0].shape != [1, 224, 224, 3] or inputs[0].type != "tensor(float)":
+        raise ValueError("Fruit quality model must accept float32 NHWC [1,224,224,3].")
+    if len(outputs) != 1 or outputs[0].shape != [1, 9]:
+        raise ValueError("Fruit quality model must produce nine probabilities.")
+    log.info("Fruit quality classifier loaded from %s", model_path)
+    return {"session": session, "input_name": inputs[0].name}
 
-    model = models.efficientnet_b0(weights=None)
-    model.classifier[1] = nn.Linear(model.classifier[1].in_features, FRUIT_NUM_CLASSES)
 
-    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-    state_dict = checkpoint.get("model_state_dict", checkpoint)
-    epoch = checkpoint.get("epoch", "N/A") if isinstance(checkpoint, dict) else "N/A"
-    val_acc = checkpoint.get("best_val_accuracy", checkpoint.get("val_accuracy", "N/A")) if isinstance(checkpoint, dict) else "N/A"
-    del checkpoint
-    gc.collect()
+def summarize_fruit_quality(output: np.ndarray) -> tuple[str, float, dict, dict]:
+    """Aggregate joint class probabilities into fruit identity and conditional quality."""
+    scores = np.asarray(output, dtype=np.float64)
+    if scores.shape != (1, 9) or not np.isfinite(scores).all() or (scores < 0).any():
+        raise ValueError("Invalid fruit quality model output.")
+    total = float(scores.sum())
+    if not 0.99 <= total <= 1.01:
+        raise ValueError("Fruit quality model output is not a probability distribution.")
+    matrix = scores.reshape(3, 3) / total
+    fruit_scores = matrix.sum(axis=1)
+    fruit_idx = int(np.argmax(fruit_scores))
+    fruit = FRUIT_CLASS_NAMES[fruit_idx]
+    identity_score = float(fruit_scores[fruit_idx])
+    quality_scores = matrix[fruit_idx] / identity_score
+    quality_idx = int(np.argmax(quality_scores))
+    quality = {
+        "label": FRUIT_QUALITY_NAMES[quality_idx],
+        "confidence": round(float(quality_scores[quality_idx]) * 100, 2),
+        "all_probabilities": {
+            label: round(float(quality_scores[idx]) * 100, 2)
+            for idx, label in enumerate(FRUIT_QUALITY_NAMES)
+        },
+    }
+    all_fruits = {name: round(float(fruit_scores[idx]) * 100, 2) for idx, name in enumerate(FRUIT_CLASS_NAMES)}
+    return fruit, round(identity_score * 100, 2), all_fruits, quality
 
-    model.load_state_dict(state_dict)
-    del state_dict
-    gc.collect()
-
-    model.to(device)
-    model.eval()
-    log.info(
-        "Fruit classifier loaded — epoch=%s best_val_accuracy=%s classes=%s",
-        epoch,
-        val_acc,
-        FRUIT_CLASS_NAMES,
-    )
-    return model
 
 # ---------------------------------------------------------------------------
 # App state
@@ -431,22 +432,22 @@ async def lifespan(app: FastAPI):
     app_state["fruit_gate"] = fruit_gate_model
     app_state["t_fruit_gate"] = FRUIT_GATE_THRESHOLD
 
-    # ── 4. Fruit Variety Classifier (EfficientNet-B0, 3-class) ────────────
-    fruit_clf_path = resolve_fruit_classifier_checkpoint()
-    fruit_clf_model = build_fruit_classifier_model(fruit_clf_path, device)
+    # ── 4. Fruit identity and quality classifier (EfficientNetV2-B0, 9-class) ────────────
+    fruit_clf_path = resolve_fruit_quality_model()
+    fruit_clf_model = build_fruit_quality_model(fruit_clf_path)
     app_state["fruit_model"] = fruit_clf_model
     app_state["fruit_classes"] = FRUIT_CLASS_NAMES
 
     gate_status = "onnx" if gate_data is not None else "missing"
     fruit_gate_status = "pytorch" if fruit_gate_model is not None else "missing"
-    fruit_clf_status = "pytorch" if fruit_clf_model is not None else "missing"
+    fruit_clf_status = "onnx" if fruit_clf_model is not None else "missing"
     log.info(
         "Date classifier ready — gate=%s threshold=%.4f, serving %d classes: %s",
         gate_status, t_gate, NUM_CLASSES, CLASS_NAMES,
     )
     log.info(
         "Fruit classifier ready — gate=%s threshold=%.4f, classifier=%s, serving %d classes: %s",
-        fruit_gate_status, FRUIT_GATE_THRESHOLD, fruit_clf_status, FRUIT_NUM_CLASSES, FRUIT_CLASS_NAMES,
+        fruit_gate_status, FRUIT_GATE_THRESHOLD, fruit_clf_status, len(FRUIT_CLASS_NAMES), FRUIT_CLASS_NAMES,
     )
     yield
     app_state.clear()
@@ -670,8 +671,8 @@ async def classify_fruits(image: UploadFile = File(...)):
 
     Stage 1 — EfficientNet-B0 binary gate (sigmoid):
         Rejects images with P(fruit) < FRUIT_GATE_THRESHOLD (0.50).
-    Stage 2 — EfficientNet-B0 3-class classifier:
-        Identifies the fruit variety: Apple | Banana | Guava.
+    Stage 2 — EfficientNetV2-B0 nine-class classifier:
+        Identifies Apple, Banana, or Guava and predicts A_grade, B_grade, or Rotten.
 
     Returns:
         {
@@ -685,14 +686,13 @@ async def classify_fruits(image: UploadFile = File(...)):
             "non_fruit_reason": null
         }
     """
-    fruit_model: nn.Module | None = app_state.get("fruit_model")
+    fruit_model: dict | None = app_state.get("fruit_model")
     device: torch.device = app_state.get("device")
-    fruit_classes: list = app_state.get("fruit_classes", FRUIT_CLASS_NAMES)
 
     if fruit_model is None:
         raise HTTPException(
             status_code=503,
-            detail="Fruit classifier model not loaded. Ensure FruitModels checkpoints are present.",
+            detail="Fruit classifier model not loaded.",
         )
 
     # ── Read and validate image ────────────────────────────────────────────
@@ -719,6 +719,7 @@ async def classify_fruits(image: UploadFile = File(...)):
 
     # ── Preprocess ────────────────────────────────────────────────────────
     tensor = INFERENCE_TRANSFORM(pil_image).unsqueeze(0).to(device)
+    quality_input = np.asarray(pil_image.resize((224, 224), Image.Resampling.BILINEAR), dtype=np.float32)[None, ...]
     pil_image.close()
     del pil_image
 
@@ -742,25 +743,20 @@ async def classify_fruits(image: UploadFile = File(...)):
                 "confidence": 0.0,
                 "all_probabilities": None,
                 "is_fruit": False,
+                "quality": None,
                 "p_gate": round(p_fruit * 100, 2),
                 "t_gate": round(t_fruit_gate * 100, 2),
                 "message": "Please upload a valid fruit image (Apple, Banana, or Guava).",
                 "non_fruit_reason": "The uploaded image does not appear to be a recognized fruit (verified by EfficientNet-B0 gate).",
             }
 
-    # ── Stage 2: EfficientNet-B0 Fruit Variety Classification ──────────────
-    with torch.no_grad():
-        outputs = fruit_model(tensor)
-        probabilities = torch.softmax(outputs, dim=1).squeeze(0)
-
-    confidence_val, predicted_idx = probabilities.max(dim=0)
-    predicted_class = fruit_classes[predicted_idx.item()]
-    confidence_pct = round(confidence_val.item() * 100, 2)
-
-    all_probs = {
-        name: round(prob.item() * 100, 2)
-        for name, prob in zip(fruit_classes, probabilities)
-    }
+    # ── Stage 2: EfficientNetV2-B0 Fruit and Quality Classification ──────────────
+    try:
+        output = fruit_model["session"].run(None, {fruit_model["input_name"]: quality_input})[0]
+        predicted_class, confidence_pct, all_probs, quality = summarize_fruit_quality(output)
+    except Exception as exc:
+        log.exception("Fruit quality inference failed")
+        raise HTTPException(status_code=503, detail="Fruit classifier is temporarily unavailable.") from exc
 
     log.info(
         "Fruit classified: %s (%.2f%%) | P(fruit)=%.4f",
@@ -772,6 +768,7 @@ async def classify_fruits(image: UploadFile = File(...)):
         "confidence": confidence_pct,
         "all_probabilities": all_probs,
         "is_fruit": True,
+        "quality": quality,
         "p_gate": round(p_fruit * 100, 2),
         "t_gate": round(t_fruit_gate * 100, 2),
         "message": f"Successfully identified {predicted_class}.",

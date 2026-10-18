@@ -28,6 +28,17 @@ class CaptureClassifier:
         return torch.zeros((1, self.classes))
 
 
+class CaptureFruitSession:
+    def __init__(self):
+        self.inputs = []
+
+    def run(self, output_names, inputs):
+        self.inputs.append(inputs['input_0'].copy())
+        scores = np.full((1, 9), 0.01, dtype=np.float32)
+        scores[0, 0] = 0.92
+        return [scores]
+
+
 class CaptureGate:
     def __init__(self, accepted=True):
         self.accepted = accepted
@@ -56,11 +67,11 @@ class PreprocessingTests(unittest.TestCase):
 class ClassificationTimingTests(unittest.IsolatedAsyncioTestCase):
     async def test_custom_date_transform_keeps_gate_and_fruit_unchanged(self):
         classifier = CaptureClassifier(8)
-        fruit = CaptureClassifier(3)
+        fruit = CaptureFruitSession()
         gate = CaptureGate()
         with patch.dict(os.environ, {'DATE_IMAGE_SIZE': '256', 'DATE_NORMALIZATION': 'none'}):
             custom = main.build_date_inference_transform()
-        state = {'model': classifier, 'device': torch.device('cpu'), 'gate': {'type': 'onnx', 'model': gate, 'input_name': 'image'}, 't_gate': 0.4, 'fruit_model': fruit, 'fruit_gate': None}
+        state = {'model': classifier, 'device': torch.device('cpu'), 'gate': {'type': 'onnx', 'model': gate, 'input_name': 'image'}, 't_gate': 0.4, 'fruit_model': {'session': fruit, 'input_name': 'input_0'}, 'fruit_gate': None}
         response = Response()
         with patch.dict(main.app_state, state, clear=True), patch.object(main, 'DATE_INFERENCE_TRANSFORM', custom):
             result = await main.classify(response=response, image=image_upload())
@@ -70,7 +81,8 @@ class ClassificationTimingTests(unittest.IsolatedAsyncioTestCase):
         self.assertAlmostEqual(classifier.inputs[0][0, 0, 0, 0].item(), 128 / 255)
         expected = main.INFERENCE_TRANSFORM(Image.new('RGB', (40, 30), (128, 64, 32))).unsqueeze(0)
         torch.testing.assert_close(torch.from_numpy(gate.inputs[0]), expected)
-        torch.testing.assert_close(fruit.inputs[0], expected)
+        self.assertEqual(fruit.inputs[0].shape, (1, 224, 224, 3))
+        np.testing.assert_allclose(fruit.inputs[0][0, 0, 0], [128, 64, 32])
         metrics = response.headers['Server-Timing'].split(', ')
         self.assertEqual([metric.split(';')[0] for metric in metrics], ['preprocess', 'gate', 'classify'])
         self.assertTrue(all(float(metric.split('=')[1]) >= 0 for metric in metrics))
