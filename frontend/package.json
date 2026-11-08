@@ -13,13 +13,16 @@
     "copy-ort": "node scripts/copy-ort.mjs",
     "postinstall": "node scripts/copy-ort.mjs",
     "i18n:check": "node ../scripts/check-i18n.mjs",
-    "db:auth-schema": "auth generate --config ./scripts/auth-schema.config.ts --output ./src/lib/db/auth-schema.ts --yes",
+    "db:auth-schema": "auth generate --config ./scripts/auth-schema.config.ts --output ./src/lib/db/auth-schema.ts --yes && node scripts/fix-auth-id-defaults.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:permissions": "tsx scripts/db-permissions.ts",
     "db:check": "tsx scripts/db-check.ts",
     "db:seed": "tsx scripts/db-seed.ts",
-    "test:db": "tsx scripts/test-db-schema.ts"
+    "test:db": "tsx scripts/test-db-schema.ts",
+    "test:auth": "tsx scripts/test-auth-access.ts",
+    "test:auth-routes": "tsx scripts/test-auth-routes.ts",
+    "admin:create": "tsx scripts/admin-create.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.18",
@@ -31,8 +34,10 @@
     "lucide-react": "^0.474.0",
     "next": "16.2.11",
     "next-intl": "^4.14.9",
+    "nodemailer": "10.4.0",
     "onnxruntime-web": "^1.20.1",
     "pg": "8.23.1",
+    "qrcode": "1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "server-only": "0.0.1"
@@ -42,6 +47,7 @@
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "auth": "1.7.18",

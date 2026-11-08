@@ -1,0 +1,24 @@
+import { getAuth } from "@/lib/auth/server";
+import { PRIVATE_HEADERS, stripSessionSecrets } from "@/lib/auth/http";
+
+export const dynamic = "force-dynamic";
+
+async function handle(request: Request) {
+  try {
+    if (request.method === "POST" && Number(request.headers.get("content-length") || 0) > 16_384) {
+      return Response.json({ code: "REQUEST_TOO_LARGE" }, { status: 413, headers: PRIVATE_HEADERS });
+    }
+    const response = await getAuth().handler(request);
+    const headers = new Headers(response.headers);
+    headers.set("Cache-Control", PRIVATE_HEADERS["Cache-Control"]);
+    headers.set("Vary", "Cookie");
+    if (!headers.get("content-type")?.includes("application/json")) return new Response(response.body, { status: response.status, headers });
+    const body = await response.json();
+    headers.delete("content-length");
+    return new Response(JSON.stringify(stripSessionSecrets(body)), { status: response.status, headers });
+  } catch {
+    return Response.json({ code: "AUTH_UNAVAILABLE" }, { status: 503, headers: PRIVATE_HEADERS });
+  }
+}
+
+export { handle as GET, handle as POST };

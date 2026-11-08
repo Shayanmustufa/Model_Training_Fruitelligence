@@ -13,8 +13,20 @@ import Roadmap from "@/components/sections/Roadmap";
 import Footer from "@/components/layout/Footer";
 import LiveDemoLayout from "@/components/layout/LiveDemoLayout";
 import LiveDemoPanel from "@/components/sections/LiveDemoPanel";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { requirePublicAccess } from "@/lib/auth/access";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+export default async function Home() {
+  const access = await requirePublicAccess(await headers());
+  if (!access.allowed) {
+    if (access.reason === "login") redirect("/login?next=/");
+    if (access.reason === "consent") redirect("/account#storage");
+    const t = await getTranslations("auth");
+    return <main className="mx-auto max-w-xl p-8" role="alert">{t("errors.network")}</main>;
+  }
   return (
     <LiveDemoLayout rightPanel={<LiveDemoPanel />}>
       {/* Navigation Header */}

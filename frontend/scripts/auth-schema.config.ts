@@ -14,6 +14,13 @@ export const auth = betterAuth({
   database: drizzleAdapter(drizzle(new Pool()), { provider: "pg" }),
   emailAndPassword: { enabled: true, requireEmailVerification: true },
   rateLimit: { enabled: true, storage: "database" },
-  session: { expiresIn: 60 * 60 * 8, disableSessionRefresh: true },
+  session: {
+    expiresIn: 60 * 60 * 8,
+    disableSessionRefresh: true,
+    additionalFields: {
+      adminMfaVerifiedAt: { type: "date", required: false, input: false },
+      adminLastSeenAt: { type: "date", required: false, input: false },
+    },
+  },
   plugins: [twoFactor()],
 });

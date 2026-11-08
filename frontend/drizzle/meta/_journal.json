@@ -15,6 +15,27 @@
       "when": 1794142689151,
       "tag": "0001_initialize_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794144826275,
+      "tag": "0002_unique_killer_shrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794176490992,
+      "tag": "0003_wakeful_silvermane",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794176556641,
+      "tag": "0004_brainy_runaways",
+      "breakpoints": true
     }
   ]
 }

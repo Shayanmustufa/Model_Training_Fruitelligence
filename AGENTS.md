@@ -124,6 +124,10 @@ npm run dev
 | `DATABASE_URL` | Pooled Neon URL as restricted `fyp_runtime` | Required only for database operations; server-only |
 | `DIRECT_DATABASE_URL` | Direct Neon owner URL | Local migration/setup scripts only; never Vercel app runtime |
 | `APP_DATABASE_ENV` | `development` | Required by development database scripts |
+| `BETTER_AUTH_URL` | `http://localhost:3000` | Required; full FYP origin for cookies and email links |
+| `BETTER_AUTH_SECRET` | Random 32+ character secret | Required for auth sessions |
+| `GMAIL_SMTP_USER` | `fruitelligence@gmail.com` | Sender for verification and reset email |
+| `GMAIL_SMTP_APP_PASSWORD` | Gmail App Password | Needed before public signup and reset email; see Phase 8 to-do |
 
 > `.env.local` is git-ignored. Copy `.env.local.example` and fill in values before starting.
 

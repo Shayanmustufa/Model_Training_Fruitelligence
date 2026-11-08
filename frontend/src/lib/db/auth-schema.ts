@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
-  id: text("id").primaryKey(),
+  id: text("id").default(sql`gen_random_uuid()::text`).primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
@@ -26,7 +26,7 @@ export const user = pgTable("user", {
 export const session = pgTable(
   "session",
   {
-    id: text("id").primaryKey(),
+    id: text("id").default(sql`gen_random_uuid()::text`).primaryKey(),
     expiresAt: timestamp("expires_at").notNull(),
     token: text("token").notNull().unique(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -38,6 +38,8 @@ export const session = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    adminMfaVerifiedAt: timestamp("admin_mfa_verified_at"),
+    adminLastSeenAt: timestamp("admin_last_seen_at"),
   },
   (table) => [index("session_userId_idx").on(table.userId)],
 );
@@ -45,7 +47,7 @@ export const session = pgTable(
 export const account = pgTable(
   "account",
   {
-    id: text("id").primaryKey(),
+    id: text("id").default(sql`gen_random_uuid()::text`).primaryKey(),
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
     userId: text("user_id")
@@ -69,7 +71,7 @@ export const account = pgTable(
 export const verification = pgTable(
   "verification",
   {
-    id: text("id").primaryKey(),
+    id: text("id").default(sql`gen_random_uuid()::text`).primaryKey(),
     identifier: text("identifier").notNull(),
     value: text("value").notNull(),
     expiresAt: timestamp("expires_at").notNull(),
@@ -85,7 +87,7 @@ export const verification = pgTable(
 export const twoFactor = pgTable(
   "two_factor",
   {
-    id: text("id").primaryKey(),
+    id: text("id").default(sql`gen_random_uuid()::text`).primaryKey(),
     secret: text("secret").notNull(),
     backupCodes: text("backup_codes").notNull(),
     userId: text("user_id")
@@ -102,7 +104,7 @@ export const twoFactor = pgTable(
 );
 
 export const rateLimit = pgTable("rate_limit", {
-  id: text("id").primaryKey(),
+  id: text("id").default(sql`gen_random_uuid()::text`).primaryKey(),
   key: text("key").notNull().unique(),
   count: integer("count").notNull(),
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),

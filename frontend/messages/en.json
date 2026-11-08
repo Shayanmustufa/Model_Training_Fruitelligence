@@ -498,5 +498,163 @@
   },
   "video": {
     "unsupported": "Your browser does not support the video tag."
+  },
+  "auth": {
+    "brand": "Fruitelligence",
+    "backHome": "Back to site",
+    "working": "Please wait…",
+    "name": "Name",
+    "email": "Email address",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHelp": "Use 12–128 characters. Choose a unique password.",
+    "storageAgreement": "I agree to storage of my questionnaire answers and scan history under the health and history policy (version health-history-v1).",
+    "privacyLink": "Read the storage policy.",
+    "forgotLink": "Forgot password?",
+    "registerLink": "Create an account",
+    "loginLink": "Sign in",
+    "visitorLogin": "Visitor sign in",
+    "resendLink": "Resend verification email",
+    "accountLink": "My account",
+    "signOut": "Sign out",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "resetSent": "If an account exists for this email, a password-reset link has been sent. Check your inbox and spam folder.",
+    "resetComplete": "Your password has been reset. You can now sign in.",
+    "verificationSent": "If this address needs verification, an email has been sent. Check your inbox and spam folder.",
+    "login": {
+      "title": "Sign in",
+      "description": "Access your Fruitelligence account and manage your storage preferences.",
+      "submit": "Sign in"
+    },
+    "register": {
+      "title": "Create your account",
+      "description": "Start with your details and storage consent. Complete your health questionnaire when you use the classifier.",
+      "submit": "Create account"
+    },
+    "adminLogin": {
+      "title": "Administrator sign in",
+      "description": "Use your provisioned administrator account. An authenticator code is required to open the portal.",
+      "submit": "Continue securely"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "description": "Enter your account email to request a password-reset link.",
+      "submit": "Send reset link"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "Use a password you do not use for other accounts.",
+      "submit": "Save new password"
+    },
+    "verify": {
+      "title": "Verify your email",
+      "description": "Open the verification link in your inbox to finish setting up your account. Enter your email below to request a fresh link.",
+      "submit": "Send verification email"
+    },
+    "errors": {
+      "credentials": "The email or password is incorrect. Please try again.",
+      "unverified": "Verify your email address before signing in. You can request a new verification email below.",
+      "exists": "We could not create this account. Try signing in or resetting your password.",
+      "password": "Use a password between 12 and 128 characters.",
+      "token": "This link is invalid or has expired. Request a fresh link.",
+      "code": "This code is invalid or has expired. Try the latest code from your authenticator.",
+      "rateLimit": "Too many attempts. Please wait before trying again.",
+      "consent": "Storage consent is required to create or use an account.",
+      "forbidden": "This account cannot perform this action. Contact your administrator.",
+      "generic": "We could not complete this request. Please try again.",
+      "network": "We could not connect. Check your connection and try again."
+    },
+    "account": {
+      "title": "My account",
+      "description": "Your identity, storage preferences, and account controls.",
+      "identity": "Account details",
+      "verified": "Email verified",
+      "unverified": "Email verification required",
+      "storageTitle": "Health and scan storage",
+      "storageDescription": "Your consent covers questionnaire answers and scan history. Stored health and scan records expire after 180 days of inactivity once collection is enabled. You can withdraw consent at any time.",
+      "consentActive": "Storage consent is active.",
+      "consentInactive": "Storage consent is inactive. Renew consent to use account-linked classification.",
+      "withdraw": "Withdraw storage consent",
+      "renew": "Renew storage consent",
+      "renewed": "Storage consent has been renewed.",
+      "withdrawn": "Storage consent has been withdrawn and stored health and scan records have been erased.",
+      "nextTitle": "Fruit classification",
+      "nextDescription": "Open the classifier to complete your health questionnaire and explore fruit predictions.",
+      "continue": "Open classifier",
+      "deleteTitle": "Delete account",
+      "deleteDescription": "Permanently remove your account and its health and scan records. Newsletter subscriptions are managed separately.",
+      "delete": "Delete my account",
+      "deleteConfirmTitle": "Confirm account deletion",
+      "withdrawConfirmTitle": "Confirm consent withdrawal",
+      "deleteConfirm": "This permanently deletes your account and associated records. Enter your password to confirm.",
+      "withdrawConfirm": "This erases stored questionnaire answers and scan history. Account-linked classification remains unavailable until you renew consent. Enter your password to confirm."
+    },
+    "adminHome": {
+      "title": "Administration",
+      "description": "Administrator access is protected by email, password, and authenticator verification.",
+      "settingsDescription": "Control whether visitors need a verified account and storage consent to use the site.",
+      "openSettings": "Manage visitor access",
+      "comingLater": "Visitor lists, scan reports, exports, and dashboard analytics will be added in Phase 10."
+    },
+    "settings": {
+      "title": "Access settings",
+      "description": "Manage access to the public site and classification API.",
+      "requireLogin": "Require visitor login",
+      "accessDescription": "When enabled, visitors must sign in with a verified email and active storage consent. Administrator sign in remains available.",
+      "enabled": "Login is required. Guests must register or sign in.",
+      "disabled": "Guest access is available. Visitor login is optional.",
+      "saved": "Access settings saved.",
+      "confirmTitle": "Require visitor login?",
+      "confirmDescription": "Guests will need to register or sign in before using the homepage or classifier. Verified email and current storage consent are required. Your administrator access remains available.",
+      "confirmEnable": "Require login"
+    },
+    "mfa": {
+      "enrollTitle": "Set up your authenticator",
+      "verifyTitle": "Verify your sign in",
+      "enrollDescription": "Protect administrator access with a time-based code from your authenticator app.",
+      "verifyDescription": "Enter the current six-digit code from your authenticator app, or use a recovery code.",
+      "startSetup": "Set up authenticator",
+      "scanTitle": "Connect your authenticator app",
+      "scanDescription": "Scan this QR code using an authenticator app. Keep the setup key private.",
+      "qrAlt": "Private authenticator enrollment QR code",
+      "manualSetup": "Enter a setup key instead",
+      "setupKey": "Authenticator setup key",
+      "code": "Six-digit authenticator code",
+      "backupCode": "Recovery code",
+      "verify": "Verify code",
+      "useAuthenticator": "Use authenticator code",
+      "useBackup": "Use a recovery code",
+      "recoveryTitle": "Save your recovery codes",
+      "recoveryDescription": "Save these codes in a secure place outside this browser. Each code works once if you lose your authenticator. They will disappear when you leave this screen.",
+      "copyCodes": "Copy recovery codes",
+      "copied": "Recovery codes copied. Save them somewhere secure.",
+      "copyFailed": "Copy was unavailable. Save the recovery codes manually.",
+      "savedCodes": "I have saved my recovery codes in a secure place.",
+      "finish": "Continue to account",
+      "noTrustedDevice": "For administrator security, this device will not skip authenticator verification on future sign ins."
+    },
+    "policy": {
+      "title": "Account and storage policy",
+      "version": "Health and history consent version: health-history-v1",
+      "accountTitle": "Account information",
+      "accountDescription": "We store your name, email address, secured credentials, and session information to provide account access. Administrators use an additional authenticator factor.",
+      "healthTitle": "Questionnaire and scan history",
+      "healthDescription": "Consent permits storage of questionnaire answers, your chosen country and language, and completed scan predictions. Health and scan collection is introduced in the next implementation phase. Registration does not require health answers.",
+      "retentionTitle": "180-day inactivity period",
+      "retentionDescription": "Once collection is enabled, stored visitor health records and scan history expire after 180 days without activity. Your account remains until you delete it; a return after expiry requires fresh storage consent.",
+      "controlTitle": "Your controls",
+      "controlDescription": "Withdraw storage consent from your account to erase stored health and scan records, or delete your account. Account-linked classification requires current consent. Guest access depends on the administrator's access setting.",
+      "newsletterTitle": "Newsletter subscriptions",
+      "newsletterDescription": "Newsletter consent and subscriptions are separate from account health storage. Deleting an account or withdrawing health storage consent does not unsubscribe you from the newsletter.",
+      "imagesTitle": "Images and camera frames",
+      "imagesDescription": "This database does not store uploaded images, camera frames, or image filenames. Images are sent to the inference service to generate a prediction."
+    }
+  },
+  "authEmail": {
+    "verificationSubject": "Verify your Fruitelligence email",
+    "verificationBody": "Verify your Fruitelligence email address by opening this link: {url}",
+    "resetSubject": "Reset your Fruitelligence password",
+    "resetBody": "Reset your Fruitelligence password by opening this link: {url}. Ignore this email if you did not request a reset."
   }
 }
