@@ -7,7 +7,7 @@ import { AccessError, ADMIN_IDLE_SECONDS, ADMIN_SESSION_SECONDS, STORAGE_POLICY_
 
 export type PublicAccess = { allowed: true } | { allowed: false; reason: "login" | "consent" | "unavailable" };
 
-export function createAccessGuards({ db, getAuth, now = () => new Date() }: { db: AuthDatabase; getAuth: () => Auth; now?: () => Date }) {
+export function createAccessGuards({ db, getAuth, now = () => new Date(), adminMfaRequired = false }: { db: AuthDatabase; getAuth: () => Auth; now?: () => Date; adminMfaRequired?: boolean }) {
   async function getCurrentAccount(headers: Headers): Promise<CurrentAccount | null> {
     try {
       const account = await getAuth().api.getSession({ headers, query: { disableCookieCache: true } });
@@ -17,7 +17,7 @@ export function createAccessGuards({ db, getAuth, now = () => new Date() }: { db
       if (!stored) return null;
       const [membership] = await db.select().from(adminAccounts).where(eq(adminAccounts.userId, account.user.id)).limit(1);
       const expired = stored.createdAt.getTime() <= timestamp.getTime() - ADMIN_SESSION_SECONDS * 1000 || stored.expiresAt <= timestamp;
-      const idle = membership && stored.adminMfaVerifiedAt && (!stored.adminLastSeenAt || stored.adminLastSeenAt.getTime() <= timestamp.getTime() - ADMIN_IDLE_SECONDS * 1000);
+      const idle = membership && (!stored.adminLastSeenAt || stored.adminLastSeenAt.getTime() <= timestamp.getTime() - ADMIN_IDLE_SECONDS * 1000);
       if (expired || idle) {
         await db.delete(sessions).where(and(eq(sessions.id, stored.id), eq(sessions.userId, account.user.id)));
         return null;
@@ -38,7 +38,8 @@ export function createAccessGuards({ db, getAuth, now = () => new Date() }: { db
       if (!admin || !account.user.emailVerified) throw new AccessError("ADMIN_FORBIDDEN");
       const [stored] = await db.select().from(sessions).where(and(eq(sessions.id, account.session.id), eq(sessions.userId, account.user.id))).limit(1);
       if (!stored) throw new AccessError("UNAUTHENTICATED");
-      if (!stored.adminMfaVerifiedAt || !stored.adminLastSeenAt || !account.user.twoFactorEnabled) throw new AccessError("MFA_REQUIRED");
+      if (!stored.adminLastSeenAt) throw new AccessError("UNAUTHENTICATED");
+      if (adminMfaRequired && (!stored.adminMfaVerifiedAt || !("twoFactorEnabled" in account.user && account.user.twoFactorEnabled === true))) throw new AccessError("MFA_REQUIRED");
       const timestamp = now();
       // One conditional UPDATE verifies role, current MFA configuration, session
       // age and prior idle deadline while touching only an authorized session.
@@ -46,9 +47,11 @@ export function createAccessGuards({ db, getAuth, now = () => new Date() }: { db
         eq(sessions.id, account.session.id), eq(sessions.userId, account.user.id),
         gt(sessions.expiresAt, timestamp),
         gt(sessions.createdAt, new Date(timestamp.getTime() - ADMIN_SESSION_SECONDS * 1000)),
-        isNotNull(sessions.adminMfaVerifiedAt),
+        adminMfaRequired ? isNotNull(sessions.adminMfaVerifiedAt) : undefined,
         gt(sessions.adminLastSeenAt, new Date(timestamp.getTime() - ADMIN_IDLE_SECONDS * 1000)),
-        sql`exists (select 1 from ${adminAccounts} a join ${users} u on u.id = a.user_id join ${twoFactor} f on f.user_id = u.id where a.user_id = ${sessions.userId} and a.enabled = true and u.email_verified = true and u.two_factor_enabled = true and f.verified = true)`,
+        adminMfaRequired
+          ? sql`exists (select 1 from ${adminAccounts} a join ${users} u on u.id = a.user_id join ${twoFactor} f on f.user_id = u.id where a.user_id = ${sessions.userId} and a.enabled = true and u.email_verified = true and u.two_factor_enabled = true and f.verified = true)`
+          : sql`exists (select 1 from ${adminAccounts} a join ${users} u on u.id = a.user_id where a.user_id = ${sessions.userId} and a.enabled = true and u.email_verified = true)`,
       )).returning({ id: sessions.id });
       if (!authorized) {
         await db.delete(sessions).where(and(eq(sessions.id, account.session.id), or(

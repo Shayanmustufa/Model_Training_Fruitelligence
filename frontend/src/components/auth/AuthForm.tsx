@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth/client";
 import { errorKey, FormStatus, inputClass, SubmitButton } from "./form-ui";
 
 export type AuthFormMode = "login" | "register" | "admin-login" | "forgot" | "reset" | "verify";
-export default function AuthForm({ mode, token, returnTo = "/account", initialError }: { mode: AuthFormMode; token?: string; returnTo?: "/" | "/account"; initialError?: string }) {
+export default function AuthForm({ mode, token, returnTo = "/account", initialError, adminMfaRequired = false }: { mode: AuthFormMode; token?: string; returnTo?: "/" | "/account"; initialError?: string; adminMfaRequired?: boolean }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const router = useRouter();
@@ -62,7 +62,7 @@ export default function AuthForm({ mode, token, returnTo = "/account", initialEr
   return (
     <section>
       <h1 className="font-display text-3xl leading-tight font-semibold text-primary sm:text-4xl">{t(`${title}.title`)}</h1>
-      <p className="mt-4 text-base leading-relaxed text-foreground-muted">{t(`${title}.description`)}</p>
+      <p className="mt-4 text-base leading-relaxed text-foreground-muted">{t(mode === "admin-login" && adminMfaRequired ? "adminLogin.descriptionMfa" : `${title}.description`)}</p>
       <div className="mt-8 rounded-xl bg-white p-6 sm:p-8">
         <form onSubmit={submit} className="space-y-5" aria-busy={busy}>
           <FormStatus error={error} success={success} />

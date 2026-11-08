@@ -69,7 +69,7 @@ type AnswerChoice = "yes" | "no" | "not_sure";
 interface HealthProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSaved: (profile: UserProfile) => void;
+  onSaved: (profile: UserProfile & { saved?: boolean }) => void;
   preserveSaveConfirmation?: boolean;
 }
 
@@ -84,16 +84,20 @@ export default function HealthProfileModal({
 }: HealthProfileModalProps) {
   const t = useTranslations("healthProfile");
   const [country, setCountry] = useState("");
-  const [answers, setAnswers] = useState<Record<string, AnswerChoice>>({
-    diabetes: "no",
-    hypertension: "no",
-    anemia: "no",
-    constipation: "no",
-    weight_management: "no",
+  const [answers, setAnswers] = useState<Record<string, AnswerChoice | null>>({
+    diabetes: null,
+    hypertension: null,
+    anemia: null,
+    constipation: null,
+    weight_management: null,
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [savePersisted, setSavePersisted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [storageConsent, setStorageConsent] = useState(false);
+  const [isAccount, setIsAccount] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismiss = () => {
@@ -112,9 +116,22 @@ export default function HealthProfileModal({
 
     const loadProfile = async () => {
       setSaved(false);
+      setSaveError(false);
       setLoading(true);
       try {
-        // Form starts blank by default
+        const response = await fetch("/api/profile", { cache: "no-store" });
+        if (!response.ok) return;
+        const profile = await response.json();
+        setIsAccount(profile.account === true);
+        setStorageConsent(profile.saved === true);
+        if (profile.exists && profile.raw_answers) {
+          setCountry(profile.country ?? "");
+          setAnswers((previous) => Object.fromEntries(
+            Object.keys(previous).map((key) => [key, profile.raw_answers[key] ?? null]),
+          ) as Record<string, AnswerChoice | null>);
+        }
+      } catch {
+        setSaveError(true);
       } finally {
         setLoading(false);
       }
@@ -132,6 +149,7 @@ export default function HealthProfileModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setSaveError(false);
     try {
       // Both "no" and "not_sure" resolve to boolean false internally
       const conditions = {
@@ -142,33 +160,29 @@ export default function HealthProfileModal({
         weight_management: answers.weight_management === "yes",
       };
 
-      /*
       const payload = {
         country,
-        ...conditions,
         raw_answers: answers,
+        storage_consent: isAccount || storageConsent,
       };
-
-      // 1. Save to localStorage immediately (instant, works offline)
-      localStorage.setItem(LS_KEY, JSON.stringify(payload));
-
-      // 2. Sync to backend in background (best-effort, non-blocking)
-      fetch("/api/profile", {
+      const response = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      }).catch(() => { });
-      */
+      });
+      if (!response.ok) throw new Error("PROFILE_SAVE_FAILED");
+      const result = await response.json();
 
       setSaved(true);
-      onSaved({ exists: true, country, ...conditions } as UserProfile);
+      setSavePersisted(result.saved === true);
+      onSaved({ exists: true, country, ...conditions, saved: result.saved === true });
       closeTimerRef.current = setTimeout(() => {
         closeTimerRef.current = null;
         onClose();
         setSaved(false);
       }, 1200);
     } catch {
-      // Handle any submission error gracefully
+      setSaveError(true);
     } finally {
       setSaving(false);
     }
@@ -225,7 +239,7 @@ export default function HealthProfileModal({
 
               <div className="flex flex-col gap-3 mt-1">
                 {QUESTIONS.map(({ key, titleKey, textKey, hintKey }) => {
-                  const currentAnswer = answers[key] ?? "no";
+                  const currentAnswer = answers[key];
                   const isYes = currentAnswer === "yes";
 
                   return (
@@ -311,6 +325,20 @@ export default function HealthProfileModal({
               </select>
             </div>
 
+            {!isAccount && (
+              <label className="flex items-start gap-3 rounded-xl bg-primary/5 p-3 font-body text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  checked={storageConsent}
+                  onChange={(event) => setStorageConsent(event.target.checked)}
+                  className="mt-1 accent-primary"
+                />
+                <span>{t("guestStorageConsent")}</span>
+              </label>
+            )}
+            {!isAccount && <p className="font-body text-xs text-foreground-muted">{t("guestSessionOnly")}</p>}
+            {saveError && <p role="alert" className="font-body text-sm text-red-700">{t("saveError")}</p>}
+
             {/* Footer actions */}
             <div className="flex gap-3 pt-2 shrink-0">
               <button
@@ -331,7 +359,7 @@ export default function HealthProfileModal({
                 {saved ? (
                   <>
                     <CheckCircle2 className="h-4 w-4" />
-                    {t("btnSaved")}
+                    {t(savePersisted ? "btnSaved" : "btnSessionReady")}
                   </>
                 ) : saving ? (
                   t("btnSaving")

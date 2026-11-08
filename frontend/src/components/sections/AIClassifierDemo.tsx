@@ -630,12 +630,14 @@ export default function AIClassifierDemo() {
   const [confidence, setConfidence] = useState<number | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [inputMode, setInputMode] = useState<InputMode>("upload");
+  const [selectedCaptureMode, setSelectedCaptureMode] = useState<"upload" | "camera">("upload");
   const [error, setError] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isNonDate, setIsNonDate] = useState<boolean>(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [preserveLiveConfirmation, setPreserveLiveConfirmation] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [scanStorageEnabled, setScanStorageEnabled] = useState(false);
   const [showProfileWarning, setShowProfileWarning] = useState(false);
   const [recommendation, setRecommendation] = useState<MultiRecommendationResult | null>(null);
   const [backendStatus, markBackendReady] = useBackendStatus();
@@ -700,12 +702,26 @@ export default function AIClassifierDemo() {
 
   // ── File handling ────────────────────────────────────────────────────────
 
+  useEffect(() => {
+    let active = true;
+    fetch("/api/profile", { cache: "no-store" })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((profile) => {
+        if (!active || !profile?.exists) return;
+        setUserProfile(profile as UserProfile);
+        setScanStorageEnabled(profile.saved === true);
+      })
+      .catch(() => { /* The questionnaire remains available when the network is offline. */ });
+    return () => { active = false; };
+  }, []);
+
   const handleFile = useCallback((file: File) => {
     if (!file.type.startsWith("image/")) {
       setValidationError("Please select a valid image file (JPG, PNG, or WebP).");
       return;
     }
     setRawFile(file);
+    setSelectedCaptureMode("upload");
     setFileName(file.name);
     setScanCompleted(false);
     setClassifiedResult(null);
@@ -723,6 +739,7 @@ export default function AIClassifierDemo() {
     setUploadedImage(url);
     const file = new File([blob], "live-capture.jpg", { type: "image/jpeg" });
     setRawFile(file);
+    setSelectedCaptureMode("camera");
     setFileName("Live Capture");
     setScanCompleted(false);
     setClassifiedResult(null);
@@ -839,6 +856,10 @@ export default function AIClassifierDemo() {
 
     const form = new FormData();
     form.append("image", inferenceBlob, inferenceName);
+    // Keep the same ID through network retries so a successful scan is counted once.
+    form.append("request_id", crypto.randomUUID());
+    form.append("capture_mode", selectedCaptureMode);
+    form.append("storage_consent", String(scanStorageEnabled));
 
     try {
       let res: Response;
@@ -922,6 +943,7 @@ export default function AIClassifierDemo() {
         onSaved={(profile) => {
           savedLiveProfileRef.current = pendingLiveEntryRef.current;
           setUserProfile(profile);
+          setScanStorageEnabled(profile.saved === true);
           setShowProfileWarning(false);
           if (classifiedResult) {
             const rec = getRecommendations(classifiedResult.name, profile);

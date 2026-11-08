@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requirePublicAccess } from "@/lib/auth/access";
 import { getTranslations } from "next-intl/server";
+import { recordScan } from "@/lib/collection/service";
+import { CollectionError, scanMetadata } from "@/lib/collection/validation";
 
 /**
  * POST /api/classify
@@ -43,6 +45,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  let metadata: ReturnType<typeof scanMetadata>;
+  try { metadata = scanMetadata(formData); }
+  catch (error) {
+    if (error instanceof CollectionError) return NextResponse.json({ code: error.code }, { status: error.status });
+    return NextResponse.json({ code: "INVALID_SCAN_METADATA" }, { status: 400 });
+  }
+  const inferenceForm = new FormData();
+  inferenceForm.append("image", imageEntry, imageEntry instanceof File ? imageEntry.name : "image");
+
   const classifyApiUrl =
     process.env.CLASSIFY_API_URL?.replace(/\/$/, "") ?? "http://localhost:8000";
 
@@ -50,11 +61,12 @@ export async function POST(req: NextRequest) {
   try {
     const backendResponse = await fetch(`${classifyApiUrl}/classify`, {
       method: "POST",
-      body: formData,
+      body: inferenceForm,
     });
 
     const serverTiming = backendResponse.headers.get("Server-Timing");
-    const responseHeaders = serverTiming ? { "Server-Timing": serverTiming } : undefined;
+    const responseHeaders = new Headers();
+    if (serverTiming) responseHeaders.set("Server-Timing", serverTiming);
 
     if (!backendResponse.ok) {
       const raw = await backendResponse.text();
@@ -77,6 +89,18 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await backendResponse.json();
+    if (metadata) {
+      try {
+        const recorded = await recordScan(req, metadata.requestId, metadata.captureMode, data);
+        responseHeaders.set("X-Scan-Saved", String(recorded.saved));
+        if (recorded.setCookie) responseHeaders.append("Set-Cookie", recorded.setCookie);
+      } catch {
+        // The inference result remains available, but this response never claims a save.
+        responseHeaders.set("X-Scan-Saved", "false");
+        responseHeaders.set("X-Scan-Storage-Error", "true");
+        console.error("Scan storage failed.");
+      }
+    }
     return NextResponse.json(data, { headers: responseHeaders });
   } catch (err) {
     // Network error — backend is unreachable

@@ -17,6 +17,7 @@ export interface AuthConfiguration {
   production?: boolean;
   sendMail: (message: AuthEmail) => Promise<void>;
   ensureEmailConfigured?: () => void;
+  adminMfaRequired?: boolean;
 }
 
 export function createAuth(configuration: AuthConfiguration) {
@@ -81,12 +82,12 @@ export function createAuth(configuration: AuthConfiguration) {
         adminLastSeenAt: { type: "date", required: false, input: false },
       },
     },
-    plugins: [twoFactor({ issuer: "Agrovisoon FYP", skipVerificationOnEnable: false, allowPasswordless: false, backupCodeOptions: { storeBackupCodes: "encrypted" } })],
+    plugins: configuration.adminMfaRequired ? [twoFactor({ issuer: "Agrovisoon FYP", skipVerificationOnEnable: false, allowPasswordless: false, backupCodeOptions: { storeBackupCodes: "encrypted" } })] : [],
     databaseHooks: {
       session: { create: { before: async (value) => {
         const createdAt = value.createdAt ?? new Date();
         const limit = createdAt.getTime() + ADMIN_SESSION_SECONDS * 1000;
-        return { data: { ...value, expiresAt: new Date(Math.min(value.expiresAt.getTime(), limit)), adminMfaVerifiedAt: null, adminLastSeenAt: null } };
+        return { data: { ...value, expiresAt: new Date(Math.min(value.expiresAt.getTime(), limit)), adminMfaVerifiedAt: null, adminLastSeenAt: createdAt } };
       } } },
     },
     hooks: {
@@ -117,7 +118,7 @@ export function createAuth(configuration: AuthConfiguration) {
             if (admin) {
               const [stored] = await db.select().from(authSchema.session).where(eq(authSchema.session.id, account.session.id)).limit(1);
               const now = Date.now();
-              if (!stored || now - stored.createdAt.getTime() >= ADMIN_SESSION_SECONDS * 1000 || (stored.adminMfaVerifiedAt && (!stored.adminLastSeenAt || now - stored.adminLastSeenAt.getTime() >= ADMIN_IDLE_SECONDS * 1000))) {
+              if (!stored || now - stored.createdAt.getTime() >= ADMIN_SESSION_SECONDS * 1000 || !stored.adminLastSeenAt || now - stored.adminLastSeenAt.getTime() >= ADMIN_IDLE_SECONDS * 1000) {
                 if (stored) await db.delete(authSchema.session).where(eq(authSchema.session.id, stored.id));
                 throw new APIError("UNAUTHORIZED", { code: "SESSION_EXPIRED", message: "SESSION_EXPIRED" });
               }

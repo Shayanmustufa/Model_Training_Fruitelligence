@@ -5,17 +5,18 @@ and existing Vercel deployment are unchanged. The first development administrato
 is `fruitelligence@gmail.com`. Its generated password is stored only in the
 ignored local file `../../.dev-runtime/phase8/first-admin-password.txt` (from
 the repository root: `.dev-runtime/phase8/first-admin-password.txt`). Sign in at
-`/admin/login`, then enroll an authenticator and save the recovery codes before
-using `/admin` and `/admin/settings`.
+`/admin/login` with the stored password. Authenticator MFA is temporarily
+disabled via `ADMIN_MFA_REQUIRED=false` while Gmail SMTP setup is deferred.
 
 Public registration requires the versioned health and scan storage agreement.
 Email verification is required before login. The access switch defaults to off,
 so guests may continue to use the homepage and classifier. When it is on, both
 the homepage and `/api/classify` require a verified account with current consent.
-The admin setting and every admin route require an enabled administrator and
-MFA proof for that session. Password-only admin sessions can reach enrollment,
-but cannot reach settings. A session expires after eight hours; an authorized
-admin session also expires after thirty minutes of inactivity.
+The admin setting and every admin route require an enabled administrator.
+While `ADMIN_MFA_REQUIRED=false`, a verified admin account and a current password
+session suffice. A session expires after eight hours; an admin session also
+expires after thirty minutes of inactivity. When MFA is enabled again, each
+admin session must prove a second factor before accessing the portal.
 
 Account settings can renew consent, erase stored visitor data on withdrawal,
 and delete a public account after password confirmation. Administrator account
@@ -31,6 +32,9 @@ dashboard. The current `/admin` page is the Phase 8 access landing page.
   is already set locally. Use an App Password, never the regular Gmail password.
 - [ ] Send a real verification and password reset email to a test account, then
   verify the links and inbox delivery before enabling public signups.
+- [ ] Set `ADMIN_MFA_REQUIRED=true` in the server environment, restart the app,
+  then enroll an authenticator from `/admin/mfa` and save its recovery codes.
+  Enrolled administrators will receive an MFA challenge on every new login.
 
 The application rejects signup and email reset requests with a service error
 while Gmail credentials are absent. Existing verified administrator login and

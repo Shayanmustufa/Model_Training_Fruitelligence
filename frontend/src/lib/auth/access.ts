@@ -3,9 +3,10 @@ import { getDb } from "../db";
 import { getAuth } from "./server";
 import { createAccessGuards } from "./access-core";
 import { AccessError } from "./policy";
+import { isAdminMfaRequired } from "./mfa-policy";
 
 function guards() {
-  try { return createAccessGuards({ db: getDb(), getAuth }); }
+  try { return createAccessGuards({ db: getDb(), getAuth, adminMfaRequired: isAdminMfaRequired() }); }
   catch { throw new AccessError("AUTH_UNAVAILABLE"); }
 }
 

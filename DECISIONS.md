@@ -28,3 +28,31 @@ authenticator proof with eight-hour absolute and thirty-minute idle deadlines.
 Gmail SMTP is the temporary verification/reset sender; its App Password setup
 remains on the Phase 8 to-do list by user request. Production rollout waits for
 the deployment phase.
+
+## Defer admin MFA until Gmail SMTP is ready
+
+**Date:** 2026-11-09
+**Status:** Accepted (temporary)
+**Files:** frontend/src/lib/auth/, frontend/src/app/admin/login/, frontend/.env.local.example
+
+In the context of administrator access before the Gmail sender is configured,
+facing a blocked authenticator enrollment flow, we decided to allow password
+login while `ADMIN_MFA_REQUIRED=false` and retain the eight-hour absolute and
+thirty-minute idle limits. Setting the flag to `true` requires working Gmail
+SMTP and restores per-session authenticator proof. This temporarily supersedes
+the Phase 8 MFA requirement at the user's request; public registration still
+cannot grant administrator membership.
+
+## Collect only consented manual FYP activity
+
+**Date:** 2026-11-09
+**Status:** Accepted
+**Files:** frontend/src/lib/collection/, frontend/src/app/api/profile/,
+frontend/src/app/api/classify/, frontend/src/app/api/subscribe/
+
+In the context of a functioning admin portal with health and scan records,
+facing guest privacy and frequent automatic camera inference, we decided to
+store questionnaire answers only after account or explicit guest consent and
+to record only manual requests with a unique scan ID. Guests can use a session
+without storage, automatic live inference is excluded, and inactive visitor
+records expire after 180 days. Newsletter subscriptions remain independent.

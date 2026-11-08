@@ -70,7 +70,7 @@ async function verifyModal(preserveSaveConfirmation) {
     useEffect(fn) { const cleanup = fn(); if (cleanup) cleanups.push(cleanup); },
   };
   const jsx = (type, props) => ({ type, props });
-  const context = { exports: {}, setTimeout(fn, delay) { scheduledDelay = delay; timers.set(1, fn); return 1; }, clearTimeout: id => timers.delete(id), require(name) {
+  const context = { exports: {}, fetch: async () => ({ ok: true, json: async () => ({ saved: true, account: false }) }), setTimeout(fn, delay) { scheduledDelay = delay; timers.set(1, fn); return 1; }, clearTimeout: id => timers.delete(id), require(name) {
     if (name === 'react') return react;
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
     if (name === 'next-intl') return { useTranslations: () => key => key };

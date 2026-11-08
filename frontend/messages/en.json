@@ -253,7 +253,11 @@
     "btnCancel": "Cancel",
     "btnSave": "Save Answers",
     "btnSaved": "Saved!",
+    "btnSessionReady": "Ready for this session",
     "btnSaving": "Saving…",
+    "guestStorageConsent": "I agree to store my questionnaire answers and manual scan history for up to 180 days of inactivity.",
+    "guestSessionOnly": "Leave unchecked to use this session without saving health answers or scans.",
+    "saveError": "Your answers could not be saved. Please try again.",
     "q1Title": "Q1 — Blood Sugar",
     "q1Text": "Have you been diagnosed with diabetes or are you currently managing high blood sugar?",
     "q1Hint": "Maps to: Diabetes / blood-glucose management",
@@ -534,7 +538,8 @@
     },
     "adminLogin": {
       "title": "Administrator sign in",
-      "description": "Use your provisioned administrator account. An authenticator code is required to open the portal.",
+      "description": "Use your provisioned administrator email and password to open the portal.",
+      "descriptionMfa": "Use your provisioned administrator account. An authenticator code is required to open the portal.",
       "submit": "Continue securely"
     },
     "forgot": {

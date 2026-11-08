@@ -5,8 +5,9 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { createAuth, type AuthDatabase } from "../src/lib/auth/config";
 import { createAccessGuards } from "../src/lib/auth/access-core";
-import { STORAGE_POLICY_VERSION } from "../src/lib/auth/policy";
+import { ADMIN_IDLE_SECONDS, STORAGE_POLICY_VERSION } from "../src/lib/auth/policy";
 import { gmailSmtpConfiguration } from "../src/lib/auth/email-config";
+import { parseAdminMfaRequired } from "../src/lib/auth/mfa-policy";
 import * as authSchema from "../src/lib/db/auth-schema";
 import * as appSchema from "../src/lib/db/schema";
 
@@ -66,12 +67,13 @@ async function main() {
   const database = drizzle(client, { schema: { ...authSchema, ...appSchema } });
   const db = database as unknown as AuthDatabase;
   const messages: { to: string; url: string; kind: string }[] = [];
+  const secret = randomBytes(48).toString("base64url");
   const auth = createAuth({
-    db, baseURL: origin, secret: randomBytes(48).toString("base64url"), production: false,
+    db, baseURL: origin, secret, production: false, adminMfaRequired: true,
     sendMail: async (message) => { messages.push(message); },
   });
   let now = new Date();
-  const guards = createAccessGuards({ db, getAuth: () => auth, now: () => now });
+  const guards = createAccessGuards({ db, getAuth: () => auth, now: () => now, adminMfaRequired: true });
   async function request(browser: Browser, path: string, body?: object, extra: Record<string, string> = {}) {
     const headers = browser.headers(extra);
     if (body) headers.set("content-type", "application/json");
@@ -110,6 +112,11 @@ async function main() {
   }
   try {
     await migrate(database, { migrationsFolder: "./drizzle" });
+    assert.equal(parseAdminMfaRequired(undefined), false);
+    assert.equal(parseAdminMfaRequired("false"), false);
+    assert.equal(parseAdminMfaRequired("true"), true);
+    assert.throws(() => parseAdminMfaRequired("yes"));
+    assert.throws(() => parseAdminMfaRequired(""));
     assert.throws(() => gmailSmtpConfiguration({}));
     assert.throws(() => gmailSmtpConfiguration({ GMAIL_SMTP_USER: "mail@demo.example", GMAIL_SMTP_APP_PASSWORD: "normal-password" }));
     assert.deepEqual(gmailSmtpConfiguration({ GMAIL_SMTP_USER: " Mail@Demo.Example ", GMAIL_SMTP_APP_PASSWORD: "abcd efgh ijkl mnop" }),
@@ -189,6 +196,42 @@ async function main() {
     const code = totp(enrollment.data.totpURI);
     assert.ok((await request(administrator, "two-factor/verify-totp", { code })).response.ok);
     assert.ok(await guards.getAdminAccess(administrator.headers()), "A verified authenticator must unlock administration");
+
+    // Temporarily disabled MFA must allow a fresh password session, even for
+    // administrators who enrolled before the switch, without skipping idle/age limits.
+    const noMfaAuth = createAuth({
+      db, baseURL: origin, secret, production: false, adminMfaRequired: false,
+      sendMail: async (message) => { messages.push(message); },
+    });
+    const noMfaGuards = createAccessGuards({ db, getAuth: () => noMfaAuth, now: () => now, adminMfaRequired: false });
+    const passwordOnlyAdmin = new Browser();
+    const passwordOnlyResponse = await noMfaAuth.handler(new Request(`${origin}/api/auth/sign-in/email`, {
+      method: "POST", headers: passwordOnlyAdmin.headers({ "content-type": "application/json" }),
+      body: JSON.stringify({ email: "administrator@demo.example", password }),
+    }));
+    passwordOnlyAdmin.capture(passwordOnlyResponse);
+    const passwordOnlyData = await passwordOnlyResponse.json() as AuthBody;
+    assert.ok(passwordOnlyResponse.ok);
+    assert.notEqual(passwordOnlyData.twoFactorRedirect, true, "The disabled plugin must not challenge enrolled administrators");
+    assert.ok(await noMfaGuards.getAdminAccess(passwordOnlyAdmin.headers()));
+    await denial(() => guards.getAdminAccess(passwordOnlyAdmin.headers()), "Re-enabling MFA must deny an existing password-only session");
+    await client.query(`UPDATE "session" SET admin_last_seen_at = $1 WHERE id = $2`, [new Date(now.getTime() - ADMIN_IDLE_SECONDS * 1000 - 1),
+      (await noMfaGuards.getCurrentAccount(passwordOnlyAdmin.headers()))?.session.id]);
+    await denial(() => noMfaGuards.getAdminAccess(passwordOnlyAdmin.headers()), "Password-only admin sessions still expire after thirty idle minutes");
+
+    const absoluteAdmin = new Browser();
+    const absoluteLogin = await noMfaAuth.handler(new Request(`${origin}/api/auth/sign-in/email`, {
+      method: "POST", headers: absoluteAdmin.headers({ "content-type": "application/json" }),
+      body: JSON.stringify({ email: "administrator@demo.example", password }),
+    }));
+    absoluteAdmin.capture(absoluteLogin);
+    assert.ok(absoluteLogin.ok);
+    const absoluteSession = await noMfaGuards.getCurrentAccount(absoluteAdmin.headers());
+    assert.ok(absoluteSession);
+    await client.query(`UPDATE "session" SET created_at = $1 WHERE id = $2`,
+      [new Date(now.getTime() - 8 * 60 * 60 * 1000 - 1), absoluteSession.session.id]);
+    await denial(() => noMfaGuards.getAdminAccess(absoluteAdmin.headers()), "Password-only admin sessions still expire after eight hours");
+
     await client.query("UPDATE admin_accounts SET enabled = false WHERE user_id = $1", [adminId]);
     await denial(() => guards.getAdminAccess(administrator.headers()), "Disabled membership must take effect without trusting session cache");
     await client.query("UPDATE admin_accounts SET enabled = true WHERE user_id = $1", [adminId]);
