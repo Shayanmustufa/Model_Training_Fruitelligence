@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { Client } from "pg";
+import { requireDevelopmentDatabaseUrl, requireRuntimeUrl, reportDatabaseError } from "./db-common";
+
+async function main() {
+  requireDevelopmentDatabaseUrl();
+  const client = new Client({ connectionString: requireRuntimeUrl(), connectionTimeoutMillis: 10_000, statement_timeout: 15_000 });
+  await client.connect();
+  try {
+    const identity = await client.query("SELECT current_user AS name");
+    assert.equal(identity.rows[0].name, "fyp_runtime");
+    const role = await client.query(`SELECT rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls FROM pg_roles WHERE rolname = current_user`);
+    assert(Object.values(role.rows[0]).every((value) => value === false));
+    const memberships = await client.query("SELECT 1 FROM pg_auth_members WHERE member = (SELECT oid FROM pg_roles WHERE rolname = current_user)");
+    assert.equal(memberships.rowCount, 0);
+    const tables = await client.query(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`);
+    const expected = ["user", "session", "account", "verification", "two_factor", "rate_limit", "admin_accounts", "visitors", "visitor_sessions", "health_profiles", "consents", "scans", "subscribers", "app_settings", "admin_audit_logs"];
+    assert.deepEqual(tables.rows.map((row: { table_name: string }) => row.table_name).sort(), expected.sort());
+    for (const { table_name: name } of tables.rows as { table_name: string }[]) {
+      const privileges = await client.query(`SELECT
+        has_table_privilege(current_user, $1, 'SELECT') AS read,
+        has_table_privilege(current_user, $1, 'INSERT') AS insert,
+        has_table_privilege(current_user, $1, 'UPDATE') AS update,
+        has_table_privilege(current_user, $1, 'DELETE') AS delete,
+        has_table_privilege(current_user, $1, 'TRUNCATE') AS truncate`, [`public."${name}"`]);
+      const p = privileges.rows[0];
+      assert.equal(p.truncate, false);
+      assert.equal(p.read, true);
+      if (name === "admin_accounts") assert.deepEqual([p.insert, p.update, p.delete], [false, false, false]);
+      else if (name === "app_settings") assert.deepEqual([p.insert, p.update, p.delete], [false, true, false]);
+      else if (name === "admin_audit_logs") assert.deepEqual([p.insert, p.update, p.delete], [true, false, false]);
+      else assert.deepEqual([p.insert, p.update, p.delete], [true, true, true]);
+    }
+    const schema = await client.query("SELECT has_schema_privilege(current_user, 'public', 'CREATE') AS allowed");
+    assert.equal(schema.rows[0].allowed, false);
+    const databasePrivilege = await client.query("SELECT has_database_privilege(current_user, current_database(), 'CREATE') AS allowed");
+    assert.equal(databasePrivilege.rows[0].allowed, false);
+    const publicGrants = await client.query(`SELECT c.relname FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace,
+      LATERAL aclexplode(c.relacl) acl WHERE n.nspname = 'public' AND acl.grantee = 0`);
+    assert.equal(publicGrants.rowCount, 0);
+    const migrationAccess = await client.query(`SELECT has_schema_privilege(current_user, 'drizzle', 'USAGE') AS allowed`);
+    assert.equal(migrationAccess.rows[0].allowed, false);
+    const settings = await client.query("SELECT require_visitor_login FROM app_settings WHERE singleton = true");
+    assert.equal(settings.rowCount, 1);
+    console.log("Development database connection and restricted runtime permissions verified.");
+  } finally {
+    await client.end();
+  }
+}
+
+main().catch((error: unknown) => reportDatabaseError("Database check", error));

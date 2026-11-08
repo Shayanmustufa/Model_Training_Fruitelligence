@@ -1,0 +1,86 @@
+# Neon foundation — Phase 7
+
+The approved follow-on work is numbered 7–11 after the existing six FYP phases:
+7 foundation, 8 accounts/access, 9 collection/retention, 10 admin portal, 11 deployment.
+Each phase requires a frontend build, a `feat(phase-N): ...` commit, and a review stop.
+The older Supabase proposal is superseded by the user's approved Neon plan.
+
+## Provisioned resources
+
+- Project: `agrovisoon-fyp` (`withered-butterfly-18139331`).
+- PostgreSQL 17, `aws-us-east-1`, matching the existing Vercel `iad1` region.
+- Database: `agrovisoon_fyp`; migration owner: `agrovisoon_owner`.
+- Production branch is empty. Phase 7 applies migrations and fictional seeds only to development.
+- Branch IDs and direct endpoint hostnames are recorded in `../neon.project.json`; no credentials are tracked.
+- Neon account defaults govern compute suspension; the account does not permit a custom interval.
+
+## Local configuration
+
+Keep current `.env.local` settings. Add server-only values from `.env.local.example`:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Pooled development connection as `fyp_runtime`, with a random password of at least 32 characters. |
+| `DIRECT_DATABASE_URL` | Direct development connection as the migration owner. Never expose it to browser code or configure it as the application runtime credential. |
+| `APP_DATABASE_ENV` | `development` for migration, seed, grant, and connection checks. |
+
+The scripts validate endpoint, role, TLS, and database selection. Seed/migration/setup commands additionally compare the direct host to the independently recorded development host. They refuse production and distinct database/endpoint pairs. TLS is normalized to `verify-full`.
+
+From `frontend/`:
+
+```powershell
+npm.cmd run db:auth-schema  # Regenerate Better Auth tables after reviewing auth config changes
+npm.cmd run db:generate     # Generate versioned SQL; review the migration
+npm.cmd run test:db         # In-memory PostgreSQL integrity tests; no cloud access
+npm.cmd run db:migrate      # Apply reviewed migrations to recorded development only
+npm.cmd run db:permissions  # Create/reuse and restrict development fyp_runtime
+npm.cmd run db:check        # Verify cloud connection and exact runtime permissions
+npm.cmd run db:seed         # Fictional development data only; safe to repeat
+npm.cmd run build
+```
+
+All cloud credentials belong in ignored environment files. Database scripts suppress raw database errors because PostgreSQL/Drizzle error messages may contain query parameters. A failed command prints only the operation and SQLSTATE where available. Investigate configuration locally without sharing connection strings or raw errors containing personal data.
+
+The runtime role is created through SQL, avoiding the elevated `neon_superuser` membership assigned to default Console/API roles. It cannot create objects, truncate tables, change administrator membership, alter/delete audit rows, or access migration metadata. Grants are explicit; future tables require a permissions review. A rerun does not rotate an existing role password.
+
+`src/lib/db/index.ts` is server-only and initializes lazily. Vercel functions attach pool lifecycle management. The existing classifier, questionnaire and subscriber routes are not connected to the database until later phases. No Auth route or admin UI exists in Phase 7.
+
+## Schema conventions
+
+Nine application tables and six generated Better Auth tables are declared in `src/lib/db/`. Better Auth `1.7.18`, its Drizzle adapter, and its matching `auth` CLI are pinned. The schema-generation configuration is tooling only; it has no externally reachable handlers. Its first generation may report missing tables before creating them.
+
+Application entity IDs are UUIDs. Auth IDs follow the library's text ID format. Application timestamps use `timestamptz`; the generated Auth schema retains the library's canonical timestamp types. Use UTC database sessions and convert only for display.
+
+- A visitor is either a verified-account reference or a hashed guest token, never both. Guest hashes are lowercase SHA-256 hex strings. Creating visitor records requires consent in Phase 9.
+- A nullable health enum preserves `yes`, `no`, `not_sure`, and unanswered separately. Recommendation booleans continue to be derived by existing semantics.
+- A partial unique index permits one current consent per visitor/purpose. Renewals withdraw the previous grant transactionally. Consent enforcement belongs to server operations in Phases 8–9.
+- Scans enforce same-owner visitor/session references, a unique request UUID, and percentage confidence bounds. Request conflicts must never return another visitor's data. Count from the same scan rows and filters used for details.
+- Deleting a visitor cascades through profiles, visits, scans, and consents. Subscriber emails remain separate; audit targets have no cascading FK. Deleting an Auth user also removes their visitor data.
+- `app_settings` is a true-only singleton seeded with login enforcement off. Runtime may read/update it, but cannot delete/recreate it. A missing/unavailable setting must fail closed in access enforcement.
+- No images, filenames, raw IP histories, browser fingerprints, medical recommendations, or arbitrary response blobs belong in application tables.
+
+## Development fixtures
+
+The seed creates two fictional guests, two visits/profiles/consents, three scans (two accepted and one unrecognized), and two `demo.example` subscribers. It creates no Auth users, administrator memberships, passwords, or active sessions. Repeating it leaves existing records and original timestamps intact. Do not copy development data or credentials into production.
+
+## Phase 7 verification — 2026-11-08
+
+Passed: clean/repeated PGlite migrations; answer/null preservation; guest/account XOR;
+same-owner scan/session references; duplicate scan request rejection; confidence bounds;
+current-consent uniqueness; cascading visitor and account erasure; independent subscribers/audit.
+Neon development migrations and seeds each ran twice successfully. The restricted role,
+explicit table grants, absent PUBLIC table grants, denied DDL/TRUNCATE, protected admin/audit
+tables, and inaccessible migration metadata passed `db:check`. Targeted ESLint, TypeScript,
+translation checks, existing live-profile/live-classification/detector tests, and production
+build passed. The local native SWC binary failed to load; Next.js successfully used its
+existing WASM fallback. No application route uses Neon yet.
+
+## Later phases
+
+Phase 8 adds public verified email/password accounts with Resend, required versioned storage consent, administrator MFA, session/role guards, and the admin-controlled login switch initially off. Guest direct access remains available while the switch is off; guests choose storage separately. Registration never assigns administrator privileges.
+
+Phase 9 connects ownership-scoped profile/subscription/scan persistence, explicit manual/camera scan identifiers, withdrawals/deletions, and authenticated daily retention cleanup after 180 inactive days. Automatic live inference loops are excluded; existing inference responses and Server-Timing remain intact.
+
+Phase 10 adapts the orchard mock's summary/filter/distribution/table/detail patterns into Overview, Visitors, Health profiles, Subscribers, Scan activity and Settings. It adds server-side filters/pagination, audited reads/exports/deletes, formula-safe CSV, accessible dialogs and translated EN/UR/AR/RTL views.
+
+Phase 11 validates Vercel Preview, applies reviewed production migrations, provisions separate production credentials/admins, configures the verified Resend sender and cron secret, and validates the existing FYP Vercel deployment. Do not copy the direct migration owner URL to the application runtime. Never deploy `frontend-local` as part of this work.

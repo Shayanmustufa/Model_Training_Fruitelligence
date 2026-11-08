@@ -121,8 +121,17 @@ npm run dev
 |----------|-------------------|-----------|
 | `CLASSIFY_API_URL` | `http://localhost:8000` | **Yes** — points Next.js API routes to the FastAPI server |
 | `GOOGLE_SHEET_WEBHOOK_URL` | `https://script.google.com/macros/s/.../exec` | Optional — logs subscriber emails to Google Sheets |
+| `DATABASE_URL` | Pooled Neon URL as restricted `fyp_runtime` | Required only for database operations; server-only |
+| `DIRECT_DATABASE_URL` | Direct Neon owner URL | Local migration/setup scripts only; never Vercel app runtime |
+| `APP_DATABASE_ENV` | `development` | Required by development database scripts |
 
 > `.env.local` is git-ignored. Copy `.env.local.example` and fill in values before starting.
+
+The approved Neon/admin follow-on phases are 7 (foundation), 8 (accounts/access),
+9 (collection/retention), 10 (admin portal), and 11 (deployment). Follow the phase
+build/commit/review rule. Setup and current phase status are documented in
+`frontend/docs/database-foundation.md`. Non-secret branch metadata is in
+`frontend/neon.project.json`; production remains empty until the deployment phase.
 
 **Health-check URLs:**
 

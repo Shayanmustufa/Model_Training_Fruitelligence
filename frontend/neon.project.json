@@ -1,0 +1,12 @@
+{
+    "projectId":  "withered-butterfly-18139331",
+    "region":  "aws-us-east-1",
+    "production":  {
+                       "branchId":  "br-snowy-hill-bb1wya7b",
+                       "host":  "ep-shy-band-bbykdyk5.c-15.us-east-1.aws.neon.tech"
+                   },
+    "development":  {
+                        "branchId":  "br-patient-violet-bb0b52fg",
+                        "host":  "ep-wild-butterfly-bb1im745.c-15.us-east-1.aws.neon.tech"
+                    }
+}
