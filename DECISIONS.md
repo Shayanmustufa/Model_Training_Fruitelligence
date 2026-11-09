@@ -70,3 +70,20 @@ pagination, detail reads, CSV generation, and mutations behind server-side
 administrator checks. Sensitive reads and changes create audit records; the
 browser receives only authorized, uncached responses. Portal data comes from
 Neon rather than the orchard mock, which remains a visual reference.
+
+## Gate FYP production setup on its recorded Neon endpoint
+
+**Date:** 2026-11-09
+**Status:** Accepted
+**Files:** frontend/scripts/db-common.ts, frontend/scripts/db-migrate.ts,
+frontend/scripts/db-permissions.ts, frontend/scripts/db-check.ts,
+frontend/scripts/admin-create.ts, frontend/neon.project.json
+
+In the context of deploying the completed FYP portal, facing separate Neon
+branches and a dirty shared workspace, we decided to require an explicit
+`--production` option, `APP_DATABASE_ENV=production`, and the recorded production
+host, database, and owner role before production setup commands can connect.
+The runtime role uses a separate pooled credential; deployment uses an isolated
+checkout to exclude unrelated workspace edits. This adds manual release steps
+but prevents a development command or owner credential from silently becoming
+the production runtime connection.

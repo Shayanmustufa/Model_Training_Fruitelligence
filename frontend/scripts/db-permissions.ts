@@ -1,9 +1,11 @@
 import { Client, escapeLiteral } from "pg";
-import { databaseUrl, requireDevelopmentDatabaseUrl, requireRuntimeUrl, reportDatabaseError } from "./db-common";
+import { databaseUrl, requireDevelopmentDatabaseUrl, requireProductionDatabaseUrl, requireProductionRuntimeUrl, requireRuntimeUrl, reportDatabaseError } from "./db-common";
 
 async function main() {
-  const connectionString = requireDevelopmentDatabaseUrl();
-  const runtime = databaseUrl(requireRuntimeUrl());
+  const production = process.argv.includes("--production");
+  if (process.argv.slice(2).some((arg) => arg !== "--production")) throw new Error("Unknown permission setup option.");
+  const connectionString = production ? requireProductionDatabaseUrl() : requireDevelopmentDatabaseUrl();
+  const runtime = databaseUrl(production ? requireProductionRuntimeUrl() : requireRuntimeUrl());
   const client = new Client({ connectionString, connectionTimeoutMillis: 10_000, statement_timeout: 15_000 });
   await client.connect();
   try {

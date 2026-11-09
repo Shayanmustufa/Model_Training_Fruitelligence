@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { Client } from "pg";
-import { requireDevelopmentDatabaseUrl, requireRuntimeUrl, reportDatabaseError } from "./db-common";
+import { requireDevelopmentDatabaseUrl, requireProductionDatabaseUrl, requireProductionRuntimeUrl, requireRuntimeUrl, reportDatabaseError } from "./db-common";
 
 async function main() {
-  requireDevelopmentDatabaseUrl();
-  const client = new Client({ connectionString: requireRuntimeUrl(), connectionTimeoutMillis: 10_000, statement_timeout: 15_000 });
+  const production = process.argv.includes("--production");
+  if (process.argv.slice(2).some((arg) => arg !== "--production")) throw new Error("Unknown database check option.");
+  if (production) requireProductionDatabaseUrl();
+  else requireDevelopmentDatabaseUrl();
+  const client = new Client({ connectionString: production ? requireProductionRuntimeUrl() : requireRuntimeUrl(), connectionTimeoutMillis: 10_000, statement_timeout: 15_000 });
   await client.connect();
   try {
     const identity = await client.query("SELECT current_user AS name");
@@ -43,7 +46,7 @@ async function main() {
     assert.equal(migrationAccess.rows[0].allowed, false);
     const settings = await client.query("SELECT require_visitor_login FROM app_settings WHERE singleton = true");
     assert.equal(settings.rowCount, 1);
-    console.log("Development database connection and restricted runtime permissions verified.");
+    console.log(`${production ? "Production" : "Development"} database connection and restricted runtime permissions verified.`);
   } finally {
     await client.end();
   }

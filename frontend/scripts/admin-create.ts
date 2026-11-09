@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { Client } from "pg";
-import { databaseUrl, requireDevelopmentDatabaseUrl, reportDatabaseError } from "./db-common";
+import { databaseUrl, requireDevelopmentDatabaseUrl, requireProductionDatabaseUrl, reportDatabaseError } from "./db-common";
 
 /** Manual, owner-only provisioning. Never accepts command-line credentials. */
 async function main() {
-  const connectionString = requireDevelopmentDatabaseUrl();
+  const production = process.argv.includes("--production");
+  if (process.argv.slice(2).some((arg) => arg !== "--production")) throw new Error("Unknown administrator setup option.");
+  const connectionString = production ? requireProductionDatabaseUrl() : requireDevelopmentDatabaseUrl();
   if (decodeURIComponent(databaseUrl(connectionString).username) === "fyp_runtime") {
-    throw new Error("Administrator provisioning requires the development database owner.");
+    throw new Error("Administrator provisioning requires the database owner.");
   }
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? "";
   const name = process.env.ADMIN_NAME?.trim() ?? "";
@@ -39,7 +41,7 @@ async function main() {
     await client.query(`INSERT INTO admin_audit_logs (actor_user_id, action, target_type, target_id, outcome)
       VALUES ($1, 'account.bootstrap', 'administrator', $1, 'success')`, [id]);
     await client.query("COMMIT");
-    console.log("Development administrator created. Sign in at /admin/login and enroll an authenticator before accessing administration.");
+    console.log(`${production ? "Production" : "Development"} administrator created. Sign in at /admin/login.`);
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

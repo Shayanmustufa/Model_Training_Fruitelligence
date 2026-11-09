@@ -7,6 +7,7 @@ loadEnvConfig(process.cwd());
 export interface NeonProject {
   projectId: string;
   region: string;
+  database: string;
   production: { branchId: string; host: string };
   development: { branchId: string; host: string };
 }
@@ -43,18 +44,22 @@ export function requireRuntimeUrl(): string {
   const value = requiredEnv("DATABASE_URL");
   const runtime = databaseUrl(value);
   const direct = databaseUrl(requireDirectUrl());
+  validateRuntimePair(runtime, direct);
+  return runtime.toString();
+}
+
+function validateRuntimePair(runtime: URL, direct: URL): void {
   if (decodeURIComponent(runtime.username) !== "fyp_runtime" || decodeURIComponent(runtime.password).length < 32) {
     throw new Error("DATABASE_URL must use fyp_runtime with a password of at least 32 characters.");
   }
   if (runtime.hostname !== direct.hostname.replace(/^([^.]+)\./, "$1-pooler.") || runtime.pathname !== direct.pathname) {
     throw new Error("Runtime and migration URLs must address the same branch and database.");
   }
-  return runtime.toString();
 }
 
 export function readNeonProject(): NeonProject {
   const project = JSON.parse(readFileSync(resolve(process.cwd(), "neon.project.json"), "utf8")) as NeonProject;
-  if (!project.projectId || !project.production?.host || !project.development?.host ||
+  if (!project.projectId || !project.database || !project.production?.host || !project.development?.host ||
       project.production.host === project.development.host || project.production.branchId === project.development.branchId) {
     throw new Error("Record distinct Neon production and development endpoints in neon.project.json.");
   }
@@ -64,10 +69,30 @@ export function readNeonProject(): NeonProject {
 export function requireDevelopmentDatabaseUrl(): string {
   const value = requireDirectUrl();
   const project = readNeonProject();
-  if (process.env.APP_DATABASE_ENV !== "development" || databaseUrl(value).hostname !== project.development.host) {
+  if (process.env.APP_DATABASE_ENV !== "development" || databaseUrl(value).hostname !== project.development.host ||
+      decodeURIComponent(databaseUrl(value).pathname.slice(1)) !== project.database) {
     throw new Error("This operation is restricted to the recorded development branch.");
   }
   return value;
+}
+
+export function requireProductionDatabaseUrl(): string {
+  const value = requiredEnv("PRODUCTION_DIRECT_DATABASE_URL");
+  const url = databaseUrl(value);
+  const project = readNeonProject();
+  if (process.env.APP_DATABASE_ENV !== "production" || url.hostname !== project.production.host ||
+      decodeURIComponent(url.pathname.slice(1)) !== project.database || url.hostname.includes("-pooler.") ||
+      decodeURIComponent(url.username) !== "agrovisoon_owner") {
+    throw new Error("Production setup requires the recorded direct production endpoint and APP_DATABASE_ENV=production.");
+  }
+  return url.toString();
+}
+
+export function requireProductionRuntimeUrl(): string {
+  const runtime = databaseUrl(requiredEnv("PRODUCTION_DATABASE_URL"));
+  const direct = databaseUrl(requireProductionDatabaseUrl());
+  validateRuntimePair(runtime, direct);
+  return runtime.toString();
 }
 
 export function reportDatabaseError(action: string, error: unknown): void {
