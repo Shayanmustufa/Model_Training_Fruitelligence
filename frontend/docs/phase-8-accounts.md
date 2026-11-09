@@ -20,9 +20,9 @@ admin session must prove a second factor before accessing the portal.
 
 Account settings can renew consent, erase stored visitor data on withdrawal,
 and delete a public account after password confirmation. Administrator account
-deletion is blocked through the public account API. Phase 9 will connect
-questionnaire, scan, and subscriber collection. Phase 10 will add the full admin
-dashboard. The current `/admin` page is the Phase 8 access landing page.
+deletion is blocked through the public account API. Phase 9 connected
+questionnaire, scan, and subscriber collection; Phase 10 added the full
+`/admin` portal. See `phase-9-collection.md` and `phase-10-admin-portal.md`.
 
 ## Gmail SMTP to-do
 

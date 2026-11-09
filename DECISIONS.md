@@ -56,3 +56,17 @@ store questionnaire answers only after account or explicit guest consent and
 to record only manual requests with a unique scan ID. Guests can use a session
 without storage, automatic live inference is excluded, and inactive visitor
 records expire after 180 days. Newsletter subscriptions remain independent.
+
+## Use authorized server queries for the FYP admin portal
+
+**Date:** 2026-11-09
+**Status:** Accepted
+**Files:** frontend/src/lib/admin/, frontend/src/app/api/admin/,
+frontend/src/components/admin/
+
+In the context of a usable portal for consented FYP activity, facing sensitive
+health answers and export/delete operations, we decided to keep all filtering,
+pagination, detail reads, CSV generation, and mutations behind server-side
+administrator checks. Sensitive reads and changes create audit records; the
+browser receives only authorized, uncached responses. Portal data comes from
+Neon rather than the orchard mock, which remains a visual reference.

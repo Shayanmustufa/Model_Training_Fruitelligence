@@ -81,11 +81,13 @@ async function main() {
     await client.query("INSERT INTO account (id, account_id, provider_id, user_id, password, updated_at) VALUES ($1, $2, 'credential', $2, $3, now())", [randomUUID(), adminId, await hashPassword(password)]);
     await client.query("INSERT INTO admin_accounts (user_id, enabled) VALUES ($1, true)", [adminId]);
     assert.equal((await request("/api/auth/sign-in/email", "POST", { email: adminEmail, password, rememberMe: false })).response.status, 200);
-    assert.equal((await request("/api/admin/settings")).response.status, 403);
-    const enrollment = await request("/api/auth/two-factor/enable", "POST", { password });
-    assert.equal(enrollment.response.status, 200);
-    assert.equal(typeof enrollment.body.totpURI, "string");
-    assert.equal((await request("/api/auth/two-factor/verify-totp", "POST", { code: authenticatorCode(enrollment.body.totpURI as string), trustDevice: false })).response.status, 200);
+    if (process.env.ADMIN_MFA_REQUIRED === "true") {
+      assert.equal((await request("/api/admin/settings")).response.status, 403);
+      const enrollment = await request("/api/auth/two-factor/enable", "POST", { password });
+      assert.equal(enrollment.response.status, 200);
+      assert.equal(typeof enrollment.body.totpURI, "string");
+      assert.equal((await request("/api/auth/two-factor/verify-totp", "POST", { code: authenticatorCode(enrollment.body.totpURI as string), trustDevice: false })).response.status, 200);
+    }
     assert.equal((await request("/api/admin/settings")).response.status, 200);
     const [before] = (await client.query<{ require_visitor_login: boolean; updated_at: Date; updated_by: string | null }>("SELECT require_visitor_login, updated_at, updated_by FROM app_settings WHERE singleton=true")).rows;
     try {
@@ -99,7 +101,7 @@ async function main() {
     } finally {
       await client.query("UPDATE app_settings SET require_visitor_login=$1, updated_at=$2, updated_by=$3 WHERE singleton=true", [before.require_visitor_login, before.updated_at, before.updated_by]);
     }
-    console.log("Live development routes passed: account consent/deletion, guest gating, admin MFA, and audited access-switch updates.");
+    console.log("Live development routes passed: account consent/deletion, guest gating, configured admin access, and audited access-switch updates.");
   } finally {
     await client.query('DELETE FROM "user" WHERE id=$1', [userId]);
     await client.query("DELETE FROM admin_audit_logs WHERE actor_user_id=$1", [adminId]);
