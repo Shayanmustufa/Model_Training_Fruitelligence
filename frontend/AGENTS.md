@@ -26,3 +26,5 @@ One-time production commands use process-only `PRODUCTION_DIRECT_DATABASE_URL`,
 `PRODUCTION_DATABASE_URL`, `APP_DATABASE_ENV=production`, and an explicit
 `--production` flag. Vercel runtime receives only the restricted pooled URL as
 `DATABASE_URL`; never put the direct owner URL in Vercel.
+When production is served from multiple aliases, set
+`BETTER_AUTH_ADDITIONAL_ORIGINS` to the exact comma-separated HTTPS origins.

@@ -1,9 +1,11 @@
 import { AccessError } from "./policy";
+import { authOrigins } from "./origins";
 
 /** Require a browser's exact configured origin for custom cookie-authenticated mutations. */
 export function assertSameOrigin(request: Request, baseURL: string): void {
-  const configuredOrigin = new URL(baseURL).origin;
-  if (request.headers.get("origin") !== configuredOrigin || request.headers.get("sec-fetch-site") === "cross-site") {
+  const requestOrigin = new URL(request.url).origin;
+  const allowed = authOrigins(baseURL, process.env.BETTER_AUTH_ADDITIONAL_ORIGINS);
+  if (!allowed.includes(requestOrigin) || request.headers.get("origin") !== requestOrigin || request.headers.get("sec-fetch-site") === "cross-site") {
     throw new AccessError("ADMIN_FORBIDDEN");
   }
 }

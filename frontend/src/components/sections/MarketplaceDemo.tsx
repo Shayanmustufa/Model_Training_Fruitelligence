@@ -79,10 +79,10 @@ export default function MarketplaceDemo() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <p className="font-body text-xs font-bold text-accent uppercase tracking-widest">{t("disintermediation")}</p>
           <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary mt-2">
-            Direct Farm-to-Buyer Marketplace
+            {t("title")}
           </h2>
           <p className="font-body text-sm md:text-base text-foreground-muted mt-3">
-            Removing broker agents (<em>{t("arhti")}</em>) margins. Connecting verified date cooperatives directly with commercial processors and wholesalers.
+            {t("description")}
           </p>
         </div>
 

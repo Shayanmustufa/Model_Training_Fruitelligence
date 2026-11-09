@@ -34,6 +34,9 @@ passwords, administrator accounts, and Better Auth secrets.
 - The production Vercel environment has its restricted pooled `DATABASE_URL`,
   `BETTER_AUTH_URL`, unique `BETTER_AUTH_SECRET`, `CRON_SECRET`, and
   `ADMIN_MFA_REQUIRED=false`. The existing classifier URL is retained.
+  `BETTER_AUTH_URL` uses the protected `git-main` alias; the two production
+  project aliases are explicitly allowed with `BETTER_AUTH_ADDITIONAL_ORIGINS`
+  so browser sign-in and same-origin account mutations work on each URL.
 - The user chose to keep Vercel sign-in protection and release while Gmail SMTP
   remains unavailable. Public signup, verification email, and password reset
   fail closed until an App Password is configured. Enable administrator MFA

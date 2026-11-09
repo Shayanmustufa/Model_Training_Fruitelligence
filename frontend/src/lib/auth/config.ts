@@ -7,6 +7,7 @@ import type { getDb } from "../db";
 import * as authSchema from "../db/auth-schema";
 import * as appSchema from "../db/schema";
 import { ADMIN_IDLE_SECONDS, ADMIN_SESSION_SECONDS, MIN_PASSWORD_LENGTH, STORAGE_POLICY_VERSION, authLocale, type AuthLocale } from "./policy";
+import { authOrigins } from "./origins";
 
 export type AuthDatabase = ReturnType<typeof getDb>;
 export type AuthEmail = { to: string; url: string; kind: "verification" | "reset"; locale?: AuthLocale };
@@ -30,7 +31,7 @@ export function createAuth(configuration: AuthConfiguration) {
     baseURL: origin,
     basePath: "/api/auth",
     secret,
-    trustedOrigins: [origin],
+    trustedOrigins: authOrigins(origin, process.env.BETTER_AUTH_ADDITIONAL_ORIGINS),
     logger: { disabled: true },
     database: drizzleAdapter(db, { provider: "pg", schema: authSchema, transaction: true }),
     advanced: {
