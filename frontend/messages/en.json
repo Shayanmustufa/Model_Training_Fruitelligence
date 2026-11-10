@@ -618,7 +618,8 @@
       "saved": "Access settings saved.",
       "confirmTitle": "Require visitor login?",
       "confirmDescription": "Guests will need to register or sign in before using the homepage or classifier. Verified email and current storage consent are required. Your administrator access remains available.",
-      "confirmEnable": "Require login"
+      "confirmEnable": "Require login",
+      "publicAccess": "The public website and classifier are available without an account. Visitor sign-in, registration and the login requirement are disabled. Administrator sign-in remains available at /admin."
     },
     "mfa": {
       "enrollTitle": "Set up your authenticator",
@@ -646,18 +647,18 @@
       "noTrustedDevice": "For administrator security, this device will not skip authenticator verification on future sign ins."
     },
     "policy": {
-      "title": "Account and storage policy",
+      "title": "Privacy and storage policy",
       "version": "Health and history consent version: health-history-v1",
-      "accountTitle": "Account information",
-      "accountDescription": "We store your name, email address, secured credentials, and session information to provide account access. Administrators use an additional authenticator factor.",
+      "accountTitle": "Website access",
+      "accountDescription": "You can use the public website and classifier without an account. Public registration and sign-in are disabled. Existing account records are retained, while administrator credentials and protected sessions remain limited to the administration portal.",
       "healthTitle": "Questionnaire and scan history",
-      "healthDescription": "Consent permits storage of questionnaire answers, your chosen country and language, and completed scan predictions. Health and scan collection is introduced in the next implementation phase. Registration does not require health answers.",
+      "healthDescription": "Only an explicit storage choice in the questionnaire permits saving your answers, chosen country and language, and completed manual scan predictions. You can use your answers for the current session without saving them. Existing sign-in cookies do not authorize health storage.",
       "retentionTitle": "180-day inactivity period",
-      "retentionDescription": "Once collection is enabled, stored visitor health records and scan history expire after 180 days without activity. Your account remains until you delete it; a return after expiry requires fresh storage consent.",
+      "retentionDescription": "Stored visitor health records and scan history expire after 180 days without activity. Returning after expiry requires fresh storage consent. Previously created account records remain retained separately.",
       "controlTitle": "Your controls",
-      "controlDescription": "Withdraw storage consent from your account to erase stored health and scan records, or delete your account. Account-linked classification requires current consent. Guest access depends on the administrator's access setting.",
+      "controlDescription": "Choose whether to store answers in the questionnaire. Use the classifier’s clear-data control to remove this browser’s stored questionnaire answers and scan history. Public website and classifier access remain available without storage consent.",
       "newsletterTitle": "Newsletter subscriptions",
-      "newsletterDescription": "Newsletter consent and subscriptions are separate from account health storage. Deleting an account or withdrawing health storage consent does not unsubscribe you from the newsletter.",
+      "newsletterDescription": "Newsletter consent and subscriptions are separate from questionnaire and scan storage. Clearing stored health and scan data does not unsubscribe you from the newsletter.",
       "imagesTitle": "Images and camera frames",
       "imagesDescription": "This database does not store uploaded images, camera frames, or image filenames. Images are sent to the inference service to generate a prediction."
     },

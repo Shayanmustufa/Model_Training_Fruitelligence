@@ -96,7 +96,6 @@ export default function HealthProfileModal({
   const [savePersisted, setSavePersisted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [storageConsent, setStorageConsent] = useState(false);
-  const [isAccount, setIsAccount] = useState(false);
   const [saveError, setSaveError] = useState(false);
 
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -122,7 +121,6 @@ export default function HealthProfileModal({
         const response = await fetch("/api/profile", { cache: "no-store" });
         if (!response.ok) return;
         const profile = await response.json();
-        setIsAccount(profile.account === true);
         setStorageConsent(profile.saved === true);
         if (profile.exists && profile.raw_answers) {
           setCountry(profile.country ?? "");
@@ -163,7 +161,7 @@ export default function HealthProfileModal({
       const payload = {
         country,
         raw_answers: answers,
-        storage_consent: isAccount || storageConsent,
+        storage_consent: storageConsent,
       };
       const response = await fetch("/api/profile", {
         method: "POST",
@@ -325,7 +323,6 @@ export default function HealthProfileModal({
               </select>
             </div>
 
-            {!isAccount && (
               <label className="flex items-start gap-3 rounded-xl bg-primary/5 p-3 font-body text-sm text-foreground">
                 <input
                   type="checkbox"
@@ -335,8 +332,7 @@ export default function HealthProfileModal({
                 />
                 <span>{t("guestStorageConsent")}</span>
               </label>
-            )}
-            {!isAccount && <p className="font-body text-xs text-foreground-muted">{t("guestSessionOnly")}</p>}
+            <p className="font-body text-xs text-foreground-muted">{t("guestSessionOnly")}</p>
             {saveError && <p role="alert" className="font-body text-sm text-red-700">{t("saveError")}</p>}
 
             {/* Footer actions */}

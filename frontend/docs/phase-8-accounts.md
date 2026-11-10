@@ -1,3 +1,10 @@
+> **Current status, 2026-11-10:** Visitor registration, Google sign-in, password
+> sign-in and account pages are disabled. Public browsing and classification
+> always allow guest access. Administrator password sign-in and configured
+> authenticator MFA remain protected through `/admin`. Historical Phase 8
+> details below no longer describe public behavior; see the
+> [current access policy](./public-access.md).
+
 # Phase 8: accounts and access
 
 Phase 8 runs on the isolated Neon **development** branch. The production branch

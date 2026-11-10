@@ -91,7 +91,7 @@ the production runtime connection.
 ## Add Google onboarding while SMTP setup is deferred
 
 **Date:** 2026-11-10
-**Status:** Accepted
+**Status:** Superseded by "Keep public access guest-only and retain private administration"
 **Files:** frontend/src/lib/auth/config.ts, frontend/src/components/auth/AuthForm.tsx,
 frontend/src/lib/auth/account-service.ts, frontend/docs/phase-8-accounts.md
 
@@ -101,3 +101,17 @@ explicit versioned consent bound to OAuth server state and account linking
 disabled, accepting Google Cloud credential setup before real onboarding.
 Google-only account controls require a verified session created within five
 minutes; password accounts retain password confirmation and admin protections.
+
+## Keep public access guest-only and retain private administration
+
+**Date:** 2026-11-10
+**Status:** Accepted
+**Supersedes:** Add Google onboarding while SMTP setup is deferred
+**Files:** frontend/src/lib/auth/, frontend/src/lib/collection/service.ts,
+frontend/src/app/, frontend/src/components/auth/
+
+In the context of removing public accounts from fruitelligence.vercel.app,
+we decided for guest-only public access and administrator-only authentication
+through /admin, accepting the loss of public account controls and cross-device
+history. Public auth routes are disabled, stored accounts are preserved, and
+health collection uses explicit guest consent rather than existing auth cookies.

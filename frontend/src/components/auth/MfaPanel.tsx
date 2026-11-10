@@ -8,7 +8,7 @@ import QRCode from "qrcode";
 import { authClient } from "@/lib/auth/client";
 import { buttonClass, errorKey, FormStatus, inputClass, secondaryClass, SubmitButton } from "./form-ui";
 
-export default function MfaPanel({ enrollmentRequired, returnTo = "/admin" }: { enrollmentRequired: boolean; returnTo?: "/admin" | "/account" }) {
+export default function MfaPanel({ enrollmentRequired }: { enrollmentRequired: boolean }) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -29,7 +29,7 @@ export default function MfaPanel({ enrollmentRequired, returnTo = "/admin" }: { 
 
   function finish() {
     setBackupCodes([]); setUri(""); setQr("");
-    router.replace(returnTo); router.refresh();
+    router.replace("/admin"); router.refresh();
   }
 
   async function enroll(event: FormEvent<HTMLFormElement>) {

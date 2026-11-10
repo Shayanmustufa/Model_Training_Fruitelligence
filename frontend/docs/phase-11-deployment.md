@@ -1,5 +1,14 @@
 # Phase 11: FYP deployment
 
+## Public access update (2026-11-10)
+
+The production domain is `https://fruitelligence.vercel.app`. Public visitors
+use guest access; registration, public login, Google OAuth and account routes
+are disabled. `/admin` remains the protected administrator entry point. Set the
+production `BETTER_AUTH_URL` to this domain. Existing account data is preserved;
+guest health storage still requires explicit consent. See [public access](./public-access.md).
+The release notes below describe the earlier accounts rollout.
+
 This phase deploys only `frontend/` to the existing FYP Vercel project. The
 pitching application, shared backend, and unrelated workspace changes are out
 of scope. Production and development use separate Neon branches, runtime

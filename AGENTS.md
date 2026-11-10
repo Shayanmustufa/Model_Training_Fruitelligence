@@ -126,12 +126,16 @@ npm run dev
 | `APP_DATABASE_ENV` | `development` | Required by development database scripts |
 | `BETTER_AUTH_URL` | `http://localhost:3000` | Required; full FYP origin for cookies and email links |
 | `BETTER_AUTH_SECRET` | Random 32+ character secret | Required for auth sessions |
-| `GOOGLE_CLIENT_ID` | Google OAuth web client ID | Required with client secret for Google onboarding |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth web client secret | Server-only; see `frontend/docs/google-sign-in.md` |
-| `GMAIL_SMTP_USER` | `fruitelligence@gmail.com` | Sender for verification and reset email |
-| `GMAIL_SMTP_APP_PASSWORD` | Gmail App Password | Needed before public signup and reset email; see Phase 8 to-do |
+| `GMAIL_SMTP_USER` | `fruitelligence@gmail.com` | Historical sender; public email authentication is disabled |
+| `GMAIL_SMTP_APP_PASSWORD` | Gmail App Password | Historical configuration; administrator login and authenticator MFA do not require SMTP |
 
 > `.env.local` is git-ignored. Copy `.env.local.example` and fill in values before starting.
+
+Public access is guest-only. Public login, registration, Google OAuth, and account
+routes are disabled; `/admin` remains the entry point for protected administrator
+sign-in. Production uses `https://fruitelligence.vercel.app` as `BETTER_AUTH_URL`.
+The stored visitor-login switch must remain off. Guest health storage still
+requires explicit consent; existing auth cookies do not authorize collection.
 
 The approved Neon/admin follow-on phases are 7 (foundation), 8 (accounts/access),
 9 (collection/retention), 10 (admin portal), and 11 (deployment). Follow the phase

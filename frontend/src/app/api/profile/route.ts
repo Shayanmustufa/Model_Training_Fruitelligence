@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   } catch (error) { return fail(error); }
 }
 
-// Guest deletion is independent of account withdrawal, which remains at /api/account/consent.
+// Remove only data identified by the explicit guest storage cookie.
 export async function DELETE(request: Request) {
   try {
     await body(request);

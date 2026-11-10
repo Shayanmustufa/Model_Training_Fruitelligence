@@ -47,39 +47,64 @@ async function main() {
     return { response, body };
   }
   try {
+    // Explicitly provision disposable fixtures through the owner development
+    // connection. Public registration must never provision either identity.
     await client.query('INSERT INTO "user" (id, name, email, email_verified) VALUES ($1, $2, $3, true)', [userId, "Fictional route visitor", email]);
     await client.query("INSERT INTO account (id, account_id, provider_id, user_id, password, updated_at) VALUES ($1, $2, 'credential', $2, $3, now())", [randomUUID(), userId, await hashPassword(password)]);
-    await client.query("INSERT INTO visitors (user_id, locale) VALUES ($1, 'en')", [userId]);
-    await client.query("INSERT INTO consents (visitor_id, purpose, policy_version) SELECT id, 'health_history', 'health-history-v1' FROM visitors WHERE user_id=$1", [userId]);
-    assert.equal((await request("/api/auth/sign-in/email", "POST", { email, password, rememberMe: false })).response.status, 200);
-    assert.equal((await request("/api/account")).body.hasStorageConsent, true);
-    assert.equal((await request("/api/admin/settings")).response.status, 403);
-    assert.equal((await request("/api/account/consent", "DELETE", { password }, "https://attacker.example")).response.status, 403);
-    assert.equal((await request("/api/account/consent", "DELETE", { password: "wrong" })).response.status, 403);
-    assert.equal((await request("/api/account/consent", "DELETE", { password })).response.status, 200);
-    assert.equal((await request("/api/account")).body.hasStorageConsent, false);
-    assert.equal((await request("/")).response.status, 307);
-    assert.equal((await request("/api/account/consent", "POST", { accepted: true, policyVersion: "health-history-v1" })).response.status, 200);
-    assert.equal((await request("/api/account")).body.hasStorageConsent, true);
-    assert.equal((await request("/api/account", "DELETE", { password })).response.status, 200);
-    assert.equal((await request("/api/account")).response.status, 401);
-    const [erasure] = (await client.query<{ total: string }>("SELECT count(*)::text AS total FROM visitors WHERE user_id=$1", [userId])).rows;
-    assert.equal(erasure.total, "0");
+    const rejectedVisitor = await request("/api/auth/sign-in/email", "POST", { email, password, rememberMe: false });
+    assert.equal(rejectedVisitor.response.status, 401);
+    assert.equal(rejectedVisitor.body.code, "INVALID_EMAIL_OR_PASSWORD");
+    assert.equal((await client.query('SELECT id FROM session WHERE user_id=$1', [userId])).rows.length, 0);
+    assert.ok((await request("/api/admin/settings")).response.status >= 400);
+    assert.ok((await request("/api/admin/settings", "PATCH", { requireVisitorLogin: true })).response.status >= 400);
+    const unauthenticatedAdmin = await request("/admin");
+    assert.equal(unauthenticatedAdmin.response.status, 307);
+    assert.equal(new URL(unauthenticatedAdmin.response.headers.get("location")!, origin).pathname, "/admin/login");
+
+    for (const page of ["/login", "/register", "/account", "/forgot-password", "/reset-password", "/verify-email"]) {
+      const result = await request(page);
+      assert.equal(result.response.status, 307, `${page} must leave the retired public auth flow`);
+      assert.equal(new URL(result.response.headers.get("location")!, origin).pathname, "/");
+    }
+    const blockedEndpoints: [string, string, object | undefined][] = [
+      ["/api/auth/sign-up/email", "POST", { email, name: "Visitor", password }],
+      ["/api/auth/sign-in/social", "POST", { provider: "google", callbackURL: origin }],
+      ["/api/auth/callback/google?code=fake&state=fake", "GET", undefined],
+      ["/api/auth/request-password-reset", "POST", { email, redirectTo: origin }],
+      ["/api/auth/reset-password", "POST", { token: "fake", newPassword: password }],
+      ["/api/auth/send-verification-email", "POST", { email }],
+      ["/api/auth/verify-email?token=fake", "GET", undefined],
+      ["/api/account", "GET", undefined],
+      ["/api/account", "DELETE", { password }],
+      ["/api/account/consent", "POST", { accepted: true, policyVersion: "health-history-v1" }],
+      ["/api/account/consent", "DELETE", { password }],
+    ];
+    for (const [endpoint, method, input] of blockedEndpoints) {
+      const result = await request(endpoint, method, input);
+      assert.equal(result.response.status, 404, `${endpoint} must be unavailable`);
+      assert.equal(result.body.code, "PUBLIC_AUTH_DISABLED");
+    }
+
     const [settings] = (await client.query<{ require_visitor_login: boolean }>("SELECT require_visitor_login FROM app_settings WHERE singleton=true")).rows;
     try {
       await client.query("UPDATE app_settings SET require_visitor_login=true WHERE singleton=true");
-      const home = await request("/");
-      assert.equal(home.response.status, 307);
-      assert.ok(home.response.headers.get("location")?.includes("/login"));
-      const classify = await request("/api/classify", "POST");
-      assert.equal(classify.response.status, 401);
+      assert.equal((await request("/")).response.status, 200, "An old login-required flag must not gate the homepage");
+      assert.equal((await request("/api/profile")).response.status, 200, "An old login-required flag must not gate guest profiles");
+      const sessionOnly = await request("/api/profile", "POST", {
+        country: "Pakistan", storage_consent: false,
+        raw_answers: { diabetes: "not_sure", hypertension: "no", anemia: "yes", constipation: null, weight_management: "no" },
+      });
+      assert.equal(sessionOnly.response.status, 200);
+      assert.equal(sessionOnly.body.saved, false);
     } finally {
       await client.query("UPDATE app_settings SET require_visitor_login=$1 WHERE singleton=true", [settings.require_visitor_login]);
     }
+
     cookies.clear();
     await client.query('INSERT INTO "user" (id, name, email, email_verified) VALUES ($1, $2, $3, true)', [adminId, "Fictional route administrator", adminEmail]);
     await client.query("INSERT INTO account (id, account_id, provider_id, user_id, password, updated_at) VALUES ($1, $2, 'credential', $2, $3, now())", [randomUUID(), adminId, await hashPassword(password)]);
     await client.query("INSERT INTO admin_accounts (user_id, enabled) VALUES ($1, true)", [adminId]);
+    assert.equal((await request("/api/auth/sign-in/email", "POST", { email: adminEmail, password, rememberMe: false }, "https://attacker.example")).response.status, 403);
     assert.equal((await request("/api/auth/sign-in/email", "POST", { email: adminEmail, password, rememberMe: false })).response.status, 200);
     if (process.env.ADMIN_MFA_REQUIRED === "true") {
       assert.equal((await request("/api/admin/settings")).response.status, 403);
@@ -90,18 +115,16 @@ async function main() {
     }
     assert.equal((await request("/api/admin/settings")).response.status, 200);
     const [before] = (await client.query<{ require_visitor_login: boolean; updated_at: Date; updated_by: string | null }>("SELECT require_visitor_login, updated_at, updated_by FROM app_settings WHERE singleton=true")).rows;
-    try {
-      const changed = await request("/api/admin/settings", "PATCH", { requireVisitorLogin: true });
-      assert.equal(changed.response.status, 200);
-      assert.equal(changed.body.requireVisitorLogin, true);
-      assert.equal((await fetch(`${origin}/`, { redirect: "manual" })).status, 307);
-      const restored = await request("/api/admin/settings", "PATCH", { requireVisitorLogin: before.require_visitor_login });
-      assert.equal(restored.response.status, 200);
-      assert.equal(restored.body.requireVisitorLogin, before.require_visitor_login);
-    } finally {
-      await client.query("UPDATE app_settings SET require_visitor_login=$1, updated_at=$2, updated_by=$3 WHERE singleton=true", [before.require_visitor_login, before.updated_at, before.updated_by]);
-    }
-    console.log("Live development routes passed: account consent/deletion, guest gating, configured admin access, and audited access-switch updates.");
+    assert.equal((await request("/api/admin/settings", "PATCH", { requireVisitorLogin: true }, "https://attacker.example")).response.status, 403);
+    const changed = await request("/api/admin/settings", "PATCH", { requireVisitorLogin: !before.require_visitor_login });
+    assert.equal(changed.response.status, 403);
+    assert.equal(changed.body.code, "PUBLIC_AUTH_DISABLED");
+    const [after] = (await client.query("SELECT require_visitor_login, updated_at, updated_by FROM app_settings WHERE singleton=true")).rows;
+    assert.deepEqual(after, before, "Administrators cannot re-enable public login or mutate the saved flag");
+    assert.equal((await request("/")).response.status, 200);
+    assert.equal((await request("/api/auth/sign-out", "POST", {})).response.status, 200);
+    assert.ok((await request("/api/admin/settings")).response.status >= 400, "Administrator logout must revoke access");
+    console.log("Live development routes passed: retired public auth/pages, nonadmin rejection, unrestricted guest home/profile, administrator password/MFA/CSRF/logout, and immutable login settings.");
   } finally {
     await client.query('DELETE FROM "user" WHERE id=$1', [userId]);
     await client.query("DELETE FROM admin_audit_logs WHERE actor_user_id=$1", [adminId]);

@@ -1,13 +1,14 @@
 import { betterAuth } from "better-auth";
-import { APIError, addOAuthServerContext, createAuthMiddleware, getAuthoritativeSessionFromCtx, getOAuthState, isAPIError } from "better-auth/api";
+import { APIError, createAuthMiddleware, getAuthoritativeSessionFromCtx, isAPIError } from "better-auth/api";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { twoFactor } from "better-auth/plugins";
 import { and, eq, sql } from "drizzle-orm";
 import type { getDb } from "../db";
 import * as authSchema from "../db/auth-schema";
 import * as appSchema from "../db/schema";
-import { ADMIN_IDLE_SECONDS, ADMIN_SESSION_SECONDS, MIN_PASSWORD_LENGTH, STORAGE_POLICY_VERSION, authLocale, type AuthLocale } from "./policy";
+import { ADMIN_IDLE_SECONDS, ADMIN_SESSION_SECONDS, MIN_PASSWORD_LENGTH, type AuthLocale } from "./policy";
 import { authOrigins } from "./origins";
+import { isAllowedAuthEndpoint } from "./endpoints";
 
 export type AuthDatabase = ReturnType<typeof getDb>;
 export type AuthEmail = { to: string; url: string; kind: "verification" | "reset"; locale?: AuthLocale };
@@ -19,11 +20,10 @@ export interface AuthConfiguration {
   sendMail: (message: AuthEmail) => Promise<void>;
   ensureEmailConfigured?: () => void;
   adminMfaRequired?: boolean;
-  google?: { clientId: string; clientSecret: string };
 }
 
 export function createAuth(configuration: AuthConfiguration) {
-  const { db, baseURL, secret, sendMail } = configuration;
+  const { db, baseURL, secret } = configuration;
   if (secret.length < 32) throw new Error("BETTER_AUTH_SECRET must contain at least 32 characters.");
   const origin = new URL(baseURL).origin;
   if (configuration.production && !origin.startsWith("https://")) throw new Error("Production authentication requires HTTPS.");
@@ -34,8 +34,7 @@ export function createAuth(configuration: AuthConfiguration) {
     secret,
     trustedOrigins: authOrigins(origin, process.env.BETTER_AUTH_ADDITIONAL_ORIGINS),
     logger: { disabled: true },
-    socialProviders: configuration.google ? { google: { ...configuration.google, disableImplicitSignUp: true } } : {},
-    onAPIError: { errorURL: `${origin}/login` },
+    onAPIError: { errorURL: `${origin}/admin/login` },
     database: drizzleAdapter(db, { provider: "pg", schema: authSchema, transaction: true }),
     advanced: {
       useSecureCookies: configuration.production ?? false,
@@ -48,20 +47,9 @@ export function createAuth(configuration: AuthConfiguration) {
       autoSignIn: false,
       minPasswordLength: MIN_PASSWORD_LENGTH,
       maxPasswordLength: 128,
-      resetPasswordTokenExpiresIn: 60 * 30,
-      revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => { await sendMail({ to: user.email, url, kind: "reset" }); },
+      disableSignUp: true,
     },
-    emailVerification: {
-      sendOnSignUp: true,
-      sendOnSignIn: true,
-      autoSignInAfterVerification: false,
-      expiresIn: 60 * 60,
-      sendVerificationEmail: async ({ user, url }, request) => {
-        const locale = request ? authLocale(request.headers.get("cookie")?.match(/(?:^|;\s*)NEXT_LOCALE=(en|ur|ar)(?:;|$)/)?.[1]) : "en";
-        await sendMail({ to: user.email, url, kind: "verification", locale });
-      },
-    },
+    emailVerification: { sendOnSignUp: false, sendOnSignIn: false },
     user: { deleteUser: { enabled: false } },
     account: { accountLinking: { enabled: false } },
     rateLimit: {
@@ -88,33 +76,9 @@ export function createAuth(configuration: AuthConfiguration) {
     },
     plugins: configuration.adminMfaRequired ? [twoFactor({ issuer: "Agrovisoon FYP", skipVerificationOnEnable: false, allowPasswordless: false, backupCodeOptions: { storeBackupCodes: "encrypted" } })] : [],
     databaseHooks: {
-      user: { create: {
-        before: async (value, ctx) => {
-          if (ctx?.path !== "/callback/:id") return;
-          const state = await getOAuthState();
-          if (state?.serverContext?.storageConsent !== STORAGE_POLICY_VERSION) {
-            throw new APIError("BAD_REQUEST", { code: "STORAGE_CONSENT_REQUIRED", message: "STORAGE_CONSENT_REQUIRED" });
-          }
-          if (!value.emailVerified) throw new APIError("FORBIDDEN", { code: "EMAIL_NOT_VERIFIED", message: "EMAIL_NOT_VERIFIED" });
-        },
-        after: async (value, ctx) => {
-          if (ctx?.path !== "/callback/:id") return;
-          const state = await getOAuthState();
-          // Better Auth queues create.after until its user/account transaction commits.
-          try {
-            await db.transaction(async (tx) => {
-              const [visitor] = await tx.insert(appSchema.visitors).values({ userId: value.id, locale: authLocale(state?.serverContext?.locale) }).onConflictDoNothing({ target: appSchema.visitors.userId }).returning();
-              if (visitor) await tx.insert(appSchema.consents).values({ visitorId: visitor.id, purpose: "health_history", policyVersion: STORAGE_POLICY_VERSION });
-            });
-          } catch {
-            // Roll back this new identity when possible. Never delete an identity
-            // concurrently used by a successfully issued session.
-            await db.delete(authSchema.user).where(and(eq(authSchema.user.id, value.id), sql`not exists (select 1 from ${authSchema.session} where ${authSchema.session.userId} = ${value.id})`)).catch(() => undefined);
-            throw new APIError("SERVICE_UNAVAILABLE", { code: "OAUTH_ONBOARDING_FAILED", message: "OAUTH_ONBOARDING_FAILED" });
-          }
-        },
-      } },
       session: { create: { before: async (value) => {
+        const [admin] = await db.select({ id: authSchema.user.id }).from(authSchema.user).innerJoin(appSchema.adminAccounts, eq(appSchema.adminAccounts.userId, authSchema.user.id)).where(and(eq(authSchema.user.id, value.userId), eq(authSchema.user.emailVerified, true), eq(appSchema.adminAccounts.enabled, true))).limit(1);
+        if (!admin) throw new APIError("UNAUTHORIZED", { code: "INVALID_EMAIL_OR_PASSWORD", message: "INVALID_EMAIL_OR_PASSWORD" });
         const createdAt = value.createdAt ?? new Date();
         const limit = createdAt.getTime() + ADMIN_SESSION_SECONDS * 1000;
         return { data: { ...value, expiresAt: new Date(Math.min(value.expiresAt.getTime(), limit)), adminMfaVerifiedAt: null, adminLastSeenAt: createdAt } };
@@ -122,26 +86,11 @@ export function createAuth(configuration: AuthConfiguration) {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path === "/sign-in/social") {
-          if (ctx.body?.provider !== "google" || !configuration.google) throw new APIError("SERVICE_UNAVAILABLE", { code: "GOOGLE_UNAVAILABLE", message: "GOOGLE_UNAVAILABLE" });
-          // Only the state-bound redirect flow can provision consented accounts.
-          if (ctx.body.idToken) throw new APIError("BAD_REQUEST", { code: "OAUTH_REDIRECT_REQUIRED", message: "OAUTH_REDIRECT_REQUIRED" });
-          if (ctx.body.requestSignUp === true) {
-            const data = ctx.body.additionalData;
-            if (data?.storageConsent !== true || data?.policyVersion !== STORAGE_POLICY_VERSION) throw new APIError("BAD_REQUEST", { code: "STORAGE_CONSENT_REQUIRED", message: "STORAGE_CONSENT_REQUIRED" });
-            if (!["en", "ur", "ar"].includes(data.locale)) throw new APIError("BAD_REQUEST", { code: "INVALID_LOCALE", message: "INVALID_LOCALE" });
-            await addOAuthServerContext({ storageConsent: STORAGE_POLICY_VERSION, locale: data.locale });
-          }
-        }
-        if (["/sign-up/email", "/request-password-reset", "/send-verification-email"].includes(ctx.path)) {
-          try { configuration.ensureEmailConfigured?.(); }
-          catch { throw new APIError("SERVICE_UNAVAILABLE", { code: "EMAIL_UNAVAILABLE", message: "EMAIL_UNAVAILABLE" }); }
-        }
-        if (ctx.path === "/sign-up/email") {
-          if (ctx.body?.storageConsent !== true || ctx.body?.policyVersion !== STORAGE_POLICY_VERSION) {
-            throw new APIError("BAD_REQUEST", { code: "STORAGE_CONSENT_REQUIRED", message: "STORAGE_CONSENT_REQUIRED" });
-          }
-          if (ctx.body.locale !== undefined && !["en", "ur", "ar"].includes(ctx.body.locale)) throw new APIError("BAD_REQUEST", { code: "INVALID_LOCALE", message: "INVALID_LOCALE" });
+        if (!isAllowedAuthEndpoint(ctx.path)) throw new APIError("NOT_FOUND", { code: "PUBLIC_AUTH_DISABLED", message: "PUBLIC_AUTH_DISABLED" });
+        if (ctx.path === "/sign-in/email") {
+          const email = typeof ctx.body?.email === "string" ? ctx.body.email.trim().toLowerCase() : "";
+          const [admin] = await db.select({ id: authSchema.user.id }).from(authSchema.user).innerJoin(appSchema.adminAccounts, eq(appSchema.adminAccounts.userId, authSchema.user.id)).where(and(eq(authSchema.user.email, email), eq(authSchema.user.emailVerified, true), eq(appSchema.adminAccounts.enabled, true))).limit(1);
+          if (!admin) throw new APIError("UNAUTHORIZED", { code: "INVALID_EMAIL_OR_PASSWORD", message: "INVALID_EMAIL_OR_PASSWORD" });
         }
         if (ctx.path.startsWith("/two-factor/")) {
           if (ctx.body?.trustDevice === true || ctx.body?.disableSession === true || (ctx.path === "/two-factor/enable" && ctx.body?.method === "otp")) {
@@ -156,6 +105,7 @@ export function createAuth(configuration: AuthConfiguration) {
           const account = await getAuthoritativeSessionFromCtx(ctx);
           if (account) {
             const [admin] = await db.select().from(appSchema.adminAccounts).where(and(eq(appSchema.adminAccounts.userId, account.user.id), eq(appSchema.adminAccounts.enabled, true))).limit(1);
+            if (!admin || !account.user.emailVerified) throw new APIError("UNAUTHORIZED", { code: "UNAUTHENTICATED", message: "UNAUTHENTICATED" });
             if (admin) {
               const [stored] = await db.select().from(authSchema.session).where(eq(authSchema.session.id, account.session.id)).limit(1);
               const now = Date.now();
@@ -174,16 +124,6 @@ export function createAuth(configuration: AuthConfiguration) {
       after: createAuthMiddleware(async (ctx) => {
         const result = ctx.context.returned;
         if (isAPIError(result)) return;
-        if (ctx.path === "/sign-up/email" && result && typeof result === "object" && "user" in result) {
-          // Duplicate signups return synthetic IDs; require the exact persisted account.
-          const returnedUser = result.user as { id?: string } | undefined;
-          if (!returnedUser?.id) return;
-          const [created] = await db.select({ id: authSchema.user.id }).from(authSchema.user).where(and(eq(authSchema.user.id, returnedUser.id), eq(authSchema.user.email, String(ctx.body.email).toLowerCase()))).limit(1);
-          if (created) await db.transaction(async (tx) => {
-            const [visitor] = await tx.insert(appSchema.visitors).values({ userId: created.id, locale: authLocale(ctx.body.locale) }).onConflictDoNothing({ target: appSchema.visitors.userId }).returning();
-            if (visitor) await tx.insert(appSchema.consents).values({ visitorId: visitor.id, purpose: "health_history", policyVersion: STORAGE_POLICY_VERSION });
-          });
-        }
         if (!["/two-factor/verify-totp", "/two-factor/verify-backup-code"].includes(ctx.path)) return;
         if (!result || typeof result !== "object" || !("token" in result) || typeof result.token !== "string") return;
         // Enrollment rotates the session before valid() returns its old token.

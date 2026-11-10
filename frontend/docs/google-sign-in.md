@@ -1,3 +1,9 @@
+> **Historical setup, superseded 2026-11-10:** Public authentication is disabled.
+> Google credentials do not enable it. The public website and classifier use
+> guest access; only provisioned administrators can sign in through `/admin`.
+> See [current access policy](./public-access.md). The instructions below are
+> retained only as a reference for an explicitly approved future restoration.
+
 # Google account onboarding
 
 Google sign-in uses the existing Better Auth accounts and restricted runtime

@@ -1,6 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requirePublicAccess } from "@/lib/auth/access";
-import { getTranslations } from "next-intl/server";
 import { recordScan } from "@/lib/collection/service";
 import { CollectionError, scanMetadata } from "@/lib/collection/validation";
 
@@ -20,12 +18,6 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60; // Allow up to 60s for Render cold starts
 
 export async function POST(req: NextRequest) {
-  const access = await requirePublicAccess(req.headers);
-  if (!access.allowed) {
-    const t = await getTranslations("auth");
-    const status = access.reason === "login" ? 401 : access.reason === "consent" ? 403 : 503;
-    return NextResponse.json({ error: t(access.reason === "consent" ? "errors.consent" : access.reason === "login" ? "errors.forbidden" : "errors.network"), code: access.reason.toUpperCase() }, { status, headers: { "Cache-Control": "private, no-store", "Vary": "Cookie" } });
-  }
   // ── Forward the multipart form-data straight through ───────────────────
   let formData: FormData;
   try {

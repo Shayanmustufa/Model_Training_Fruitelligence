@@ -1,9 +1,12 @@
 import { getAuth } from "@/lib/auth/server";
 import { PRIVATE_HEADERS, stripSessionSecrets } from "@/lib/auth/http";
+import { isAllowedAuthEndpoint } from "@/lib/auth/endpoints";
 
 export const dynamic = "force-dynamic";
 
 async function handle(request: Request) {
+  const path = new URL(request.url).pathname.slice("/api/auth".length);
+  if (!isAllowedAuthEndpoint(path)) return Response.json({ code: "PUBLIC_AUTH_DISABLED" }, { status: 404, headers: PRIVATE_HEADERS });
   try {
     if (request.method === "POST" && Number(request.headers.get("content-length") || 0) > 16_384) {
       return Response.json({ code: "REQUEST_TOO_LARGE" }, { status: 413, headers: PRIVATE_HEADERS });
