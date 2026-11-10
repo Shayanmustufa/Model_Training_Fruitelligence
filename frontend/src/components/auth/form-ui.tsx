@@ -27,6 +27,10 @@ export function errorKey(code?: string) {
     case "TOO_MANY_REQUESTS": case "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE": case "ACCOUNT_TEMPORARILY_LOCKED": case "RATE_LIMITED": return "errors.rateLimit";
     case "CONSENT_REQUIRED": case "STORAGE_CONSENT_REQUIRED": return "errors.consent";
     case "ADMIN_DISABLED": case "FORBIDDEN": case "ADMIN_FORBIDDEN": case "ADMIN_ACCOUNT_PROTECTED": return "errors.forbidden";
+    case "GOOGLE_UNAVAILABLE": case "PROVIDER_NOT_FOUND": return "errors.googleUnavailable";
+    case "access_denied": return "errors.googleCancelled";
+    case "signup_disabled": return "errors.googleRegister";
+    case "account_not_linked": case "email_does_not_match": return "errors.googleLink";
     case "EMAIL_UNAVAILABLE": case "AUTH_UNAVAILABLE": return "errors.network";
     case "SESSION_EXPIRED": case "UNAUTHENTICATED": return "errors.credentials";
     case "MFA_REQUIRED": return "errors.code";

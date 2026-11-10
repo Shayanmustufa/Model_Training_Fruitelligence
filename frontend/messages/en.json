@@ -568,7 +568,12 @@
       "consent": "Storage consent is required to create or use an account.",
       "forbidden": "This account cannot perform this action. Contact your administrator.",
       "generic": "We could not complete this request. Please try again.",
-      "network": "We could not connect. Check your connection and try again."
+      "network": "We could not connect. Check your connection and try again.",
+      "googleUnavailable": "Google sign-in is not configured yet. Please try again later.",
+      "googleCancelled": "Google sign-in was cancelled. Please try again.",
+      "googleRegister": "Create your account first and accept the storage policy to continue with Google.",
+      "googleLink": "This email already has an account. Sign in using its original method.",
+      "reauthentication": "Please sign out and sign in with Google again before confirming."
     },
     "account": {
       "title": "My account",
@@ -593,7 +598,8 @@
       "deleteConfirmTitle": "Confirm account deletion",
       "withdrawConfirmTitle": "Confirm consent withdrawal",
       "deleteConfirm": "This permanently deletes your account and associated records. Enter your password to confirm.",
-      "withdrawConfirm": "This erases stored questionnaire answers and scan history. Account-linked classification remains unavailable until you renew consent. Enter your password to confirm."
+      "withdrawConfirm": "This erases stored questionnaire answers and scan history. Account-linked classification remains unavailable until you renew consent. Enter your password to confirm.",
+      "googleConfirmation": "Confirm using a Google sign-in from the last five minutes. If needed, sign out and sign in with Google again."
     },
     "adminHome": {
       "title": "Administration",
@@ -654,7 +660,9 @@
       "newsletterDescription": "Newsletter consent and subscriptions are separate from account health storage. Deleting an account or withdrawing health storage consent does not unsubscribe you from the newsletter.",
       "imagesTitle": "Images and camera frames",
       "imagesDescription": "This database does not store uploaded images, camera frames, or image filenames. Images are sent to the inference service to generate a prediction."
-    }
+    },
+    "googleContinue": "Continue with Google",
+    "emailAlternative": "Or use your email and password"
   },
   "adminPortal": {
     "eyebrow": "Administration",

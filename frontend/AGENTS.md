@@ -21,6 +21,11 @@ and `BETTER_AUTH_SECRET`. Development migration and administrator setup use
 `DIRECT_DATABASE_URL` with `APP_DATABASE_ENV=development`; the direct owner URL
 must not be configured as the application runtime credential.
 
+Google visitor onboarding additionally uses server-only `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET`; it does not require Gmail SMTP. Exact Google Console
+origins and callback setup are documented in `docs/google-sign-in.md`. Keep
+server-validated storage consent and disabled account auto-linking intact.
+
 Phase 11 production setup is documented in `docs/phase-11-deployment.md`.
 One-time production commands use process-only `PRODUCTION_DIRECT_DATABASE_URL`,
 `PRODUCTION_DATABASE_URL`, `APP_DATABASE_ENV=production`, and an explicit

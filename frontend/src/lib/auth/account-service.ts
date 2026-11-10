@@ -1,6 +1,6 @@
 import { verifyPassword } from "better-auth/crypto";
-import { and, eq, isNull, sql } from "drizzle-orm";
-import { account as credentials, rateLimit, user } from "../db/auth-schema";
+import { and, eq, gt, isNull, lte, sql } from "drizzle-orm";
+import { account as credentials, rateLimit, session, user } from "../db/auth-schema";
 import { adminAccounts, consents, visitors } from "../db/schema";
 import type { AuthDatabase } from "./config";
 import { getCurrentAccount } from "./access";
@@ -29,11 +29,31 @@ async function checkPassword(db: AuthDatabase, userId: string, password: string)
   if (!record?.password || !await verifyPassword({ hash: record.password, password })) throw new AccountError("INVALID_PASSWORD", 403);
 }
 
+async function confirmAccount(db: AuthDatabase, current: Awaited<ReturnType<typeof ownedAccount>>, password: string) {
+  const providers = await db.select({ providerId: credentials.providerId }).from(credentials).where(eq(credentials.userId, current.user.id));
+  // A credential account always requires its password, including linked accounts.
+  if (providers.some((provider) => provider.providerId === "credential")) {
+    await checkPassword(db, current.user.id, password);
+    return;
+  }
+  if (!providers.some((provider) => provider.providerId === "google")) throw new AccountError("REAUTHENTICATION_REQUIRED", 403);
+  const now = new Date();
+  // Read the authoritative session and verification flag; a refreshed old session
+  // must not extend the confirmation window for irreversible account actions.
+  const [recent] = await db.select({ id: session.id }).from(session).innerJoin(user, eq(user.id, session.userId)).where(and(
+    eq(session.id, current.session.id), eq(session.userId, current.user.id),
+    eq(user.emailVerified, true), gt(session.expiresAt, now),
+    gt(session.createdAt, new Date(now.getTime() - 5 * 60_000)), lte(session.createdAt, now),
+  )).limit(1);
+  if (!recent) throw new AccountError("REAUTHENTICATION_REQUIRED", 403);
+}
+
 export async function accountSummary(db: AuthDatabase, headers: Headers) {
   const current = await ownedAccount(headers);
   const [consent] = await db.select({ id: consents.id }).from(consents).innerJoin(visitors, eq(visitors.id, consents.visitorId)).where(and(eq(visitors.userId, current.user.id), eq(consents.purpose, "health_history"), eq(consents.policyVersion, STORAGE_POLICY_VERSION), isNull(consents.withdrawnAt))).limit(1);
   const [admin] = await db.select({ id: adminAccounts.userId }).from(adminAccounts).where(and(eq(adminAccounts.userId, current.user.id), eq(adminAccounts.enabled, true))).limit(1);
-  return { name: current.user.name, email: current.user.email, emailVerified: current.user.emailVerified, hasStorageConsent: !!consent, isAdmin: !!admin };
+  const [credential] = await db.select({ id: credentials.id }).from(credentials).where(and(eq(credentials.userId, current.user.id), eq(credentials.providerId, "credential"))).limit(1);
+  return { name: current.user.name, email: current.user.email, emailVerified: current.user.emailVerified, hasStorageConsent: !!consent, isAdmin: !!admin, hasPassword: !!credential };
 }
 
 export async function renewConsent(db: AuthDatabase, headers: Headers, locale: unknown) {
@@ -53,7 +73,7 @@ export async function renewConsent(db: AuthDatabase, headers: Headers, locale: u
 
 export async function withdrawConsent(db: AuthDatabase, headers: Headers, password: string) {
   const current = await ownedAccount(headers);
-  await checkPassword(db, current.user.id, password);
+  await confirmAccount(db, current, password);
   await db.delete(visitors).where(eq(visitors.userId, current.user.id));
 }
 
@@ -61,7 +81,7 @@ export async function deleteAccount(db: AuthDatabase, headers: Headers, password
   const current = await ownedAccount(headers);
   const [admin] = await db.select({ id: adminAccounts.userId }).from(adminAccounts).where(eq(adminAccounts.userId, current.user.id)).limit(1);
   if (admin) throw new AccountError("ADMIN_ACCOUNT_PROTECTED", 403);
-  await checkPassword(db, current.user.id, password);
+  await confirmAccount(db, current, password);
   await db.transaction(async (tx) => {
     await tx.delete(rateLimit).where(eq(rateLimit.key, `account-confirm:${current.user.id}`));
     await tx.delete(user).where(eq(user.id, current.user.id));

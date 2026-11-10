@@ -7,9 +7,9 @@ import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth/client";
 import { buttonClass, errorKey, FormStatus, inputClass, secondaryClass, SubmitButton } from "./form-ui";
 
-export interface AccountPanelProps { name: string; email: string; emailVerified: boolean; hasStorageConsent: boolean; isAdmin: boolean }
+export interface AccountPanelProps { name: string; email: string; emailVerified: boolean; hasStorageConsent: boolean; isAdmin: boolean; hasPassword: boolean }
 
-export default function AccountPanel({ name, email, emailVerified, hasStorageConsent, isAdmin }: AccountPanelProps) {
+export default function AccountPanel({ name, email, emailVerified, hasStorageConsent, isAdmin, hasPassword }: AccountPanelProps) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [action, setAction] = useState<"withdraw" | "delete" | null>(null);
@@ -21,7 +21,7 @@ export default function AccountPanel({ name, email, emailVerified, hasStorageCon
     setError(""); setSuccess(""); setBusy(true);
     try {
       const response = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-      if (!response.ok) { const result = await response.json().catch(() => ({})); setError(t(errorKey(result.code))); return false; }
+      if (!response.ok) { const result = await response.json().catch(() => ({})); setError(t(result.code === "REAUTHENTICATION_REQUIRED" ? "errors.reauthentication" : errorKey(result.code))); return false; }
       return true;
     } catch { setError(t("errors.network")); return false; }
     finally { setBusy(false); }
@@ -54,7 +54,7 @@ export default function AccountPanel({ name, email, emailVerified, hasStorageCon
       </section>
       <section className="rounded-xl bg-white p-6"><h2 className="text-lg font-semibold">{t("account.nextTitle")}</h2><p className="mt-3 text-foreground-muted">{t("account.nextDescription")}</p><div className="mt-5 flex flex-wrap gap-3"><Link href="/" className={buttonClass}>{t("account.continue")}</Link>{isAdmin && <Link href="/admin" className={secondaryClass}>{t("adminHome.title")}</Link>}</div></section>
       <section className="rounded-xl bg-white p-6"><h2 className="text-lg font-semibold">{t("account.deleteTitle")}</h2><p className="mt-3 leading-relaxed text-foreground-muted">{t("account.deleteDescription")}</p><button onClick={() => { setAction("delete"); setError(""); }} disabled={busy} className="focus-ring-custom mt-5 min-h-11 rounded-lg px-3 py-2 text-sm font-semibold text-red-800 underline underline-offset-4">{t("account.delete")}</button></section>
-      {action && <section aria-labelledby="confirm-title" className="rounded-xl bg-white p-6"><h2 id="confirm-title" className="text-lg font-semibold">{t(action === "delete" ? "account.deleteConfirmTitle" : "account.withdrawConfirmTitle")}</h2><p className="mt-3 leading-relaxed text-foreground-muted">{t(action === "delete" ? "account.deleteConfirm" : "account.withdrawConfirm")}</p><form onSubmit={destructive} className="mt-5 space-y-4"><label className="block text-sm font-medium">{t("password")}<input autoFocus name="password" type="password" autoComplete="current-password" required disabled={busy} className={inputClass} /></label><SubmitButton busy={busy}>{t("confirm")}</SubmitButton><button type="button" disabled={busy} onClick={() => setAction(null)} className={`${secondaryClass} w-full`}>{t("cancel")}</button></form></section>}
+      {action && <section aria-labelledby="confirm-title" className="rounded-xl bg-white p-6"><h2 id="confirm-title" className="text-lg font-semibold">{t(action === "delete" ? "account.deleteConfirmTitle" : "account.withdrawConfirmTitle")}</h2><p className="mt-3 leading-relaxed text-foreground-muted">{t(hasPassword ? (action === "delete" ? "account.deleteConfirm" : "account.withdrawConfirm") : "account.googleConfirmation")}</p><form onSubmit={destructive} className="mt-5 space-y-4">{hasPassword ? <label className="block text-sm font-medium">{t("password")}<input autoFocus name="password" type="password" autoComplete="current-password" required disabled={busy} className={inputClass} /></label> : <Link href="/login?returnTo=/account" className="inline-block text-sm text-primary underline underline-offset-4">{t("signIn")}</Link>}<SubmitButton busy={busy}>{t("confirm")}</SubmitButton><button type="button" disabled={busy} onClick={() => setAction(null)} className={`${secondaryClass} w-full`}>{t("cancel")}</button></form></section>}
     </div>
   </section>;
 }

@@ -19,7 +19,8 @@ expires after thirty minutes of inactivity. When MFA is enabled again, each
 admin session must prove a second factor before accessing the portal.
 
 Account settings can renew consent, erase stored visitor data on withdrawal,
-and delete a public account after password confirmation. Administrator account
+and delete a public account after password confirmation, or a Google sign-in
+within the last five minutes for Google-only accounts. Administrator account
 deletion is blocked through the public account API. Phase 9 connected
 questionnaire, scan, and subscriber collection; Phase 10 added the full
 `/admin` portal. See `phase-9-collection.md` and `phase-10-admin-portal.md`.
@@ -53,3 +54,12 @@ reset, denial for public users, MFA enrollment and recovery, disabled admins,
 logout, session deadlines, and the access switch. Apply reviewed migrations to
 the development branch with `npm.cmd run db:migrate`; production migration is a
 Phase 11 task.
+
+## Google onboarding without SMTP
+
+Visitors can now register and sign in with Google while Gmail SMTP setup is
+pending. Configure the server-only `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
+using the exact origins and callback URI in [Google sign-in setup](./google-sign-in.md).
+New Google registrations still require the current storage consent. Existing
+password accounts keep their original login method; Google does not auto-link
+them. SMTP remains required for password signup, verification and password reset.

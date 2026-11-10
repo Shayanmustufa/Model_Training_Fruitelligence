@@ -87,3 +87,17 @@ The runtime role uses a separate pooled credential; deployment uses an isolated
 checkout to exclude unrelated workspace edits. This adds manual release steps
 but prevents a development command or owner credential from silently becoming
 the production runtime connection.
+
+## Add Google onboarding while SMTP setup is deferred
+
+**Date:** 2026-11-10
+**Status:** Accepted
+**Files:** frontend/src/lib/auth/config.ts, frontend/src/components/auth/AuthForm.tsx,
+frontend/src/lib/auth/account-service.ts, frontend/docs/phase-8-accounts.md
+
+In the context of public registration blocked by deferred Gmail SMTP setup,
+we decided for Google OAuth through the existing Better Auth server, with
+explicit versioned consent bound to OAuth server state and account linking
+disabled, accepting Google Cloud credential setup before real onboarding.
+Google-only account controls require a verified session created within five
+minutes; password accounts retain password confirmation and admin protections.

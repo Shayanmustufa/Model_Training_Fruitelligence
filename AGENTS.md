@@ -126,6 +126,8 @@ npm run dev
 | `APP_DATABASE_ENV` | `development` | Required by development database scripts |
 | `BETTER_AUTH_URL` | `http://localhost:3000` | Required; full FYP origin for cookies and email links |
 | `BETTER_AUTH_SECRET` | Random 32+ character secret | Required for auth sessions |
+| `GOOGLE_CLIENT_ID` | Google OAuth web client ID | Required with client secret for Google onboarding |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth web client secret | Server-only; see `frontend/docs/google-sign-in.md` |
 | `GMAIL_SMTP_USER` | `fruitelligence@gmail.com` | Sender for verification and reset email |
 | `GMAIL_SMTP_APP_PASSWORD` | Gmail App Password | Needed before public signup and reset email; see Phase 8 to-do |
 

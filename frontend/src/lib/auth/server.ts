@@ -19,6 +19,9 @@ export function getAuth(): Auth {
     sendMail: scheduleAuthEmail,
     ensureEmailConfigured: assertAuthEmailConfigured,
     adminMfaRequired,
+    google: process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()
+      ? { clientId: process.env.GOOGLE_CLIENT_ID.trim(), clientSecret: process.env.GOOGLE_CLIENT_SECRET.trim() }
+      : undefined,
   });
   return instance;
 }

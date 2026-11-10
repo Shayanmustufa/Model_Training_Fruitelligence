@@ -21,6 +21,8 @@
     "db:seed": "tsx scripts/db-seed.ts",
     "test:db": "tsx scripts/test-db-schema.ts",
     "test:auth": "tsx scripts/test-auth-access.ts",
+    "test:google-auth": "tsx scripts/test-google-auth.ts",
+    "test:account-confirmation": "node scripts/test-account-confirmation.cjs",
     "test:auth-routes": "tsx scripts/test-auth-routes.ts",
     "admin:create": "tsx scripts/admin-create.ts"
   },
