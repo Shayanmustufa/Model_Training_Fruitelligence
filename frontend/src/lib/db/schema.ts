@@ -15,6 +15,7 @@ export const subscriberStatus = pgEnum("subscriber_status", ["subscribed", "unsu
 export const adminAccounts = pgTable("admin_accounts", {
   userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
   enabled: boolean("enabled").notNull().default(true),
+  patternHash: text("pattern_hash"),
   createdAt: time("created_at").notNull().defaultNow(),
 });
 

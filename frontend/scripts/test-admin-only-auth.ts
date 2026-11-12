@@ -13,6 +13,7 @@ import * as appSchema from "../src/lib/db/schema";
 
 const origin = "http://localhost:3000";
 const password = `Test!${randomBytes(18).toString("base64url")}`;
+const adminPattern = [1, 2, 5, 8, 9, 6];
 let browserNumber = 0;
 type AuthBody = {
   code?: string; message?: string; token?: string | null;
@@ -68,7 +69,7 @@ async function main() {
     assert.deepEqual(await guards.requirePublicAccess(browser.headers()), { allowed: true });
   }
   async function signIn(browser: Browser, email: string, overrides: object = {}) {
-    return request(browser, "sign-in/email", { email, password, ...overrides });
+    return request(browser, "admin-pattern/sign-in", { email, pattern: adminPattern, ...overrides });
   }
   try {
     await migrate(database, { migrationsFolder: "./drizzle" });
@@ -97,7 +98,12 @@ async function main() {
       const id = randomUUID();
       await client.query('INSERT INTO "user" (id, name, email, email_verified) VALUES ($1, $2, $3, $4)', [id, "Fictional auth fixture", email, verified]);
       await client.query("INSERT INTO account (id, account_id, provider_id, user_id, password, updated_at) VALUES ($1, $2, 'credential', $2, $3, now())", [randomUUID(), id, hashedPassword]);
-      if (membership !== null) await client.query("INSERT INTO admin_accounts (user_id, enabled) VALUES ($1, $2)", [id, membership]);
+      if (membership !== null) {
+        await client.query(
+          "INSERT INTO admin_accounts (user_id, enabled, pattern_hash) VALUES ($1, $2, $3)",
+          [id, membership, membership ? await hashPassword(adminPattern.join("-")) : null],
+        );
+      }
       return id;
     }
     const visitorId = await provision("visitor@demo.example", null);
@@ -106,14 +112,14 @@ async function main() {
     const adminId = await provision("administrator@demo.example", true);
     const unknown = await signIn(new Browser(), "unknown@demo.example");
     assert.ok(unknown.response.status >= 400);
-    assert.equal(unknown.data.code, "INVALID_EMAIL_OR_PASSWORD");
+    assert.equal(unknown.data.code, "INVALID_ADMIN_PATTERN");
     for (const email of ["visitor@demo.example", "disabled@demo.example", "unverified@demo.example"]) {
       const result = await signIn(new Browser(), email);
       assert.ok(result.response.status >= 400, `${email} must not sign in`);
       assert.equal(result.data.code, unknown.data.code, "Sign-in must not reveal membership or verification status");
     }
-    const wrongPassword = await signIn(new Browser(), "administrator@demo.example", { password: "wrong-password-value" });
-    assert.equal(wrongPassword.data.code, unknown.data.code);
+    const wrongPattern = await signIn(new Browser(), "administrator@demo.example", { pattern: [1, 2, 3, 4, 5, 6] });
+    assert.equal(wrongPattern.data.code, unknown.data.code);
     assert.equal((await client.query('SELECT id FROM session')).rows.length, 0, "Rejected sign-ins must not issue sessions");
 
     // Simulate an ordinary account cookie issued before public login was removed.
@@ -137,38 +143,36 @@ async function main() {
     await client.query('UPDATE "user" SET two_factor_enabled=true WHERE id=$1', [adminId]);
     await client.query('INSERT INTO two_factor (id,user_id,secret,backup_codes,verified) VALUES ($1,$2,$3,$4,true)', [randomUUID(), adminId, "preserved-encrypted-secret", "preserved-backup-codes"]);
     const administrator = new Browser();
-    assert.ok((await signIn(administrator, "administrator@demo.example", {
-      adminMfaVerifiedAt: now.toISOString(), adminLastSeenAt: now.toISOString(),
-    })).response.ok);
-    assert.ok(await guards.getAdminAccess(administrator.headers()), "Password unlocks administration even for previously enrolled members");
+    assert.ok((await signIn(administrator, "administrator@demo.example")).response.ok);
+    assert.ok(await guards.getAdminAccess(administrator.headers()), "The configured pattern unlocks administration even for previously enrolled members");
     assert.equal((await client.query('SELECT * FROM two_factor WHERE user_id=$1', [adminId])).rows.length, 1, "Stored factors are preserved");
     assert.equal((await request(administrator, "two-factor/enable", { password })).response.status, 404);
 
-    // Excluded application MFA allows a fresh password session, even for
+    // Excluded application MFA allows a fresh pattern session, even for
     // administrators who enrolled before the switch, without skipping idle/age limits.
     const noMfaAuth = createAuth({
       db, baseURL: origin, secret, production: false, adminMfaRequired: false,
       });
     const noMfaGuards = createAccessGuards({ db, getAuth: () => noMfaAuth, now: () => now, adminMfaRequired: false });
-    const passwordOnlyAdmin = new Browser();
-    const passwordOnlyResponse = await noMfaAuth.handler(new Request(`${origin}/api/auth/sign-in/email`, {
-      method: "POST", headers: passwordOnlyAdmin.headers({ "content-type": "application/json" }),
-      body: JSON.stringify({ email: "administrator@demo.example", password }),
+    const patternOnlyAdmin = new Browser();
+    const patternOnlyResponse = await noMfaAuth.handler(new Request(`${origin}/api/auth/admin-pattern/sign-in`, {
+      method: "POST", headers: patternOnlyAdmin.headers({ "content-type": "application/json" }),
+      body: JSON.stringify({ email: "administrator@demo.example", pattern: adminPattern }),
     }));
-    passwordOnlyAdmin.capture(passwordOnlyResponse);
-    const passwordOnlyData = await passwordOnlyResponse.json() as AuthBody;
-    assert.ok(passwordOnlyResponse.ok);
-    assert.notEqual(passwordOnlyData.twoFactorRedirect, true, "The disabled plugin must not challenge enrolled administrators");
-    assert.ok(await noMfaGuards.getAdminAccess(passwordOnlyAdmin.headers()));
-    assert.ok(await guards.getAdminAccess(passwordOnlyAdmin.headers()), "Stale environment flags cannot re-enable application MFA");
+    patternOnlyAdmin.capture(patternOnlyResponse);
+    const patternOnlyData = await patternOnlyResponse.json() as AuthBody;
+    assert.ok(patternOnlyResponse.ok);
+    assert.notEqual(patternOnlyData.twoFactorRedirect, true, "The disabled plugin must not challenge enrolled administrators");
+    assert.ok(await noMfaGuards.getAdminAccess(patternOnlyAdmin.headers()));
+    assert.ok(await guards.getAdminAccess(patternOnlyAdmin.headers()), "Stale environment flags cannot re-enable application MFA");
     await client.query(`UPDATE "session" SET admin_last_seen_at = $1 WHERE id = $2`, [new Date(now.getTime() - ADMIN_IDLE_SECONDS * 1000 - 1),
-      (await noMfaGuards.getCurrentAccount(passwordOnlyAdmin.headers()))?.session.id]);
-    await denial(() => noMfaGuards.getAdminAccess(passwordOnlyAdmin.headers()), "Password-only admin sessions still expire after thirty idle minutes");
+      (await noMfaGuards.getCurrentAccount(patternOnlyAdmin.headers()))?.session.id]);
+    await denial(() => noMfaGuards.getAdminAccess(patternOnlyAdmin.headers()), "Pattern-only admin sessions still expire after thirty idle minutes");
 
     const absoluteAdmin = new Browser();
-    const absoluteLogin = await noMfaAuth.handler(new Request(`${origin}/api/auth/sign-in/email`, {
+    const absoluteLogin = await noMfaAuth.handler(new Request(`${origin}/api/auth/admin-pattern/sign-in`, {
       method: "POST", headers: absoluteAdmin.headers({ "content-type": "application/json" }),
-      body: JSON.stringify({ email: "administrator@demo.example", password }),
+      body: JSON.stringify({ email: "administrator@demo.example", pattern: adminPattern }),
     }));
     absoluteAdmin.capture(absoluteLogin);
     assert.ok(absoluteLogin.ok);
@@ -176,7 +180,7 @@ async function main() {
     assert.ok(absoluteSession);
     await client.query(`UPDATE "session" SET created_at = $1 WHERE id = $2`,
       [new Date(now.getTime() - 8 * 60 * 60 * 1000 - 1), absoluteSession.session.id]);
-    await denial(() => noMfaGuards.getAdminAccess(absoluteAdmin.headers()), "Password-only admin sessions still expire after eight hours");
+    await denial(() => noMfaGuards.getAdminAccess(absoluteAdmin.headers()),     "Pattern-only admin sessions still expire after eight hours");
 
     await client.query("UPDATE admin_accounts SET enabled = false WHERE user_id = $1", [adminId]);
     await denial(() => guards.getAdminAccess(administrator.headers()), "Disabled membership must take effect without trusting session cache");
@@ -189,7 +193,6 @@ async function main() {
     const rawAdmin = new Browser();
     const rawLogin = await signIn(rawAdmin, "administrator@demo.example");
     assert.ok(rawLogin.response.ok);
-    assert.notEqual(rawLogin.data.twoFactorRedirect, true);
     await client.query('UPDATE "session" SET created_at=$1 WHERE user_id=$2', [new Date(Date.now() - 8 * 60 * 60 * 1000 - 1), adminId]);
     const expiredSession = await request(rawAdmin, "get-session");
     assert.equal(expiredSession.response.status, 401);
@@ -201,9 +204,9 @@ async function main() {
     assert.equal((await request(idleAdmin, "get-session")).response.status, 401);
 
     const logoutAdmin = new Browser();
-    const logoutResponse = await noMfaAuth.handler(new Request(`${origin}/api/auth/sign-in/email`, {
+    const logoutResponse = await noMfaAuth.handler(new Request(`${origin}/api/auth/admin-pattern/sign-in`, {
       method: "POST", headers: logoutAdmin.headers({ "content-type": "application/json" }),
-      body: JSON.stringify({ email: "administrator@demo.example", password }),
+      body: JSON.stringify({ email: "administrator@demo.example", pattern: adminPattern }),
     }));
     logoutAdmin.capture(logoutResponse);
     assert.ok(logoutResponse.ok);
@@ -223,7 +226,7 @@ async function main() {
       "Authentication attempts must be throttled persistently");
     assert.ok((await client.query("SELECT * FROM rate_limit")).rows.length > 0);
 
-    console.log("Administrator auth passed: public endpoints disabled, membership/verification checks, legacy visitor rejection, unrestricted public access, session revocation, CSRF, MFA disabled with factors preserved, throttling, and idle/absolute limits.");
+    console.log("Administrator auth passed: pattern-only sign-in, membership/verification checks, legacy visitor rejection, unrestricted public access, session revocation, CSRF, MFA disabled with factors preserved, throttling, and idle/absolute limits.");
   } finally {
     await client.close();
   }

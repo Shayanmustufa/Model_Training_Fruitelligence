@@ -43,6 +43,13 @@
       "when": 1794494588077,
       "tag": "0005_basic_username_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794501000000,
+      "tag": "0006_admin_pattern_login",
+      "breakpoints": true
     }
   ]
 }

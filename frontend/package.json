@@ -26,6 +26,7 @@
     "test:guest-privacy": "node scripts/test-public-guest.cjs",
     "test:auth-routes": "tsx scripts/test-auth-routes.ts",
     "admin:create": "tsx scripts/admin-create.ts",
+    "admin:pattern": "tsx scripts/admin-pattern-set.ts",
     "test:basic-auth": "tsx scripts/test-basic-auth.ts",
     "test:progress": "node scripts/test-progress.cjs"
   },

@@ -30,6 +30,7 @@ async function main() {
         visitors, visitor_sessions, health_profiles, consents, scans, subscribers
         TO fyp_runtime;
       GRANT SELECT ON TABLE admin_accounts TO fyp_runtime;
+      GRANT UPDATE (pattern_hash) ON TABLE admin_accounts TO fyp_runtime;
       GRANT SELECT, UPDATE ON TABLE app_settings TO fyp_runtime;
       GRANT SELECT, INSERT ON TABLE admin_audit_logs TO fyp_runtime;
     `);

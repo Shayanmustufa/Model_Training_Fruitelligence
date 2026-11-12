@@ -11,14 +11,14 @@ export function FormStatus({ error, success }: { error?: string; success?: strin
   return <>{error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-800">{error}</p>}{success && <p role="status" className="rounded-lg bg-primary/7 px-4 py-3 text-sm leading-relaxed text-primary">{success}</p>}</>;
 }
 
-export function SubmitButton({ busy, children }: { busy: boolean; children: React.ReactNode }) {
+export function SubmitButton({ busy, disabled = false, children }: { busy: boolean; disabled?: boolean; children: React.ReactNode }) {
   const t = useTranslations("auth");
-  return <button type="submit" disabled={busy} className={`${buttonClass} w-full`}>{busy && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}{busy ? t("working") : children}</button>;
+  return <button type="submit" disabled={busy || disabled} className={`${buttonClass} w-full`}>{busy && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}{busy ? t("working") : children}</button>;
 }
 
 export function errorKey(code?: string) {
   switch (code) {
-    case "INVALID_EMAIL_OR_PASSWORD": case "INVALID_USERNAME_OR_PASSWORD": case "INVALID_PASSWORD": return "errors.credentials";
+    case "INVALID_EMAIL_OR_PASSWORD": case "INVALID_USERNAME_OR_PASSWORD": case "INVALID_PASSWORD": case "INVALID_ADMIN_PATTERN": return "errors.credentials";
     case "INVALID_USERNAME": case "USERNAME_UNAVAILABLE": case "USERNAME_TOO_SHORT": case "USERNAME_TOO_LONG": case "USERNAME_IS_INVALID": case "USERNAME_IS_ALREADY_TAKEN": case "USERNAME_ALREADY_EXISTS": case "USERNAME_RESERVED": return "errors.username";
     case "EMAIL_NOT_VERIFIED": return "errors.unverified";
     case "USER_ALREADY_EXISTS": case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": return "errors.exists";

@@ -6,7 +6,7 @@ remain unchanged until Phase 11. The portal follows the orchard mock's cards,
 filters, distribution bars, table, mobile cards, and detail dialog, using the
 FYP theme and English, Urdu, and Arabic translations with RTL layout.
 
-Sign in at `/admin/login` using the provisioned administrator account and password.
+Sign in at `/admin/login` using the provisioned administrator email and pattern.
 Application MFA is excluded by user request in the Google restoration; SMTP is
 unrelated and remains deferred. The eight-hour absolute and 30-minute idle session
 limits still apply. Every admin page and API checks the current session and enabled

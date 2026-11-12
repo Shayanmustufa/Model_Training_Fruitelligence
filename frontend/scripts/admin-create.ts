@@ -13,18 +13,16 @@ async function main() {
   }
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? "";
   const name = process.env.ADMIN_NAME?.trim() ?? "";
-  const password = process.env.ADMIN_PASSWORD ?? "";
+  const pattern = process.env.ADMIN_PATTERN?.split("-").map(Number);
   // Remove inputs from the inherited environment before asynchronous work.
   delete process.env.ADMIN_EMAIL;
   delete process.env.ADMIN_NAME;
-  delete process.env.ADMIN_PASSWORD;
+  delete process.env.ADMIN_PATTERN;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !name || name.length > 100) {
     throw new Error("Provide valid ADMIN_EMAIL and ADMIN_NAME environment inputs.");
   }
-  if (password.length < 20 || password.length > 128 || new Set(password).size < 10 || /^(password|admin|agrovisoon|qwerty)/i.test(password)) {
-    throw new Error("Provide a unique, randomly generated ADMIN_PASSWORD of 20–128 characters. Store it in your password manager.");
-  }
-  const passwordHash = await hashPassword(password);
+  const normalizedPattern = pattern && pattern.length >= 6 && pattern.length <= 9 && new Set(pattern).size === pattern.length && pattern.every((dot) => Number.isInteger(dot) && dot >= 1 && dot <= 9) ? pattern.join("-") : null;
+  if (!normalizedPattern) throw new Error("Provide ADMIN_PATTERN as six to nine unique dots separated by hyphens.");
   const client = new Client({ connectionString, connectionTimeoutMillis: 10_000, statement_timeout: 15_000 });
   await client.connect();
   try {
@@ -35,9 +33,7 @@ async function main() {
     const id = randomUUID();
     await client.query(`INSERT INTO "user" (id, name, email, email_verified, two_factor_enabled)
       VALUES ($1, $2, $3, true, false)`, [id, name, email]);
-    await client.query(`INSERT INTO account (id, account_id, provider_id, user_id, password, updated_at)
-      VALUES ($1, $2, 'credential', $2, $3, now())`, [randomUUID(), id, passwordHash]);
-    await client.query("INSERT INTO admin_accounts (user_id, enabled) VALUES ($1, true)", [id]);
+    await client.query("INSERT INTO admin_accounts (user_id, enabled, pattern_hash) VALUES ($1, true, $2)", [id, await hashPassword(normalizedPattern)]);
     await client.query(`INSERT INTO admin_audit_logs (actor_user_id, action, target_type, target_id, outcome)
       VALUES ($1, 'account.bootstrap', 'administrator', $1, 'success')`, [id]);
     await client.query("COMMIT");

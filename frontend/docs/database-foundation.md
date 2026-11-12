@@ -47,6 +47,9 @@ The runtime role is created through SQL, avoiding the elevated `neon_superuser` 
 
 ## Schema conventions
 
+Explore the [interactive database schema diagrams](database-schema-diagrams.md)
+for the complete schema, visitor records, and account/admin relationships.
+
 Nine application tables and six generated Better Auth tables are declared in `src/lib/db/`. Better Auth `1.7.18`, its Drizzle adapter, and its matching `auth` CLI are pinned. The schema-generation configuration is tooling only; it has no externally reachable handlers. Its first generation may report missing tables before creating them.
 
 Application entity IDs are UUIDs. Auth IDs follow the library's text ID format. Application timestamps use `timestamptz`; the generated Auth schema retains the library's canonical timestamp types. Use UTC database sessions and convert only for display.

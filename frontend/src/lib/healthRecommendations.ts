@@ -5,7 +5,7 @@
  * recommendations after a date variety is classified.
  *
  * Mappings and nutritional justifications are derived directly from:
- *   Dates info/FYP-Work.docx (Final Health Problem → Date Mapping & Master Mapping)
+ *   docs/research/nutrition/dates/FYP-Work.docx (Final Health Problem → Date Mapping & Master Mapping)
  */
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -11,6 +11,7 @@ import * as appSchema from "../db/schema";
 import { ADMIN_IDLE_SECONDS, ADMIN_SESSION_SECONDS, MIN_PASSWORD_LENGTH, PUBLIC_AUTH_RESTORED_AT, STORAGE_POLICY_VERSION, validUsername, type AuthLocale } from "./policy";
 import { authOrigins } from "./origins";
 import { isAllowedAuthEndpoint } from "./endpoints";
+import { adminPatternPlugin } from "./admin-pattern";
 
 export type AuthDatabase = ReturnType<typeof getDb>;
 export interface AuthConfiguration {
@@ -52,14 +53,15 @@ export function createAuth(configuration: AuthConfiguration) {
     user: { deleteUser: { enabled: false }, changeEmail: { enabled: false } },
     account: { accountLinking: { enabled: false } },
     rateLimit: { enabled: true, storage: "database", window: 60, max: 60,
-      customRules: { "/sign-in/email": { window: 60, max: 5 }, "/sign-in/username": { window: 60, max: 5 } } },
+      customRules: { "/admin-pattern/sign-in": { window: 60, max: 5 }, "/sign-in/username": { window: 60, max: 5 } } },
     session: { expiresIn: ADMIN_SESSION_SECONDS, disableSessionRefresh: true,
       cookieCache: { enabled: false }, additionalFields: {
         adminMfaVerifiedAt: { type: "date", required: false, input: false },
         adminLastSeenAt: { type: "date", required: false, input: false },
       } },
     plugins: [username({ minUsernameLength: 3, maxUsernameLength: 30, immutableUsername: true,
-      usernameNormalization: (value) => value.toLowerCase(), validationOrder: { username: "post-normalization" }, usernameValidator: validUsername })],
+      usernameNormalization: (value) => value.toLowerCase(), validationOrder: { username: "post-normalization" }, usernameValidator: validUsername }),
+      adminPatternPlugin(db)],
     databaseHooks: {
       user: { create: { before: async (_value, ctx) => {
         if (ctx?.path === "/sign-up/email" && !registration.getStore()) throw new APIError("FORBIDDEN", { code: "PUBLIC_AUTH_DISABLED", message: "PUBLIC_AUTH_DISABLED" });
@@ -81,7 +83,7 @@ export function createAuth(configuration: AuthConfiguration) {
         const reader = transaction.getStore() ?? db;
         const [user] = await reader.select().from(authSchema.user).where(eq(authSchema.user.id, value.userId)).limit(1);
         const [admin] = await reader.select().from(appSchema.adminAccounts).where(eq(appSchema.adminAccounts.userId, value.userId)).limit(1);
-        if (ctx?.path === "/sign-in/email") {
+        if (ctx?.path === "/admin-pattern/sign-in") {
           if (!user?.emailVerified || !admin?.enabled) throw unauthorized();
         } else if (ctx?.path === "/sign-in/username" || (ctx?.path === "/change-password" && !ctx.request && !admin)) {
           if (!user?.username || !validUsername(user.username) || admin) throw unauthorized();
@@ -95,11 +97,6 @@ export function createAuth(configuration: AuthConfiguration) {
     },
     hooks: { before: createAuthMiddleware(async (ctx) => {
       if (!(ctx.path === "/sign-up/email" && registration.getStore()) && !(ctx.path === "/change-password" && !ctx.request) && !isAllowedAuthEndpoint(ctx.path)) throw new APIError("NOT_FOUND", { code: "PUBLIC_AUTH_DISABLED", message: "PUBLIC_AUTH_DISABLED" });
-      if (ctx.path === "/sign-in/email") {
-        const email = typeof ctx.body?.email === "string" ? ctx.body.email.trim().toLowerCase() : "";
-        const [admin] = await db.select({ id: authSchema.user.id }).from(authSchema.user).innerJoin(appSchema.adminAccounts, eq(appSchema.adminAccounts.userId, authSchema.user.id)).where(and(eq(authSchema.user.email, email), eq(authSchema.user.emailVerified, true), eq(appSchema.adminAccounts.enabled, true))).limit(1);
-        if (!admin) throw new APIError("UNAUTHORIZED", { code: "INVALID_EMAIL_OR_PASSWORD", message: "INVALID_EMAIL_OR_PASSWORD" });
-      }
       if (ctx.path === "/sign-in/username" && (typeof ctx.body?.username !== "string" || !validUsername(ctx.body.username.toLowerCase()))) throw unauthorized();
       if (ctx.path === "/get-session") {
         const current = await getAuthoritativeSessionFromCtx(ctx);

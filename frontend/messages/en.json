@@ -567,9 +567,13 @@
     },
     "adminLogin": {
       "title": "Administrator sign in",
-      "description": "Use your provisioned administrator email and password to open the portal.",
+      "description": "Enter your administrator email, then draw your private pattern to open the portal.",
       "descriptionMfa": "Use your provisioned administrator account. An authenticator code is required to open the portal.",
-      "submit": "Continue securely"
+      "submit": "Unlock administration",
+      "patternLabel": "Security pattern",
+      "patternHint": "Join at least six dots in order. You can drag across the grid or select each dot.",
+      "dotLabel": "Pattern dot",
+      "clear": "Clear"
     },
     "forgot": {
       "title": "Reset your password",
@@ -634,7 +638,7 @@
     },
     "adminHome": {
       "title": "Administration",
-      "description": "Administrator access is protected by provisioned membership, email, password and protected sessions.",
+      "description": "Administrator access is protected by provisioned membership, email, a private pattern and protected sessions.",
       "settingsDescription": "Control whether visitors need a verified account and storage consent to use the site.",
       "openSettings": "Manage visitor access",
       "comingLater": "Visitor lists, scan reports, exports, and dashboard analytics will be added in Phase 10."
@@ -650,7 +654,15 @@
       "confirmTitle": "Require visitor login?",
       "confirmDescription": "Guests will need to register or sign in before using the homepage or classifier. Verified email and current storage consent are required. Your administrator access remains available.",
       "confirmEnable": "Require login",
-      "publicAccess": "The website and classifier are available without an account. Username sign-in is optional. Required visitor login is disabled."
+      "publicAccess": "The website and classifier are available without an account. Username sign-in is optional. Required visitor login is disabled.",
+      "patternTitle": "Administrator pattern",
+      "patternDescription": "Change the primary pattern used to unlock administration. Other administrator sessions are signed out after a change. The server-only recovery pattern remains available.",
+      "currentPattern": "Current or recovery pattern",
+      "newPattern": "New primary pattern",
+      "savePattern": "Save new pattern",
+      "patternSaved": "The administrator pattern has been changed.",
+      "patternIncorrect": "The current pattern is incorrect.",
+      "patternError": "Choose two different patterns with at least six unique dots."
     },
     "mfa": {
       "enrollTitle": "Set up your authenticator",

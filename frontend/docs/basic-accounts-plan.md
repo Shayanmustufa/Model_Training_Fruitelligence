@@ -75,8 +75,10 @@ Reference: [Better Auth username plugin](https://better-auth.com/docs/plugins/us
 3. Add username/password sign-in and logout. Keep passwords hashed with the auth
    library, HTTP-only secure production cookies, CSRF checks, throttling and
    authoritative session expiry. Never log passwords or return password hashes.
-4. Keep administrator password login through `/admin` separate; public signup
-   cannot create/elevate administrators. No application MFA or SMTP dependency.
+4. Keep administrator pattern login through `/admin` separate; public signup
+   cannot create/elevate administrators. The primary pattern is configurable in
+   the protected panel and a server-only recovery pattern remains available.
+   No application MFA or SMTP dependency.
 5. Keep guest access and session-only questionnaire use independent of the auth
    database. Remove Google callbacks/provider configuration from the active flow
    when the replacement is ready. Reject old public sessions at the transition

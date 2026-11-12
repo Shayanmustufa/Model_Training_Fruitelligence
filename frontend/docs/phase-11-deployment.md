@@ -86,7 +86,7 @@ node --import tsx scripts/db-check.ts --production
 
 Only the pooled restricted `PRODUCTION_DATABASE_URL` value should be copied to
 Vercel as its `DATABASE_URL`. A production administrator can then be created with
-`ADMIN_EMAIL`, `ADMIN_NAME`, and a new random `ADMIN_PASSWORD` supplied through
+`ADMIN_EMAIL`, `ADMIN_NAME`, and a six-to-nine-dot `ADMIN_PATTERN` supplied through
 the current process environment to `scripts/admin-create.ts --production`.
 The script refuses to elevate an existing public account.
 
@@ -97,7 +97,8 @@ The script refuses to elevate an existing public account.
    region is `iad1`. Do not create a second project.
 2. Review existing Preview and Production environment variable names. Set
    `CLASSIFY_API_URL`, the pooled restricted `DATABASE_URL`,
-   `BETTER_AUTH_URL`, a unique `BETTER_AUTH_SECRET`, `CRON_SECRET`, and
+   `BETTER_AUTH_URL`, a unique `BETTER_AUTH_SECRET`, a distinct six-to-nine-dot
+   `ADMIN_RECOVERY_PATTERN`, `CRON_SECRET`, and
    `ADMIN_MFA_REQUIRED=false` for each environment. Never set
    `DIRECT_DATABASE_URL` or `PRODUCTION_DIRECT_DATABASE_URL` on Vercel.
 3. Deploy a Preview from the prepared code and check homepage, classifier,

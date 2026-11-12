@@ -14,6 +14,8 @@ async function main() {
   const email = `phase8-${userId}@demo.example`;
   const adminEmail = `phase8-admin-${adminId}@demo.example`;
   const password = `Test!${randomBytes(24).toString("base64url")}`;
+  const adminPattern = [1, 2, 5, 8, 9, 6];
+  const changedPattern = [1, 3, 5, 7, 9, 8];
   const cookies = new Map<string, string>();
   await client.connect();
   async function request(path: string, method = "GET", input?: object, requestOrigin = origin) {
@@ -38,8 +40,8 @@ async function main() {
     await client.query('INSERT INTO "user" (id, name, email, email_verified) VALUES ($1, $2, $3, true)', [userId, "Fictional route visitor", email]);
     await client.query("INSERT INTO account (id, account_id, provider_id, user_id, password, updated_at) VALUES ($1, $2, 'credential', $2, $3, now())", [randomUUID(), userId, await hashPassword(password)]);
     const rejectedVisitor = await request("/api/auth/sign-in/email", "POST", { email, password, rememberMe: false });
-    assert.equal(rejectedVisitor.response.status, 401);
-    assert.equal(rejectedVisitor.body.code, "INVALID_EMAIL_OR_PASSWORD");
+    assert.equal(rejectedVisitor.response.status, 404);
+    assert.equal(rejectedVisitor.body.code, "PUBLIC_AUTH_DISABLED");
     assert.equal((await client.query('SELECT id FROM session WHERE user_id=$1', [userId])).rows.length, 0);
     assert.ok((await request("/api/admin/settings")).response.status >= 400);
     assert.ok((await request("/api/admin/settings", "PATCH", { requireVisitorLogin: true })).response.status >= 400);
@@ -96,10 +98,18 @@ async function main() {
     cookies.clear();
     await client.query('INSERT INTO "user" (id, name, email, email_verified) VALUES ($1, $2, $3, true)', [adminId, "Fictional route administrator", adminEmail]);
     await client.query("INSERT INTO account (id, account_id, provider_id, user_id, password, updated_at) VALUES ($1, $2, 'credential', $2, $3, now())", [randomUUID(), adminId, await hashPassword(password)]);
-    await client.query("INSERT INTO admin_accounts (user_id, enabled) VALUES ($1, true)", [adminId]);
-    assert.equal((await request("/api/auth/sign-in/email", "POST", { email: adminEmail, password, rememberMe: false }, "https://attacker.example")).response.status, 403);
-    assert.equal((await request("/api/auth/sign-in/email", "POST", { email: adminEmail, password, rememberMe: false })).response.status, 200);
+    await client.query("INSERT INTO admin_accounts (user_id, enabled, pattern_hash) VALUES ($1, true, $2)", [adminId, await hashPassword(adminPattern.join("-"))]);
+    assert.equal((await request("/api/auth/admin-pattern/sign-in", "POST", { email: adminEmail, pattern: adminPattern }, "https://attacker.example")).response.status, 403);
+    assert.equal((await request("/api/auth/admin-pattern/sign-in", "POST", { email: adminEmail, pattern: adminPattern })).response.status, 200);
     assert.equal((await request("/api/auth/two-factor/enable", "POST", { password })).response.status, 404);
+    const changedPatternResult = await request("/api/admin/settings", "PUT", { currentPattern: adminPattern, newPattern: changedPattern });
+    assert.equal(changedPatternResult.response.status, 200);
+    assert.equal(changedPatternResult.body.changed, true);
+    cookies.clear();
+    const oldPatternLogin = await request("/api/auth/admin-pattern/sign-in", "POST", { email: adminEmail, pattern: adminPattern });
+    assert.equal(oldPatternLogin.response.status, 401);
+    assert.equal(oldPatternLogin.body.code, "INVALID_ADMIN_PATTERN");
+    assert.equal((await request("/api/auth/admin-pattern/sign-in", "POST", { email: adminEmail, pattern: changedPattern })).response.status, 200);
     assert.equal((await request("/api/admin/settings")).response.status, 200);
     const [before] = (await client.query<{ require_visitor_login: boolean; updated_at: Date; updated_by: string | null }>("SELECT require_visitor_login, updated_at, updated_by FROM app_settings WHERE singleton=true")).rows;
     assert.equal((await request("/api/admin/settings", "PATCH", { requireVisitorLogin: true }, "https://attacker.example")).response.status, 403);
@@ -111,7 +121,7 @@ async function main() {
     assert.equal((await request("/")).response.status, 200);
     assert.equal((await request("/api/auth/sign-out", "POST", {})).response.status, 200);
     assert.ok((await request("/api/admin/settings")).response.status >= 400, "Administrator logout must revoke access");
-    console.log("Live development routes passed: username entry, raw email onboarding disabled, nonadmin rejection, unrestricted guest home/profile, administrator password/no-MFA/CSRF/logout, and immutable login settings.");
+    console.log("Live development routes passed: username entry, raw email onboarding disabled, nonadmin rejection, unrestricted guest home/profile, administrator pattern change/sign-in/no-MFA/CSRF/logout, and immutable login settings.");
   } finally {
     await client.query('DELETE FROM "user" WHERE id=$1', [userId]);
     await client.query("DELETE FROM admin_audit_logs WHERE actor_user_id=$1", [adminId]);
