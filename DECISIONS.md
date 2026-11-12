@@ -119,7 +119,7 @@ health collection uses explicit guest consent rather than existing auth cookies.
 ## Restore optional Google accounts without application MFA
 
 **Date:** 2026-11-12
-**Status:** Accepted
+**Status:** Superseded by "Use immutable username accounts with owner-scoped progress"
 **Supersedes:** Guest-only public account policy and earlier application MFA requirements
 **Files:** frontend/src/lib/auth/, frontend/src/lib/collection/service.ts,
 frontend/src/components/auth/GoogleAuthForm.tsx, frontend/docs/public-access.md
@@ -133,3 +133,19 @@ membership and session protections remain, accepting dependence on Google for
 public sign-in and separate console credential setup. Repeat login never renews
 withdrawn storage consent, guest histories are not merged, and old public sessions
 predating the fixed restoration boundary require fresh Google authentication.
+
+## Use immutable username accounts with owner-scoped progress
+
+**Date:** 2026-11-12
+**Status:** Accepted
+**Supersedes:** Restore optional Google accounts without application MFA; basic-account planning-only status
+**Files:** frontend/src/lib/auth/, frontend/drizzle/0005_basic_username_accounts.sql, frontend/src/components/auth/
+
+In the context of optional accounts without external identity or email setup,
+facing Better Auth's required internal email model and post-commit hooks,
+we decided for a server-owned registration capability, random `.invalid` addresses,
+and credential/visitor/consent writes in the library's real Drizzle transaction,
+to achieve atomic signup and private immutable-ID ownership, accepting no public
+recovery or automatic legacy-provider conversion. Lowercase constraints and a
+normalized unique index resolve username races; progress reuses consented scans
+and profiles while preserving guest isolation and verified administrator access.

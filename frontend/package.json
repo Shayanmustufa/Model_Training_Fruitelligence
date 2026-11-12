@@ -12,7 +12,7 @@
     "test:live-classification": "node scripts/test-live-classification.cjs",
     "copy-ort": "node scripts/copy-ort.mjs",
     "postinstall": "node scripts/copy-ort.mjs",
-    "i18n:check": "node ../scripts/check-i18n.mjs",
+    "i18n:check": "node scripts/check-i18n.mjs",
     "db:auth-schema": "auth generate --config ./scripts/auth-schema.config.ts --output ./src/lib/db/auth-schema.ts --yes && node scripts/fix-auth-id-defaults.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/db-migrate.ts",
@@ -21,12 +21,13 @@
     "db:seed": "tsx scripts/db-seed.ts",
     "test:db": "tsx scripts/test-db-schema.ts",
     "test:auth": "tsx scripts/test-auth-access.ts",
-    "test:google-auth": "tsx scripts/test-google-auth.ts",
-    "test:account-confirmation": "node scripts/test-public-guest.cjs",
+    "test:account-confirmation": "node scripts/test-account-confirmation.cjs",
     "test:admin-auth": "tsx scripts/test-admin-only-auth.ts",
     "test:guest-privacy": "node scripts/test-public-guest.cjs",
     "test:auth-routes": "tsx scripts/test-auth-routes.ts",
-    "admin:create": "tsx scripts/admin-create.ts"
+    "admin:create": "tsx scripts/admin-create.ts",
+    "test:basic-auth": "tsx scripts/test-basic-auth.ts",
+    "test:progress": "node scripts/test-progress.cjs"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.18",

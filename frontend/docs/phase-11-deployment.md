@@ -1,3 +1,5 @@
+> Current direction (2026-11-12): username/password accounts and progress replace public Google/SMTP authentication. This document preserves prior release evidence; its Google, SMTP and MFA setup instructions are historical. Follow the [basic accounts plan](./basic-accounts-plan.md), [current policy](./public-access.md), and [Phase 8 setup](./phase-8-accounts.md). The new migration and implementation must be reviewed before a separate production release. Do not deploy from this implementation increment.
+
 # Phase 11: FYP deployment
 
 ## Google restoration release scope (2026-11-12)

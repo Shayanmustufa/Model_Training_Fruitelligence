@@ -25,5 +25,5 @@ export default async function Account() {
   }
   if (unauthenticated || !summary) redirect("/login?next=/account");
   if (summary.isAdmin) redirect("/admin");
-  return <AuthShell><AccountPanel {...summary} /></AuthShell>;
+  return <AuthShell wide><AccountPanel {...summary} /></AuthShell>;
 }

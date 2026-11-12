@@ -42,7 +42,6 @@ async function publicAccount(db: DB, request: Request) {
 
 async function consentedVisitor(db: DB, request: Request, account: Awaited<ReturnType<typeof publicAccount>>): Promise<{ id: string; account: boolean } | null> {
   if (account) {
-    if (!account.user.emailVerified) throw new CollectionError("EMAIL_NOT_VERIFIED", 403);
     const [found] = await db.select({ id: visitors.id }).from(visitors).innerJoin(consents, eq(consents.visitorId, visitors.id)).where(and(
       eq(visitors.userId, account.user.id), eq(consents.purpose, "health_history"),
       eq(consents.policyVersion, STORAGE_POLICY_VERSION), isNull(consents.withdrawnAt),

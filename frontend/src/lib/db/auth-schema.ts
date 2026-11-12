@@ -7,6 +7,8 @@ import {
   boolean,
   integer,
   index,
+  check,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
@@ -15,13 +17,18 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
+  username: text("username"),
+  displayUsername: text("display_username"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
-});
+}, (t) => [
+  uniqueIndex("user_username_normalized_unique").on(sql`lower(${t.username})`),
+  check("user_username_format", sql`${t.username} IS NULL OR ${t.username} ~ '^[a-z0-9_]{3,30}$'`),
+]);
 
 export const session = pgTable(
   "session",

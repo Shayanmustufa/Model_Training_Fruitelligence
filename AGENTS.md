@@ -1,4 +1,4 @@
-﻿# Agrovisoon – Repository Agent Guide
+# Agrovisoon – Repository Agent Guide
 
 > Source of truth for all coding agents working in this repo.
 > Keep this file up-to-date when ports, env vars, or start commands change.
@@ -126,23 +126,19 @@ npm run dev
 | `APP_DATABASE_ENV` | `development` | Required by development database scripts |
 | `BETTER_AUTH_URL` | `http://localhost:3000` | Required; full FYP origin for cookies and email links |
 | `BETTER_AUTH_SECRET` | Random 32+ character secret | Required for auth sessions |
-| `GMAIL_SMTP_USER` | `fruitelligence@gmail.com` | Historical sender; public email authentication is disabled |
-| `GMAIL_SMTP_APP_PASSWORD` | Gmail App Password | Deferred; Google and administrator password login do not require SMTP |
-| `ADMIN_MFA_REQUIRED` | `false` | Legacy compatibility value; application MFA is excluded by user request |
-| `GOOGLE_CLIENT_ID` | Google Web OAuth client ID | Required for optional public Google signup/login; server-only |
-| `GOOGLE_CLIENT_SECRET` | Google Web OAuth client secret | Required with client ID; server-only, never commit |
 
 > `.env.local` is git-ignored. Copy `.env.local.example` and fill in values before starting.
 
-Public Google signup/login is optional through one disclaimer checkbox and
-Sign in with Google on `/login`; `/register` redirects there. Account storage
-requires explicit current consent, and account/guest histories stay separate.
-Guest browsing/classification and session-only use stay database-independent.
-The visitor-login switch remains off. `/admin` retains verified enabled
-administrator password login and eight-hour/30-minute session limits; application
-MFA is excluded. SMTP and public password onboarding remain deferred. Production
-uses `https://fruitelligence.vercel.app` as `BETTER_AUTH_URL`; see
-`frontend/docs/google-auth-restoration-audit.md` for actual release/test status.
+Public username/password signup at `/register` requires one unchecked versioned
+storage agreement; `/login` signs in and `/account` shows owner-scoped progress.
+No email verification, SMTP, OAuth or application MFA configuration is required.
+Usernames are immutable lowercase names; internal non-deliverable addresses stay
+server-only. Account/guest histories stay separate, and login never renews
+withdrawn or expired consent. Guest classification/session-only use remain
+database independent. `/admin` retains verified enabled administrator password
+login and eight-hour/30-minute limits. See `frontend/docs/public-access.md` and
+`frontend/docs/basic-accounts-plan.md` for implementation and verification status.
+Production migration and release remain a separate increment.
 
 The approved Neon/admin follow-on phases are 7 (foundation), 8 (accounts/access),
 9 (collection/retention), 10 (admin portal), and 11 (deployment). Follow the phase

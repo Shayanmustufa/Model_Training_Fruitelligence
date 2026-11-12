@@ -16,14 +16,13 @@ export function createAccessGuards({ db, getAuth, now = () => new Date() }: { db
       const [stored] = await db.select().from(sessions).where(and(eq(sessions.id, account.session.id), eq(sessions.userId, account.user.id))).limit(1);
       if (!stored) return null;
       const [membership] = await db.select().from(adminAccounts).where(eq(adminAccounts.userId, account.user.id)).limit(1);
-      if (!account.user.emailVerified) return null;
       if (membership) {
-        if (!membership.enabled) return null;
+        if (!membership.enabled || !account.user.emailVerified) return null;
       } else {
         const linked = await db.select({ id: providers.providerId }).from(providers).where(eq(providers.userId, account.user.id));
-        if (stored.createdAt < PUBLIC_AUTH_RESTORED_AT || !linked.some((p) => p.id === "google") || linked.some((p) => p.id !== "google")) return null;
+        if (stored.createdAt < PUBLIC_AUTH_RESTORED_AT || !account.user.username || !linked.some((p) => p.id === "credential") || linked.some((p) => p.id !== "credential")) return null;
       }
-      const expired = (!!membership && stored.createdAt.getTime() <= timestamp.getTime() - ADMIN_SESSION_SECONDS * 1000) || stored.expiresAt <= timestamp;
+      const expired = stored.createdAt.getTime() <= timestamp.getTime() - ADMIN_SESSION_SECONDS * 1000 || stored.expiresAt <= timestamp;
       const idle = membership && (!stored.adminLastSeenAt || stored.adminLastSeenAt.getTime() <= timestamp.getTime() - ADMIN_IDLE_SECONDS * 1000);
       if (expired || idle) {
         await db.delete(sessions).where(and(eq(sessions.id, stored.id), eq(sessions.userId, account.user.id)));

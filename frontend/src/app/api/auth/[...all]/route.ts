@@ -1,6 +1,7 @@
 import { getAuth } from "@/lib/auth/server";
-import { PRIVATE_HEADERS, stripSessionSecrets } from "@/lib/auth/http";
+import { assertSameOrigin, PRIVATE_HEADERS, stripSessionSecrets } from "@/lib/auth/http";
 import { isAllowedAuthEndpoint } from "@/lib/auth/endpoints";
+import { AccessError } from "@/lib/auth/policy";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,7 @@ async function handle(request: Request) {
   const path = new URL(request.url).pathname.slice("/api/auth".length);
   if (!isAllowedAuthEndpoint(path)) return Response.json({ code: "PUBLIC_AUTH_DISABLED" }, { status: 404, headers: PRIVATE_HEADERS });
   try {
+    if (request.method === "POST") assertSameOrigin(request, process.env.BETTER_AUTH_URL ?? "");
     if (request.method === "POST" && Number(request.headers.get("content-length") || 0) > 16_384) {
       return Response.json({ code: "REQUEST_TOO_LARGE" }, { status: 413, headers: PRIVATE_HEADERS });
     }
@@ -21,7 +23,8 @@ async function handle(request: Request) {
     const body = await response.json();
     headers.delete("content-length");
     return new Response(JSON.stringify(stripSessionSecrets(body)), { status: response.status, headers });
-  } catch {
+  } catch (error) {
+    if (error instanceof AccessError) return Response.json({ code: "FORBIDDEN" }, { status: 403, headers: PRIVATE_HEADERS });
     return Response.json({ code: "AUTH_UNAVAILABLE" }, { status: 503, headers: PRIVATE_HEADERS });
   }
 }

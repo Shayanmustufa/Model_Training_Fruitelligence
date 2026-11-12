@@ -49,8 +49,7 @@ async function main() {
 
     assert.equal((await request("/login")).response.status, 200);
     const register = await request("/register");
-    assert.equal(register.response.status, 307);
-    assert.equal(new URL(register.response.headers.get("location")!, origin).pathname, "/login");
+    assert.equal(register.response.status, 200);
     const account = await request("/account");
     assert.equal(account.response.status, 307);
     assert.equal(new URL(account.response.headers.get("location")!, origin).pathname, "/login");
@@ -75,10 +74,9 @@ async function main() {
 
     assert.equal((await request("/api/account")).response.status, 401);
     const missingAgreement = await request("/api/auth/sign-in/social", "POST", { provider: "google", requestSignUp: true });
-    assert.ok([400, 503].includes(missingAgreement.response.status), "Agreement or provider configuration required");
+    assert.equal(missingAgreement.response.status, 404, "Google authentication is retired");
     const missingState = await request("/api/auth/callback/google?code=fake");
-    assert.equal(missingState.response.status, 302);
-    assert.match(missingState.response.headers.get("location")!, /state_not_found/);
+    assert.equal(missingState.response.status, 404);
 
     const [settings] = (await client.query<{ require_visitor_login: boolean }>("SELECT require_visitor_login FROM app_settings WHERE singleton=true")).rows;
     try {
@@ -113,7 +111,7 @@ async function main() {
     assert.equal((await request("/")).response.status, 200);
     assert.equal((await request("/api/auth/sign-out", "POST", {})).response.status, 200);
     assert.ok((await request("/api/admin/settings")).response.status >= 400, "Administrator logout must revoke access");
-    console.log("Live development routes passed: Google entry, password onboarding disabled, nonadmin rejection, unrestricted guest home/profile, administrator password/no-MFA/CSRF/logout, and immutable login settings.");
+    console.log("Live development routes passed: username entry, raw email onboarding disabled, nonadmin rejection, unrestricted guest home/profile, administrator password/no-MFA/CSRF/logout, and immutable login settings.");
   } finally {
     await client.query('DELETE FROM "user" WHERE id=$1', [userId]);
     await client.query("DELETE FROM admin_audit_logs WHERE actor_user_id=$1", [adminId]);

@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { twoFactor } from "better-auth/plugins";
+import { twoFactor, username } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -22,5 +22,5 @@ export const auth = betterAuth({
       adminLastSeenAt: { type: "date", required: false, input: false },
     },
   },
-  plugins: [twoFactor()],
+  plugins: [twoFactor(), username({ immutableUsername: true })],
 });

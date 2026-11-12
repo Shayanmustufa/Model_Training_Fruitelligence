@@ -75,12 +75,11 @@ translation checks, existing live-profile/live-classification/detector tests, an
 build passed. The local native SWC binary failed to load; Next.js successfully used its
 existing WASM fallback. No application route uses Neon yet.
 
-## Later phases
+## Current follow-on implementation
 
-Phase 8 adds public verified email/password accounts with Resend, required versioned storage consent, administrator MFA, session/role guards, and the admin-controlled login switch initially off. Guest direct access remains available while the switch is off; guests choose storage separately. Registration never assigns administrator privileges.
-
-Phase 9 connects ownership-scoped profile/subscription/scan persistence, explicit manual/camera scan identifiers, withdrawals/deletions, and authenticated daily retention cleanup after 180 inactive days. Automatic live inference loops are excluded; existing inference responses and Server-Timing remain intact.
-
-Phase 10 adapts the orchard mock's summary/filter/distribution/table/detail patterns into Overview, Visitors, Health profiles, Subscribers, Scan activity and Settings. It adds server-side filters/pagination, audited reads/exports/deletes, formula-safe CSV, accessible dialogs and translated EN/UR/AR/RTL views.
-
-Phase 11 validates Vercel Preview, applies reviewed production migrations, provisions separate production credentials/admins, configures the verified Resend sender and cron secret, and validates the existing FYP Vercel deployment. Do not copy the direct migration owner URL to the application runtime. Never deploy `frontend-local` as part of this work.
+Phases 8?10 have existing auth, collection and administrator implementations.
+The current Phase 8 replacement adds nullable username fields and a normalized
+unique index to the existing auth user table without replacing any tables or
+legacy accounts. See [basic accounts](./basic-accounts-plan.md), [setup](./phase-8-accounts.md),
+and [current policy](./public-access.md). SMTP/OAuth/application MFA are excluded.
+Production migration/release is separate; never copy development data there.

@@ -4,7 +4,12 @@ export const ADMIN_IDLE_SECONDS = 60 * 30;
 export const MIN_PASSWORD_LENGTH = 12;
 // Visitor sessions were disabled on Nov 10. Require a fresh restoration login;
 // do not revoke existing administrator sessions or rotate the shared secret.
-export const PUBLIC_AUTH_RESTORED_AT = new Date("2026-11-11T19:00:00.000Z");
+export const PUBLIC_AUTH_RESTORED_AT = new Date("2026-11-12T00:00:00.000Z");
+
+const RESERVED_USERNAMES = new Set(["admin", "administrator", "root", "system", "support", "moderator", "owner", "api", "auth", "null", "undefined", "agrovisoon", "fruitelligence"]);
+export function validUsername(value: string): boolean {
+  return /^[a-z0-9_]{3,30}$/.test(value) && !RESERVED_USERNAMES.has(value);
+}
 
 export type AccessErrorCode = "UNAUTHENTICATED" | "MFA_REQUIRED" | "ADMIN_FORBIDDEN" | "AUTH_UNAVAILABLE";
 

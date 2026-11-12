@@ -1,0 +1,50 @@
+[
+  {
+    "source": "frontend/src/lib/auth/email.ts",
+    "archived": "frontend/archive/auth-experiments/smtp/email.ts.txt",
+    "originalSha256": "f0a9b2e924e640aff0a39954b66d6f683394cbbed377c152fa95fc69f30ca48a",
+    "archivedSha256": "f0a9b2e924e640aff0a39954b66d6f683394cbbed377c152fa95fc69f30ca48a"
+  },
+  {
+    "source": "frontend/src/lib/auth/email-config.ts",
+    "archived": "frontend/archive/auth-experiments/smtp/email-config.ts.txt",
+    "originalSha256": "933f250a63b56536f8ce20c271b2fe98506277277b46c55df6e7f8bc58b684d7",
+    "archivedSha256": "933f250a63b56536f8ce20c271b2fe98506277277b46c55df6e7f8bc58b684d7"
+  },
+  {
+    "source": "frontend/docs/google-sign-in.md",
+    "archived": "frontend/archive/auth-experiments/google/docs/google-sign-in.md",
+    "originalSha256": "ce4e72dc56769babb30c699d65d30c797211ee563d8978374f0add44ea6f6102",
+    "archivedSha256": "6fcb7e562bf0ae01ff31124dd326823f20f1cdd16d09f9ab393bcda8f87301ed"
+  },
+  {
+    "source": "frontend/docs/google-auth-restoration-audit-plan.md",
+    "archived": "frontend/archive/auth-experiments/google/docs/google-auth-restoration-audit-plan.md",
+    "originalSha256": "2e1ec6d9f40dfc9d7c3f652c760c8eeb8a41c1c9dbf5504153c29d196495c38e",
+    "archivedSha256": "098b89aa445df094056b15d1913f438d364985ff89c16ba469e08e744bedc754"
+  },
+  {
+    "source": "frontend/docs/google-auth-restoration-audit.md",
+    "archived": "frontend/archive/auth-experiments/google/docs/google-auth-restoration-audit.md",
+    "originalSha256": "572fd5150af441e9ef51654213c1dfc3f12b26e058d96a7e2a995d5f1ccd67f6",
+    "archivedSha256": "ce57f7b001cb77f2eacb695da3812c9a97e6153fb411575282a9fe8a6738b2a3"
+  },
+  {
+    "source": "frontend/scripts/test-google-auth.ts",
+    "archived": "frontend/archive/auth-experiments/google/test-google-auth.ts.txt",
+    "originalSha256": "12278214225221dacda271560d046d55e59d0d4999a98feaa20ec244c6e3f3d5",
+    "archivedSha256": "12278214225221dacda271560d046d55e59d0d4999a98feaa20ec244c6e3f3d5"
+  },
+  {
+    "source": "frontend/src/components/auth/GoogleAuthForm.tsx",
+    "archived": "frontend/archive/auth-experiments/google/GoogleAuthForm.tsx.txt",
+    "originalSha256": "c721a66aa66f40c9e7378e1215bae94aac24f077e921acf45e24b8a9520058e0",
+    "archivedSha256": "c721a66aa66f40c9e7378e1215bae94aac24f077e921acf45e24b8a9520058e0"
+  },
+  {
+    "source": "frontend/src/components/auth/MfaPanel.tsx",
+    "archived": "frontend/archive/auth-experiments/mfa/MfaPanel.tsx.txt",
+    "originalSha256": "111fcb383e405c0ef14633b7a3a73449ec2eb55a076297bb3458ad793690b66c",
+    "archivedSha256": "111fcb383e405c0ef14633b7a3a73449ec2eb55a076297bb3458ad793690b66c"
+  }
+]

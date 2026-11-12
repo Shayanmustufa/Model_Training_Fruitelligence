@@ -18,7 +18,8 @@ export function SubmitButton({ busy, children }: { busy: boolean; children: Reac
 
 export function errorKey(code?: string) {
   switch (code) {
-    case "INVALID_EMAIL_OR_PASSWORD": case "INVALID_PASSWORD": return "errors.credentials";
+    case "INVALID_EMAIL_OR_PASSWORD": case "INVALID_USERNAME_OR_PASSWORD": case "INVALID_PASSWORD": return "errors.credentials";
+    case "INVALID_USERNAME": case "USERNAME_UNAVAILABLE": case "USERNAME_TOO_SHORT": case "USERNAME_TOO_LONG": case "USERNAME_IS_INVALID": case "USERNAME_IS_ALREADY_TAKEN": case "USERNAME_ALREADY_EXISTS": case "USERNAME_RESERVED": return "errors.username";
     case "EMAIL_NOT_VERIFIED": return "errors.unverified";
     case "USER_ALREADY_EXISTS": case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": return "errors.exists";
     case "PASSWORD_TOO_SHORT": case "PASSWORD_TOO_LONG": return "errors.password";
@@ -27,11 +28,7 @@ export function errorKey(code?: string) {
     case "TOO_MANY_REQUESTS": case "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE": case "ACCOUNT_TEMPORARILY_LOCKED": case "RATE_LIMITED": return "errors.rateLimit";
     case "CONSENT_REQUIRED": case "STORAGE_CONSENT_REQUIRED": return "errors.consent";
     case "ADMIN_DISABLED": case "FORBIDDEN": case "ADMIN_FORBIDDEN": case "ADMIN_ACCOUNT_PROTECTED": return "errors.forbidden";
-    case "GOOGLE_UNAVAILABLE": case "PROVIDER_NOT_FOUND": return "errors.googleUnavailable";
-    case "access_denied": return "errors.googleCancelled";
-    case "signup_disabled": return "errors.googleRegister";
-    case "account_not_linked": case "ACCOUNT_NOT_LINKED": case "email_does_not_match": return "errors.googleLink";
-    case "EMAIL_UNAVAILABLE": case "AUTH_UNAVAILABLE": case "OAUTH_ONBOARDING_FAILED": return "errors.network";
+    case "AUTH_UNAVAILABLE": return "errors.network";
     case "SESSION_EXPIRED": case "UNAUTHENTICATED": return "errors.credentials";
     case "MFA_REQUIRED": return "errors.code";
     default: return "errors.generic";

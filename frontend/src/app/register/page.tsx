@@ -1,3 +1,4 @@
-import { redirect } from "next/navigation";
+import AuthShell from "@/components/auth/AuthShell";
+import BasicAuthForm from "@/components/auth/BasicAuthForm";
 
-export default function Register() { redirect("/login"); }
+export default function Register() { return <AuthShell><BasicAuthForm register /></AuthShell>; }

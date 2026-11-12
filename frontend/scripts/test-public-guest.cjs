@@ -69,7 +69,7 @@ async function main() {
     assert.equal((await client.query('SELECT * FROM visitors WHERE user_id IS NULL')).rows.length, 0);
     assert.equal((await client.query('SELECT * FROM scans')).rows.length, 0, 'Guest withdrawal cascades its scans');
     await testAccounts(client, db, service, userId, legacy, input, prediction);
-    console.log('Account and guest privacy passed: identity precedence, explicit consent, session-only independence, isolated ownership, confirmation freshness, renewal, admin protection and deletion cascades.');
+    console.log('Account and guest privacy passed: identity precedence, explicit consent, session-only independence, isolated ownership, password confirmation, renewal, admin protection and deletion cascades.');
   } finally { delete globalThis.__guestDatabase; delete globalThis.__currentAccount; delete globalThis.__authFailure; await client.close(); }
 }
 
@@ -80,9 +80,11 @@ async function testAccounts(client, db, service, userId, legacy, input, predicti
   const guestSave = await service.saveProfile(new Request(legacy.url), input, true);
   const both = new Request(legacy.url, { headers: { cookie: `${legacy.headers.get('cookie')}; ${guestSave.setCookie.split(';')[0]}` } });
   const anonymous = (await client.query('SELECT * FROM visitors WHERE user_id IS NULL')).rows[0];
-  await client.query("INSERT INTO account (id,account_id,provider_id,user_id,updated_at) VALUES ($1,$2,'google',$2,now())", [randomUUID(), userId]);
+  const password = 'Account-test-password-123!';
+  const { hashPassword } = await import('better-auth/crypto');
+  await client.query("INSERT INTO account (id,account_id,provider_id,user_id,password,updated_at) VALUES ($1,$2,'credential',$2,$3,now())", [randomUUID(), userId, await hashPassword(password)]);
   await client.query("INSERT INTO session (id,token,user_id,expires_at,updated_at) VALUES ($1,$2,$3,now()+interval '1 hour',now())", [sessionId, randomUUID(), userId]);
-  globalThis.__currentAccount = { user: { id: userId, name: 'Legacy visitor', email: 'legacy@demo.example', emailVerified: true }, session: { id: sessionId } };
+  globalThis.__currentAccount = { user: { id: userId, name: 'account_user', username: 'account_user', email: 'internal@accounts.invalid', emailVerified: false }, session: { id: sessionId } };
   assert.equal((await service.getProfile(both)).account, true);
   const accountSave = await service.saveProfile(both, { ...input, country: 'Oman' }, true);
   assert.equal(accountSave.data.account, true);
@@ -103,14 +105,9 @@ async function testAccounts(client, db, service, userId, legacy, input, predicti
   assert.equal((await service.getProfile(new Request(legacy.url))).saved, false);
   globalThis.__guestDatabase = db;
   delete globalThis.__authFailure;
-  await client.query("UPDATE session SET created_at=now()-interval '6 minutes',updated_at=now() WHERE id=$1", [sessionId]);
-  await assert.rejects(account.withdrawConsent(db, both.headers, ''), { code: 'REAUTHENTICATION_REQUIRED' });
-  await client.query("UPDATE session SET created_at=now()-interval '5 minutes' WHERE id=$1", [sessionId]);
-  await assert.rejects(account.withdrawConsent(db, both.headers, ''), { code: 'REAUTHENTICATION_REQUIRED' });
-  await client.query("UPDATE session SET created_at=now()+interval '1 minute' WHERE id=$1", [sessionId]);
-  await assert.rejects(account.withdrawConsent(db, both.headers, ''), { code: 'REAUTHENTICATION_REQUIRED' });
-  await client.query('UPDATE session SET created_at=now() WHERE id=$1', [sessionId]);
-  await account.withdrawConsent(db, both.headers, '');
+  await assert.rejects(account.withdrawConsent(db, both.headers, ''), { code: 'INVALID_PASSWORD' });
+  await assert.rejects(account.withdrawConsent(db, both.headers, 'wrong-password'), { code: 'INVALID_PASSWORD' });
+  await account.withdrawConsent(db, both.headers, password);
   assert.equal((await client.query('SELECT * FROM scans WHERE visitor_id=$1', [visitor.id])).rows.length, 0, 'Withdrawal cascades account scans');
   for (const action of [() => service.getProfile(both), () => service.saveProfile(both, input, true), () => service.recordScan(both, randomUUID(), 'upload', prediction)]) {
     await assert.rejects(action(), { code: 'CONSENT_REQUIRED' });
@@ -142,7 +139,7 @@ async function testAccounts(client, db, service, userId, legacy, input, predicti
   await client.query('DELETE FROM admin_accounts WHERE user_id=$1', [userId]);
   const otherId = randomUUID();
   await client.query('INSERT INTO "user" (id,name,email,email_verified) VALUES ($1,\'Other\',\'other@demo.example\',true)', [otherId]);
-  await account.deleteAccount(db, both.headers, '');
+  await account.deleteAccount(db, both.headers, password);
   assert.equal((await client.query('SELECT * FROM "user" WHERE id=$1', [otherId])).rows.length, 1, 'Account deletion is scoped to authenticated owner');
   assert.equal((await client.query('SELECT * FROM visitors WHERE user_id=$1', [userId])).rows.length, 0);
   assert.equal((await client.query('SELECT * FROM session WHERE user_id=$1', [userId])).rows.length, 0);

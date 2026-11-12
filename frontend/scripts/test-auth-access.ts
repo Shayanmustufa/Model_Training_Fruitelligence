@@ -1,2 +1,2 @@
-// Shared access/administrator regression entry; provider coverage is test-google-auth.ts.
+// Shared access and administrator regressions; username coverage is test-basic-auth.ts.
 import "./test-admin-only-auth";

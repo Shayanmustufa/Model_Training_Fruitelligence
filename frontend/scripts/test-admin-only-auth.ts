@@ -45,11 +45,9 @@ async function main() {
   const client = new PGlite();
   const database = drizzle(client, { schema: { ...authSchema, ...appSchema } });
   const db = database as unknown as AuthDatabase;
-  const messages: { to: string; url: string; kind: string }[] = [];
   const secret = randomBytes(48).toString("base64url");
   const auth = createAuth({
     db, baseURL: origin, secret, production: false, adminMfaRequired: true,
-    sendMail: async (message) => { messages.push(message); },
   });
   let now = new Date();
   const guards = createAccessGuards({ db, getAuth: () => auth, now: () => now, adminMfaRequired: true });
@@ -93,7 +91,6 @@ async function main() {
       assert.ok(result.response.status === 404 || result.data.code === "PUBLIC_AUTH_DISABLED", `${endpoint} must not reach a public authentication flow`);
     }
     assert.equal((await client.query('SELECT id FROM "user"')).rows.length, 0, "Blocked public authentication must not create identities");
-    assert.equal(messages.length, 0, "Blocked public authentication must not dispatch email");
 
     const hashedPassword = await hashPassword(password);
     async function provision(email: string, membership: boolean | null, verified = true) {
@@ -151,8 +148,7 @@ async function main() {
     // administrators who enrolled before the switch, without skipping idle/age limits.
     const noMfaAuth = createAuth({
       db, baseURL: origin, secret, production: false, adminMfaRequired: false,
-      sendMail: async (message) => { messages.push(message); },
-    });
+      });
     const noMfaGuards = createAccessGuards({ db, getAuth: () => noMfaAuth, now: () => now, adminMfaRequired: false });
     const passwordOnlyAdmin = new Browser();
     const passwordOnlyResponse = await noMfaAuth.handler(new Request(`${origin}/api/auth/sign-in/email`, {

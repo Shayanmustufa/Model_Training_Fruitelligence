@@ -6,6 +6,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Application purpose
 
+Current account direction (2026-11-12): username/password public accounts and
+saved per-user progress; see `docs/basic-accounts-plan.md` and
+`docs/public-access.md`. Google/SMTP experiments are inert historical sources in
+`archive/auth-experiments/`. Production migration/release is a separate increment.
+
 This is the academic FYP frontend. Its implementation plan is
 `../docs/fyp/plans/mom_1_1_frontend_plan.md`; project documents are catalogued in
 `../docs/INDEX.md`. Keep this application independent of `frontend-local`.
@@ -15,23 +20,19 @@ server-only `CLASSIFY_API_URL` setting.
 From the workspace root, start this app and the backend with
 `.\dev.ps1 -Frontend frontend`. Run application commands from this directory.
 
-Phase 8 account setup and the deferred Gmail App Password to-do are documented
-in `docs/phase-8-accounts.md`. Runtime needs `DATABASE_URL`, `BETTER_AUTH_URL`,
-and `BETTER_AUTH_SECRET`. Development migration and administrator setup use
-`DIRECT_DATABASE_URL` with `APP_DATABASE_ENV=development`; the direct owner URL
-must not be configured as the application runtime credential.
+Phase 8 account setup is documented in `docs/phase-8-accounts.md`. Runtime needs
+`DATABASE_URL`, `BETTER_AUTH_URL`, and `BETTER_AUTH_SECRET`. Development migration
+and administrator setup use `DIRECT_DATABASE_URL` with
+`APP_DATABASE_ENV=development`; never use owner credentials in application runtime.
 
-Public Google authentication is optional: `/login` combines an unchecked
-disclaimer/storage agreement and Sign in with Google for registration and login.
-Guest homepage/classification and session-only questionnaire use must never depend
-on auth/database availability or saved login settings. Public email/password
-onboarding and SMTP remain deferred. Both server-only Google OAuth credentials
-are required; see `docs/google-sign-in.md`. Account storage needs explicit current
-consent; guest storage stays separate and histories must not silently merge.
-Only verified enabled provisioned administrators sign in through `/admin` with
-their password. Application MFA is excluded by user request; preserve existing
-factor records and administrator eight-hour/30-minute session deadlines.
-See `docs/public-access.md` and the restoration audit for validation/release status.
+Public `/register` accepts username/password and explicit versioned storage
+consent. `/login` uses username/password; `/account` exposes owner-scoped progress
+and password-confirmed controls. No SMTP/OAuth/application MFA is required.
+Guest homepage/classification and session-only use remain database independent.
+Account storage requires current consent, guest histories never merge, and login
+never recreates withdrawn/expired consent. Administrators use verified email and
+password through `/admin`, retaining enabled membership and eight-hour/30-minute
+deadlines. Preserve legacy provider/admin records and reject old public sessions.
 
 Phase 11 production setup is documented in `docs/phase-11-deployment.md`.
 One-time production commands use process-only `PRODUCTION_DIRECT_DATABASE_URL`,
