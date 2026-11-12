@@ -7,29 +7,27 @@
 
 ## Project Layout
 
-```
+```text
 Agrovisoon/
-├── backend/
-│   └── api_server/          # FastAPI inference server (Python 3.13)
-│       ├── main.py          # App entry-point; exposes /classify, /classify/fruits, /health
-│       ├── requirements.txt # Python dependencies (PyTorch CPU, timm, ONNX Runtime, FastAPI)
-│       └── render.yaml      # Render.com deployment config
-├── frontend/                # Next.js 16 + React 19 + Tailwind v4 web app
-│   ├── src/app/             # App Router pages & API routes
-│   ├── .env.local           # Local env (git-ignored) – copy from .env.local.example
-│   └── .env.local.example   # Reference for required env vars
-├── dev.ps1                  # Launch both servers (one window each)
-├── stop-dev.ps1             # Kill both servers by port
-└── docs/
-    └── mom_1_1_frontend_plan.md  # Active implementation plan (phases 1-6)
+├── frontend/          # Academic FYP frontend (Next.js 16 / React 19)
+├── frontend-local/    # Startup, expo, and pitching frontend; independent Git repo
+├── backend/           # Shared FastAPI API, active classifier/gate/fruit models
+├── docs/              # Categorized documents; start with docs/INDEX.md
+├── research/          # Reference models and visualization generators/outputs
+├── archive/           # Preserved prototypes, launchers, UI experiments, automation
+├── dev.ps1            # Launch selected frontend and shared backend, hidden/tracked
+├── stop-dev.ps1       # Stop only process trees managed by dev.ps1
+└── DECISIONS.md       # Structural decision log
 ```
 
 ---
 
 ## Agent Rules
 
+- **Directory guide**: [docs/INDEX.md](docs/INDEX.md). Keep application-specific code, scripts, and runtime assets inside their application. Archived launchers are historical only.
+- **Independent pitching repository**: Preserve `frontend-local/.git` and its parent ignore rule. Its local documents remain authoritative; central reference copies carry source/checksum metadata.
 - **Stack**: Next.js 16, React 19, Tailwind CSS v4, Framer Motion, Lucide. Frontend lives in `/frontend`.
-- **Source of truth**: `docs/mom_1_1_frontend_plan.md`. Work **one phase at a time**, in order.
+- **Source of truth**: `docs/fyp/plans/mom_1_1_frontend_plan.md`. Work **one phase at a time**, in order.
 - After each phase: run `npm run build` inside `/frontend`, fix errors, then commit
   `feat(phase-N): ...` and stop for review.
 - Do **not** edit the README. Do **not** touch backend code.
@@ -43,11 +41,14 @@ Agrovisoon/
 ### Quick start (recommended)
 
 ```powershell
-# From repo root — opens two cmd windows, one per server
+# From repo root — starts frontend-local on 3000 and the backend on 8000
 .\dev.ps1
 
 # If PowerShell ExecutionPolicy blocks it:
 powershell -ExecutionPolicy Bypass -File .\dev.ps1
+
+# Select the original frontend instead
+.\dev.ps1 -Frontend frontend
 ```
 
 ### Stop both servers
@@ -55,6 +56,20 @@ powershell -ExecutionPolicy Bypass -File .\dev.ps1
 ```powershell
 .\stop-dev.ps1
 ```
+
+The launcher defaults to the startup and pitching application in `frontend-local/`. Its approved
+implementation plan is `frontend-local/docs/nic_hyderabad_implementation_plan.md`.
+The academic FYP application in `frontend/` remains available through `-Frontend frontend` and its
+manual commands below remain valid.
+
+Services run in hidden background processes. Logs and process ownership records
+live in the git-ignored `.dev-runtime/` directory. Startup waits for readiness;
+repeating the start command reuses matching managed services. The stop script
+stops only tracked process trees, rather than killing arbitrary port owners.
+
+For local review, `dev.ps1` sets `CLASSIFY_API_URL` in the frontend child process
+to the local backend URL. Existing environment files are not overwritten. Optional
+`-FrontendPort` and `-BackendPort` arguments select different ports.
 
 ---
 
@@ -126,6 +141,7 @@ npm run dev
 | `APP_DATABASE_ENV` | `development` | Required by development database scripts |
 | `BETTER_AUTH_URL` | `http://localhost:3000` | Required; full FYP origin for cookies and email links |
 | `BETTER_AUTH_SECRET` | Random 32+ character secret | Required for auth sessions |
+| `CRON_SECRET` | Random 32+ character secret | Required for the daily visitor retention job |
 
 > `.env.local` is git-ignored. Copy `.env.local.example` and fill in values before starting.
 
@@ -135,8 +151,8 @@ No email verification, SMTP, OAuth or application MFA configuration is required.
 Usernames are immutable lowercase names; internal non-deliverable addresses stay
 server-only. Account/guest histories stay separate, and login never renews
 withdrawn or expired consent. Guest classification/session-only use remain
-database independent. `/admin` retains verified enabled administrator password
-login and eight-hour/30-minute limits. See `frontend/docs/public-access.md` and
+database independent. `/admin` uses a verified enabled administrator email plus
+a configurable six-to-nine-dot pattern and retains eight-hour/30-minute limits. See `frontend/docs/public-access.md` and
 `frontend/docs/basic-accounts-plan.md` for implementation and verification status.
 Production migration and release remain a separate increment.
 
@@ -153,6 +169,8 @@ build/commit/review rule. Setup and current phase status are documented in
 | `http://localhost:3000` | Main web app |
 | `http://localhost:3000/api/classify` | Next.js proxy → FastAPI `/classify` |
 | `http://localhost:3000/api/keepalive` | Render keep-alive ping endpoint |
+| `http://localhost:3000/admin/login` | Administrator pattern sign-in |
+| `http://localhost:3000/admin` | Protected Phase 10 portal |
 
 ---
 

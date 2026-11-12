@@ -1,0 +1,197 @@
+{
+  "date": "2026-11-08",
+  "moves": [
+    {
+      "source": "docs/mom_1_1_frontend_plan.md",
+      "destination": "docs/fyp/plans/mom_1_1_frontend_plan.md"
+    },
+    {
+      "source": "docs/mom_1_1_frontend_progress_report.md",
+      "destination": "docs/fyp/reports/mom_1_1_frontend_progress_report.md"
+    },
+    {
+      "source": "docs/fruitelligence_business_model.md",
+      "destination": "docs/startup/business/fruitelligence_business_model.md"
+    },
+    {
+      "source": "docs/fruitelligence_proposal.docx",
+      "destination": "docs/startup/proposals/fruitelligence_proposal.docx"
+    },
+    {
+      "source": "docs/fruitelligence_Proposal_for elevate.docx",
+      "destination": "docs/startup/proposals/fruitelligence_Proposal_for elevate.docx"
+    },
+    {
+      "source": "docs/fruitelligence_grant_pitch.md",
+      "destination": "docs/startup/pitches/fruitelligence_grant_pitch.md"
+    },
+    {
+      "source": "docs/fruitelligence_grant_pitch.docx",
+      "destination": "docs/startup/pitches/fruitelligence_grant_pitch.docx"
+    },
+    {
+      "source": "docs/NIC_Hyderabad_work.txt",
+      "destination": "docs/startup/events/NIC_Hyderabad_work.txt"
+    },
+    {
+      "source": "Dates info",
+      "destination": "docs/research/nutrition/dates"
+    },
+    {
+      "source": "fruits recommender system files",
+      "destination": "docs/research/nutrition/fruits"
+    },
+    {
+      "source": "Karachi_Dates_Market_Survey_Report.docx",
+      "destination": "docs/research/market-surveys/Karachi_Dates_Market_Survey_Report.docx"
+    },
+    {
+      "source": "ARCHITECTURE.md",
+      "destination": "docs/technical/architecture/ARCHITECTURE.md"
+    },
+    {
+      "source": "docs/features",
+      "destination": "docs/technical/features"
+    },
+    {
+      "source": "docs/detector_tuning.md",
+      "destination": "docs/technical/features/detector_tuning.md"
+    },
+    {
+      "source": "docs/admin_database_integration_plan.md",
+      "destination": "docs/technical/plans/admin_database_integration_plan.md"
+    },
+    {
+      "source": "DB-Deployment-Options.docx",
+      "destination": "docs/technical/deployment/DB-Deployment-Options.docx"
+    },
+    {
+      "source": "live_debug_plan.md",
+      "destination": "docs/technical/plans/live_debug_plan.md"
+    },
+    {
+      "source": "Minutes_of_Meeting_EarthRenewal_AI.md",
+      "destination": "docs/meetings/Minutes_of_Meeting_EarthRenewal_AI.md"
+    },
+    {
+      "source": "Prompts",
+      "destination": "docs/tooling/prompts"
+    },
+    {
+      "source": "docs/ignored-files-full.txt",
+      "destination": "docs/archive/inventories/ignored-files-full.txt"
+    },
+    {
+      "source": "docs/ignored-paths-summary.txt",
+      "destination": "docs/archive/inventories/ignored-paths-summary.txt"
+    },
+    {
+      "source": "_scratch/changestomake.txt",
+      "destination": "docs/archive/notes/changestomake.txt"
+    },
+    {
+      "source": "_scratch/todays_work_summary.txt",
+      "destination": "docs/archive/notes/todays_work_summary.txt"
+    },
+    {
+      "source": "_scratch/implementation_plan.md",
+      "destination": "docs/archive/plans/implementation_plan.md"
+    },
+    {
+      "source": "_scratch/walkthrough for automation",
+      "destination": "docs/tooling/worker-agents-walkthrough.md"
+    },
+    {
+      "source": "pathfiles",
+      "destination": "research/models/fruit-checkpoint-references"
+    },
+    {
+      "source": "new classification model for fruits",
+      "destination": "research/models/fruit-quality-keras"
+    },
+    {
+      "source": "date-detector.onnx",
+      "destination": "research/models/date-detector-reference/date-detector.onnx"
+    },
+    {
+      "source": "_scratch/resnet50-archive",
+      "destination": "research/models/resnet50-archive"
+    },
+    {
+      "source": "_scratch/visualizations",
+      "destination": "research/visualizations"
+    },
+    {
+      "source": "client",
+      "destination": "archive/prototypes/camera-upload/client"
+    },
+    {
+      "source": "server",
+      "destination": "archive/prototypes/camera-upload/server"
+    },
+    {
+      "source": "launch.ps1",
+      "destination": "archive/launchers/launch.ps1"
+    },
+    {
+      "source": "run_all.bat",
+      "destination": "archive/launchers/run_all.bat"
+    },
+    {
+      "source": "run_backend.bat",
+      "destination": "archive/launchers/run_backend.bat"
+    },
+    {
+      "source": "run_frontend.bat",
+      "destination": "archive/launchers/run_frontend.bat"
+    },
+    {
+      "source": "_scratch/design-system",
+      "destination": "archive/ui-experiments/design-system"
+    },
+    {
+      "source": "_scratch/ui-samples",
+      "destination": "archive/ui-experiments/ui-samples"
+    },
+    {
+      "source": "_scratch/color-sandbox.html",
+      "destination": "archive/ui-experiments/color-sandbox.html"
+    },
+    {
+      "source": "_scratch/agentic_orchestrator.py",
+      "destination": "archive/automation/agentic_orchestrator.py"
+    },
+    {
+      "source": "_scratch/delegate_runner.py",
+      "destination": "archive/automation/delegate_runner.py"
+    },
+    {
+      "source": "_scratch/generate_final_components.py",
+      "destination": "archive/automation/generate_final_components.py"
+    },
+    {
+      "source": "_scratch/synthesize_samples.py",
+      "destination": "archive/automation/synthesize_samples.py"
+    },
+    {
+      "source": "_scratch/write_tsx_components.py",
+      "destination": "archive/automation/write_tsx_components.py"
+    },
+    {
+      "source": "scripts/check-i18n.mjs",
+      "destination": "frontend/scripts/check-i18n.mjs"
+    },
+    {
+      "source": "frontend-local/hero",
+      "destination": "frontend-local/design-assets/hero"
+    },
+    {
+      "source": "frontend-local/hero_png",
+      "destination": "frontend-local/design-assets/hero_png"
+    }
+  ],
+  "files_moved": 1277,
+  "bytes_moved": 540565954,
+  "private_full_manifest": ".dev-runtime/cleanup/manifest.json",
+  "pitching_copies": "docs/tooling/pitching-reference-copies.json"
+}

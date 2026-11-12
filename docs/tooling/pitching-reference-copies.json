@@ -1,0 +1,72 @@
+[
+  {
+    "source": "frontend-local/DESIGN.md",
+    "reference": "docs/startup/reference/design/DESIGN.md",
+    "source_commit": "0ac5f1b150dd79ab31ac98ca35966f0711167ce2",
+    "copy_date": "2026-11-08",
+    "source_sha256": "ab0c6a70bb7e233ae78502695873d9a17e64008419f82d961094624a8fa2b32a",
+    "reference_sha256": "4069ae31da615ee61d6102449100f7e8d4a58c0edaf9e71d072e9955143a455a",
+    "source_state": "working tree at copy time; checksum identifies exact content",
+    "transform": "reference banner and relative link rebasing"
+  },
+  {
+    "source": "frontend-local/docs/scope.md",
+    "reference": "docs/startup/reference/business/scope.md",
+    "source_commit": "0ac5f1b150dd79ab31ac98ca35966f0711167ce2",
+    "copy_date": "2026-11-08",
+    "source_sha256": "d2b2adac1938e78d98c56effa506afb6840d2f756f16b1527a1c95d85d8663ef",
+    "reference_sha256": "e071378223f32bab3de39d7b6c762bf0e866defcb80e869f7313ae5c544e7a50",
+    "source_state": "working tree at copy time; checksum identifies exact content",
+    "transform": "reference banner and relative link rebasing"
+  },
+  {
+    "source": "frontend-local/docs/nic_hyderabad_implementation_plan.md",
+    "reference": "docs/startup/reference/events/nic_hyderabad_implementation_plan.md",
+    "source_commit": "0ac5f1b150dd79ab31ac98ca35966f0711167ce2",
+    "copy_date": "2026-11-08",
+    "source_sha256": "7bd1330706384188a04575d33ed5165e54662fb999b8b703a59238b99cce3d62",
+    "reference_sha256": "2be571748b3689d3cdaa8d69acbf06cb2ab2cfb0014e0cd3626314af458b47f6",
+    "source_state": "working tree at copy time; checksum identifies exact content",
+    "transform": "reference banner and relative link rebasing"
+  },
+  {
+    "source": "frontend-local/docs/phase_6_live_detection_plan.md",
+    "reference": "docs/technical/reference/plans/phase_6_live_detection_plan.md",
+    "source_commit": "0ac5f1b150dd79ab31ac98ca35966f0711167ce2",
+    "copy_date": "2026-11-08",
+    "source_sha256": "eecafb1b3ca24dc3c77aa73ecaf6a036ab8d00edae7be87a34943dc364f78be5",
+    "reference_sha256": "025edc211b0cf90e5c7d3092e9a7623995c2e63b5cb6b842c833c5919c471cf1",
+    "source_state": "working tree at copy time; checksum identifies exact content",
+    "transform": "reference banner and relative link rebasing"
+  },
+  {
+    "source": "frontend-local/docs/fruit_quality_integration.md",
+    "reference": "docs/technical/reference/features/fruit_quality_integration.md",
+    "source_commit": "0ac5f1b150dd79ab31ac98ca35966f0711167ce2",
+    "copy_date": "2026-11-08",
+    "source_sha256": "aead9e3d21a7dbbdba00176cad56a16832b863f1715926a1c093718944c54698",
+    "reference_sha256": "fd730a0c4aa6ca6f5db2dd808f4451b5ae377d049acb6bbd16cbdf3d615d228a",
+    "source_state": "working tree at copy time; checksum identifies exact content",
+    "transform": "reference banner and relative link rebasing"
+  },
+  {
+    "source": "frontend-local/docs/user_registration_sequence.md",
+    "reference": "docs/technical/reference/architecture/user_registration_sequence.md",
+    "source_commit": "0ac5f1b150dd79ab31ac98ca35966f0711167ce2",
+    "copy_date": "2026-11-08",
+    "source_sha256": "fba87e6cef7c64a2ed2546746e422daa027a24d102365088b566e875b6d9f47f",
+    "reference_sha256": "00cb509b8cf3d0cd6c08f438a020fe84b110ec8b3eccca0872dc992bea66f7c3",
+    "source_state": "working tree at copy time; checksum identifies exact content",
+    "transform": "reference banner and relative link rebasing"
+  },
+  {
+    "source": "frontend-local/docs/vercel_deployment.md",
+    "reference": "docs/technical/reference/deployment/vercel_deployment.md",
+    "source_commit": "0ac5f1b150dd79ab31ac98ca35966f0711167ce2",
+    "copy_date": "2026-11-08",
+    "source_sha256": "aebf89a1ff2f027a0dda65cfc9a4a27307a5f392c7b222fc10fe02634f869f11",
+    "reference_sha256": "55f235078c46af94d7f492799a4c37b64da34c38b40d0c9341d93423921dc41a",
+    "source_state": "working tree at copy time; checksum identifies exact content",
+    "transform": "reference banner and relative link rebasing"
+  }
+]

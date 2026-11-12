@@ -1,5 +1,17 @@
 # Project decisions
 
+## Organize the workspace by use case
+
+**Date:** 2026-11-08
+**Status:** Accepted
+**Files:** AGENTS.md, docs/INDEX.md, docs/tooling/directory-migration.json
+
+In the context of maintaining FYP and pitching applications with shared models,
+facing mixed root documents, prototypes, and experiments, we decided to retain
+the three active application paths, categorize documents centrally, and preserve
+older work in research and archives, accepting additional labelled reference
+copies to keep pitching documentation portable in its independent Git repository.
+
 ## Use Neon with server-owned FYP persistence
 
 **Date:** 2026-11-08
@@ -134,6 +146,20 @@ public sign-in and separate console credential setup. Repeat login never renews
 withdrawn storage consent, guest histories are not merged, and old public sessions
 predating the fixed restoration boundary require fresh Google authentication.
 
+## Archive unused auth experiments while planning basic accounts
+
+**Date:** 2026-11-12
+**Status:** Accepted for planning and archiving; username/password implementation pending
+**Files:** frontend/docs/basic-accounts-plan.md, frontend/archive/auth-experiments/
+
+In the context of the user's request to simplify public accounts to username and
+password, we decided to plan reuse of Better Auth sessions/hashing and existing
+profile/scan ownership, and archive unused SMTP modules and historical Google
+documents, accepting that active Google code stays until its replacement is
+implemented so this archive step does not break runtime callers. The next scope
+excludes SMTP/OAuth/MFA and defines progress as saved profile and scan activity;
+it does not yet change the deployed or local authentication implementation.
+
 ## Use immutable username accounts with owner-scoped progress
 
 **Date:** 2026-11-12
@@ -149,3 +175,18 @@ to achieve atomic signup and private immutable-ID ownership, accepting no public
 recovery or automatic legacy-provider conversion. Lowercase constraints and a
 normalized unique index resolve username races; progress reuses consented scans
 and profiles while preserving guest isolation and verified administrator access.
+
+## Use a configurable pattern for administrator sign-in
+
+**Date:** 2026-11-12
+**Status:** Accepted
+**Supersedes:** Administrator password login in the earlier access decisions
+**Files:** frontend/src/lib/auth/admin-pattern.ts, frontend/src/components/auth/PatternLock.tsx, frontend/src/components/auth/AdminSettingsPanel.tsx
+
+In the context of making administrator access visually distinct, facing an
+existing password-backed flow and the need for recovery, we decided to verify a
+six-to-nine-dot pattern through a rate-limited Better Auth endpoint, store only
+the primary pattern hash, and keep a separate recovery pattern in server-only
+configuration. The protected settings page can rotate the primary pattern and
+revokes other administrator sessions, while membership, verified email, the
+eight-hour absolute limit, and the thirty-minute idle limit remain authoritative.

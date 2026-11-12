@@ -21,6 +21,7 @@ Thumbs.db
 .DS_Store
 
 # Debug
+.dev-runtime/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -36,16 +37,16 @@ __pycache__/
 *.pth
 !backend/Classifier/mobilevit_fold4_stage2_best.pth
 
-# Archived ResNet-50 experiments; excluded from deployment source
-_scratch/resnet50-archive/
+# Local model references and experiments; excluded from deployment source
+research/models/
 
-# Agentic UI Samples & Delegation Runners (now in _scratch/)
-_scratch/ui-samples/
-_scratch/agentic_orchestrator.py
-_scratch/delegate_runner.py
-_scratch/generate_final_components.py
-_scratch/synthesize_samples.py
-_scratch/write_tsx_components.py
+# Archived local UI samples and delegation runners retain their ignore behavior
+archive/ui-experiments/ui-samples/
+archive/automation/agentic_orchestrator.py
+archive/automation/delegate_runner.py
+archive/automation/generate_final_components.py
+archive/automation/synthesize_samples.py
+archive/automation/write_tsx_components.py
 
 # TypeScript build info (large, regenerated)
 frontend/tsconfig.tsbuildinfo

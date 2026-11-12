@@ -1,0 +1,32 @@
+Addressing Food Scarcity through our UI and existing classification logic below plan will make changes to better show the importance of this feature in various use cases(Consumer and Orchard owners).
+
+Features to Implement:
+1-) Landing page change---Give all the perspectives.(Stakeholders/Customers)
+2-) Mock Dashboards for stakeholders & Chatbots for Farmers(Voice also).
+3-) Food quality -> early detection feature through Classification on quality.
+4-) YOLO Live Detection - dates only applicable
+
+
+Tasks) ALL Work Should be aligned with FAO
+1) Grading of 3 fruits (Class A,B,C) - Shayan
+2) Weight system integration (optional) - Arfeen & Shayan
+3) Geofencing implementation - Shayan
+4) Stakeholder UI.
+5) Standee. Linkedin implementation + QR code (Ask Sir) 
+6) Presentation. Abdul Qadir
+7) Props (Fruits,Tripod,) - Abdul Qadir
+8) Testing of all works - Abdul Qadir
+9) Stats of "Fruits" waste - Consumer end, Yielding end. Refer to FAO website - Abdul Qadir
+10) IOT Based Solution DOC.
+
+Landing page changes: -Give all the perspectives.(Stakeholders/Customers) Opinions on group
+# Colors and theme specific to UN.
+1) Stats of Fruits waste. - Abdul Qadir
+2) Dashboards & Chatbots for Farmers(Whatsapp mockup chats)
+3) Live Demo implementation
+4) IOT based working 
+
+
+Agriculture Dashboard: Stakeholder end
+1) Generate live notifications based on Available Fruits and their qualities.
+2) Inventory and Supply chain showcasing
