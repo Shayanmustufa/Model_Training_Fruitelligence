@@ -1,3 +1,3 @@
 import { redirect } from "next/navigation";
 
-export default function PublicAuthRemoved() { redirect("/"); }
+export default function Mfa() { redirect("/login"); }

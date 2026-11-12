@@ -1,22 +1,8 @@
 import assert from "node:assert/strict";
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { Client } from "pg";
 import { requireDevelopmentDatabaseUrl } from "./db-common";
-
-function authenticatorCode(uri: string) {
-  const params = new URL(uri).searchParams;
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  let bits = "";
-  for (const character of (params.get("secret") ?? "").replace(/=+$/, "").toUpperCase()) bits += alphabet.indexOf(character).toString(2).padStart(5, "0");
-  const bytes: number[] = [];
-  for (let index = 0; index + 8 <= bits.length; index += 8) bytes.push(parseInt(bits.slice(index, index + 8), 2));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
-  const digest = createHmac("sha1", Buffer.from(bytes)).update(counter).digest();
-  const offset = digest[digest.length - 1] & 15;
-  return ((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).toString().padStart(6, "0");
-}
 
 /** Opt-in live HTTP check using a disposable verified fixture on development. */
 async function main() {
@@ -61,29 +47,38 @@ async function main() {
     assert.equal(unauthenticatedAdmin.response.status, 307);
     assert.equal(new URL(unauthenticatedAdmin.response.headers.get("location")!, origin).pathname, "/admin/login");
 
-    for (const page of ["/login", "/register", "/account", "/forgot-password", "/reset-password", "/verify-email"]) {
+    assert.equal((await request("/login")).response.status, 200);
+    const register = await request("/register");
+    assert.equal(register.response.status, 307);
+    assert.equal(new URL(register.response.headers.get("location")!, origin).pathname, "/login");
+    const account = await request("/account");
+    assert.equal(account.response.status, 307);
+    assert.equal(new URL(account.response.headers.get("location")!, origin).pathname, "/login");
+    for (const page of ["/forgot-password", "/reset-password", "/verify-email"]) {
       const result = await request(page);
       assert.equal(result.response.status, 307, `${page} must leave the retired public auth flow`);
       assert.equal(new URL(result.response.headers.get("location")!, origin).pathname, "/");
     }
     const blockedEndpoints: [string, string, object | undefined][] = [
       ["/api/auth/sign-up/email", "POST", { email, name: "Visitor", password }],
-      ["/api/auth/sign-in/social", "POST", { provider: "google", callbackURL: origin }],
-      ["/api/auth/callback/google?code=fake&state=fake", "GET", undefined],
       ["/api/auth/request-password-reset", "POST", { email, redirectTo: origin }],
       ["/api/auth/reset-password", "POST", { token: "fake", newPassword: password }],
       ["/api/auth/send-verification-email", "POST", { email }],
       ["/api/auth/verify-email?token=fake", "GET", undefined],
-      ["/api/account", "GET", undefined],
-      ["/api/account", "DELETE", { password }],
-      ["/api/account/consent", "POST", { accepted: true, policyVersion: "health-history-v1" }],
-      ["/api/account/consent", "DELETE", { password }],
+      ["/api/auth/two-factor/enable", "POST", { password }],
     ];
     for (const [endpoint, method, input] of blockedEndpoints) {
       const result = await request(endpoint, method, input);
       assert.equal(result.response.status, 404, `${endpoint} must be unavailable`);
       assert.equal(result.body.code, "PUBLIC_AUTH_DISABLED");
     }
+
+    assert.equal((await request("/api/account")).response.status, 401);
+    const missingAgreement = await request("/api/auth/sign-in/social", "POST", { provider: "google", requestSignUp: true });
+    assert.ok([400, 503].includes(missingAgreement.response.status), "Agreement or provider configuration required");
+    const missingState = await request("/api/auth/callback/google?code=fake");
+    assert.equal(missingState.response.status, 302);
+    assert.match(missingState.response.headers.get("location")!, /state_not_found/);
 
     const [settings] = (await client.query<{ require_visitor_login: boolean }>("SELECT require_visitor_login FROM app_settings WHERE singleton=true")).rows;
     try {
@@ -106,13 +101,7 @@ async function main() {
     await client.query("INSERT INTO admin_accounts (user_id, enabled) VALUES ($1, true)", [adminId]);
     assert.equal((await request("/api/auth/sign-in/email", "POST", { email: adminEmail, password, rememberMe: false }, "https://attacker.example")).response.status, 403);
     assert.equal((await request("/api/auth/sign-in/email", "POST", { email: adminEmail, password, rememberMe: false })).response.status, 200);
-    if (process.env.ADMIN_MFA_REQUIRED === "true") {
-      assert.equal((await request("/api/admin/settings")).response.status, 403);
-      const enrollment = await request("/api/auth/two-factor/enable", "POST", { password });
-      assert.equal(enrollment.response.status, 200);
-      assert.equal(typeof enrollment.body.totpURI, "string");
-      assert.equal((await request("/api/auth/two-factor/verify-totp", "POST", { code: authenticatorCode(enrollment.body.totpURI as string), trustDevice: false })).response.status, 200);
-    }
+    assert.equal((await request("/api/auth/two-factor/enable", "POST", { password })).response.status, 404);
     assert.equal((await request("/api/admin/settings")).response.status, 200);
     const [before] = (await client.query<{ require_visitor_login: boolean; updated_at: Date; updated_by: string | null }>("SELECT require_visitor_login, updated_at, updated_by FROM app_settings WHERE singleton=true")).rows;
     assert.equal((await request("/api/admin/settings", "PATCH", { requireVisitorLogin: true }, "https://attacker.example")).response.status, 403);
@@ -124,7 +113,7 @@ async function main() {
     assert.equal((await request("/")).response.status, 200);
     assert.equal((await request("/api/auth/sign-out", "POST", {})).response.status, 200);
     assert.ok((await request("/api/admin/settings")).response.status >= 400, "Administrator logout must revoke access");
-    console.log("Live development routes passed: retired public auth/pages, nonadmin rejection, unrestricted guest home/profile, administrator password/MFA/CSRF/logout, and immutable login settings.");
+    console.log("Live development routes passed: Google entry, password onboarding disabled, nonadmin rejection, unrestricted guest home/profile, administrator password/no-MFA/CSRF/logout, and immutable login settings.");
   } finally {
     await client.query('DELETE FROM "user" WHERE id=$1', [userId]);
     await client.query("DELETE FROM admin_audit_logs WHERE actor_user_id=$1", [adminId]);

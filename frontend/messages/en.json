@@ -278,7 +278,8 @@
       "Saudi Arabia": "Saudi Arabia",
       "United Arab Emirates": "United Arab Emirates",
       "Other": "Other"
-    }
+    },
+    "accountStorageConsent": "Save these answers and scans to my account. Current account storage consent is also required."
   },
   "classifier": {
     "healthProfilePrefix": "Health Profile — ",
@@ -571,8 +572,8 @@
       "network": "We could not connect. Check your connection and try again.",
       "googleUnavailable": "Google sign-in is not configured yet. Please try again later.",
       "googleCancelled": "Google sign-in was cancelled. Please try again.",
-      "googleRegister": "Create your account first and accept the storage policy to continue with Google.",
-      "googleLink": "This email already has an account. Sign in using its original method.",
+      "googleRegister": "Accept the disclaimer and storage policy, then sign in with Google.",
+      "googleLink": "This email belongs to an existing password or administrator account. Google cannot sign in to that account.",
       "reauthentication": "Please sign out and sign in with Google again before confirming."
     },
     "account": {
@@ -584,7 +585,7 @@
       "storageTitle": "Health and scan storage",
       "storageDescription": "Your consent covers questionnaire answers and scan history. Stored health and scan records expire after 180 days of inactivity once collection is enabled. You can withdraw consent at any time.",
       "consentActive": "Storage consent is active.",
-      "consentInactive": "Storage consent is inactive. Renew consent to use account-linked classification.",
+      "consentInactive": "Storage consent is inactive. You can still use the classifier without saving.",
       "withdraw": "Withdraw storage consent",
       "renew": "Renew storage consent",
       "renewed": "Storage consent has been renewed.",
@@ -598,12 +599,12 @@
       "deleteConfirmTitle": "Confirm account deletion",
       "withdrawConfirmTitle": "Confirm consent withdrawal",
       "deleteConfirm": "This permanently deletes your account and associated records. Enter your password to confirm.",
-      "withdrawConfirm": "This erases stored questionnaire answers and scan history. Account-linked classification remains unavailable until you renew consent. Enter your password to confirm.",
+      "withdrawConfirm": "This erases stored questionnaire answers and scan history. You can continue classifying without saving. Enter your password to confirm.",
       "googleConfirmation": "Confirm using a Google sign-in from the last five minutes. If needed, sign out and sign in with Google again."
     },
     "adminHome": {
       "title": "Administration",
-      "description": "Administrator access is protected by email, password, and authenticator verification.",
+      "description": "Administrator access is protected by provisioned membership, email, password and protected sessions.",
       "settingsDescription": "Control whether visitors need a verified account and storage consent to use the site.",
       "openSettings": "Manage visitor access",
       "comingLater": "Visitor lists, scan reports, exports, and dashboard analytics will be added in Phase 10."
@@ -619,7 +620,7 @@
       "confirmTitle": "Require visitor login?",
       "confirmDescription": "Guests will need to register or sign in before using the homepage or classifier. Verified email and current storage consent are required. Your administrator access remains available.",
       "confirmEnable": "Require login",
-      "publicAccess": "The public website and classifier are available without an account. Visitor sign-in, registration and the login requirement are disabled. Administrator sign-in remains available at /admin."
+      "publicAccess": "The public website and classifier are available without an account. Google sign-in is optional; requiring visitor login is disabled."
     },
     "mfa": {
       "enrollTitle": "Set up your authenticator",
@@ -650,20 +651,26 @@
       "title": "Privacy and storage policy",
       "version": "Health and history consent version: health-history-v1",
       "accountTitle": "Website access",
-      "accountDescription": "You can use the public website and classifier without an account. Public registration and sign-in are disabled. Existing account records are retained, while administrator credentials and protected sessions remain limited to the administration portal.",
+      "accountDescription": "You can use the public website and classifier as a guest, or create an account and sign in with Google. Administrator password sign-in is separate. Public password registration, recovery email and application MFA are unavailable.",
       "healthTitle": "Questionnaire and scan history",
-      "healthDescription": "Only an explicit storage choice in the questionnaire permits saving your answers, chosen country and language, and completed manual scan predictions. You can use your answers for the current session without saving them. Existing sign-in cookies do not authorize health storage.",
+      "healthDescription": "Saving questionnaire answers, country, language and manual scan predictions requires explicit storage consent. A new Google account receives the consent accepted on the sign-in screen. Each questionnaire save also requires a storage choice. Signing in does not renew withdrawn or expired consent. You can use answers for the current session without saving.",
       "retentionTitle": "180-day inactivity period",
       "retentionDescription": "Stored visitor health records and scan history expire after 180 days without activity. Returning after expiry requires fresh storage consent. Previously created account records remain retained separately.",
       "controlTitle": "Your controls",
-      "controlDescription": "Choose whether to store answers in the questionnaire. Use the classifier’s clear-data control to remove this browser’s stored questionnaire answers and scan history. Public website and classifier access remain available without storage consent.",
+      "controlDescription": "Use your account to renew or withdraw storage consent, or delete the account. Withdrawal erases account-linked health and scan records. The classifier clear-data control erases records for the current account or guest browser; it does not delete the account. Guest access remains available without consent.",
       "newsletterTitle": "Newsletter subscriptions",
       "newsletterDescription": "Newsletter consent and subscriptions are separate from questionnaire and scan storage. Clearing stored health and scan data does not unsubscribe you from the newsletter.",
       "imagesTitle": "Images and camera frames",
       "imagesDescription": "This database does not store uploaded images, camera frames, or image filenames. Images are sent to the inference service to generate a prediction."
     },
-    "googleContinue": "Continue with Google",
-    "emailAlternative": "Or use your email and password"
+    "googleContinue": "Sign in with Google",
+    "emailAlternative": "Or use your email and password",
+    "googleEntry": {
+      "description": "Create an account or sign in with Google to manage your storage preferences.",
+      "agreement": "I accept the disclaimer and storage policy. For a new account, I consent to saving my questionnaire answers and scan history under policy health-history-v1.",
+      "existingConsent": "Signing in to an existing account does not renew withdrawn or expired storage consent. Renew it explicitly from your account.",
+      "guest": "Continue as a guest"
+    }
   },
   "adminPortal": {
     "eyebrow": "Administration",

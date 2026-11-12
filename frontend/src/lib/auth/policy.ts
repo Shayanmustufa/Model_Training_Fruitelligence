@@ -2,6 +2,9 @@ export const STORAGE_POLICY_VERSION = "health-history-v1";
 export const ADMIN_SESSION_SECONDS = 60 * 60 * 8;
 export const ADMIN_IDLE_SECONDS = 60 * 30;
 export const MIN_PASSWORD_LENGTH = 12;
+// Visitor sessions were disabled on Nov 10. Require a fresh restoration login;
+// do not revoke existing administrator sessions or rotate the shared secret.
+export const PUBLIC_AUTH_RESTORED_AT = new Date("2026-11-11T19:00:00.000Z");
 
 export type AccessErrorCode = "UNAUTHENTICATED" | "MFA_REQUIRED" | "ADMIN_FORBIDDEN" | "AUTH_UNAVAILABLE";
 

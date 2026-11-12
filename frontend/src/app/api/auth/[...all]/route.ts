@@ -15,7 +15,9 @@ async function handle(request: Request) {
     const headers = new Headers(response.headers);
     headers.set("Cache-Control", PRIVATE_HEADERS["Cache-Control"]);
     headers.set("Vary", "Cookie");
-    if (!headers.get("content-type")?.includes("application/json")) return new Response(response.body, { status: response.status, headers });
+    // Better Auth redirects can carry a JSON content type with an empty body.
+    // Preserve status, Location and cookies rather than parsing that body.
+    if ((response.status >= 300 && response.status < 400) || !headers.get("content-type")?.includes("application/json")) return new Response(response.body, { status: response.status, headers });
     const body = await response.json();
     headers.delete("content-length");
     return new Response(JSON.stringify(stripSessionSecrets(body)), { status: response.status, headers });

@@ -30,8 +30,8 @@ export function errorKey(code?: string) {
     case "GOOGLE_UNAVAILABLE": case "PROVIDER_NOT_FOUND": return "errors.googleUnavailable";
     case "access_denied": return "errors.googleCancelled";
     case "signup_disabled": return "errors.googleRegister";
-    case "account_not_linked": case "email_does_not_match": return "errors.googleLink";
-    case "EMAIL_UNAVAILABLE": case "AUTH_UNAVAILABLE": return "errors.network";
+    case "account_not_linked": case "ACCOUNT_NOT_LINKED": case "email_does_not_match": return "errors.googleLink";
+    case "EMAIL_UNAVAILABLE": case "AUTH_UNAVAILABLE": case "OAUTH_ONBOARDING_FAILED": return "errors.network";
     case "SESSION_EXPIRED": case "UNAUTHENTICATED": return "errors.credentials";
     case "MFA_REQUIRED": return "errors.code";
     default: return "errors.generic";

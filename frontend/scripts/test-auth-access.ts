@@ -1,2 +1,2 @@
-// Preserve npm run test:auth while checking administrator-only authentication.
+// Shared access/administrator regression entry; provider coverage is test-google-auth.ts.
 import "./test-admin-only-auth";

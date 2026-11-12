@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Container from "./Container";
 import { useLiveDemo } from "./LiveDemoLayout";
 import LanguageSwitcher from "./LanguageSwitcher";
+import AuthNavLink from "@/components/auth/AuthNavLink";
 
 interface NavbarProps {
   navLinks?: { name: string; href: string; icon?: React.ElementType }[];
@@ -154,6 +155,7 @@ export default function Navbar({ navLinks }: NavbarProps) {
                 {link.name}
               </a>
             ))}
+            <AuthNavLink />
             <LanguageSwitcher />
           </div>
 
@@ -171,7 +173,8 @@ export default function Navbar({ navLinks }: NavbarProps) {
         {isOpen && (
           <div className="lg:hidden absolute top-full start-0 w-full bg-background-light/95 backdrop-blur-lg border-b border-border/12 shadow-md py-6 px-4 flex flex-col gap-3">
             <div className="flex justify-end mb-2">
-              <LanguageSwitcher />
+              <AuthNavLink />
+            <LanguageSwitcher />
               </div>
             {links.map((link) => (
               <a

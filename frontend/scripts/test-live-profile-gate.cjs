@@ -5,15 +5,16 @@ const ts = require('typescript');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync(path.join(__dirname, '../src/components/sections/AIClassifierDemo.tsx'), 'utf8');
 const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
-function harness() {
+function harness({ runEffects = false, profileResponse } = {}) {
   const cells = []; let cursor = 0; const starts = [];
+  const effects = []; let mounted = false;
   const react = {
     useState(initial) { const i = cursor++; if (!(i in cells)) cells[i] = initial; return [cells[i], value => { cells[i] = value; }]; },
     useRef(initial) { const i = cursor++; if (!(i in cells)) cells[i] = { current: initial }; return cells[i]; },
-    useEffect() {}, useCallback: fn => fn,
+    useEffect(fn) { if (runEffects && !mounted) effects.push(fn); }, useCallback: fn => fn,
   };
   const jsx = (type, props) => ({ type, props });
-  const context = { exports: {}, require(name) {
+  const context = { exports: {}, fetch: url => url === '/api/profile' ? profileResponse : Promise.resolve({ json: async () => ({ backend: 'alive' }) }), require(name) {
     if (name === 'react') return react;
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
     if (name === 'next-intl') return { useTranslations: () => key => key };
@@ -26,12 +27,13 @@ function harness() {
   function render() {
     cursor = 0;
     const nodes = all(context.exports.default());
+    if (!mounted) { mounted = true; effects.forEach(effect => effect()); }
     return {
       modal: nodes.find(n => n.type === 'HealthProfileModal').props,
       toggle: nodes.find(n => n.type === 'button' && all(n).some(child => child === n ? false : child.type === 'Monitor')).props.onClick,
     };
   }
-  return { render, starts };
+  return { render, starts, currentProfile: () => cells.find(value => value?.exists === true) };
 }
 const profile = { exists: true, country: 'Pakistan' };
 const first = harness();
@@ -83,7 +85,7 @@ async function verifyModal(preserveSaveConfirmation) {
   await nodes.find(node => node.type === 'form').props.onSubmit({ preventDefault() {} });
   assert.equal(saves, 1);
   assert.equal(scheduledDelay, 1200);
-  const dismiss = nodes.find(node => node.type === 'button' && node.props['aria-label'] === 'Close').props.onClick;
+  const dismiss = nodes.find(node => node.type === 'button' && node.props['aria-label'] === 'cancel').props.onClick;
   dismiss();
   if (preserveSaveConfirmation) {
     assert.equal(closes, 0, 'live confirmation prevents early dismissal');
@@ -97,6 +99,23 @@ async function verifyModal(preserveSaveConfirmation) {
   cleanups.forEach(fn => fn());
 }
 (async () => {
+  for (const saved of [false, true]) {
+    let resolveProfile;
+    const profileResponse = new Promise(resolve => { resolveProfile = resolve; });
+    const delayed = harness({ runEffects: true, profileResponse });
+    const latestChoice = { exists: true, country: 'Oman', saved };
+    delayed.render().modal.onSaved(latestChoice);
+    resolveProfile({ ok: true, json: async () => ({ exists: true, country: 'Pakistan', saved: !saved }) });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(delayed.currentProfile(), latestChoice, 'delayed stored profile cannot replace an explicit questionnaire/storage choice');
+    assert.equal(delayed.currentProfile().saved, saved, 'latest storage choice survives delayed initial loading');
+  }
+  let resolveInitial;
+  const ordinary = harness({ runEffects: true, profileResponse: new Promise(resolve => { resolveInitial = resolve; }) });
+  ordinary.render();
+  resolveInitial({ ok: true, json: async () => ({ exists: true, country: 'Pakistan', saved: true }) });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(ordinary.currentProfile().saved, true, 'initial saved profile still loads when no explicit choice intervenes');
   await verifyModal(true);
   await verifyModal(false);
   console.log('PASS: profile gate, saved old callback, single start, cancellation/reopen, normal/edit save, existing profile, modal confirmation timeout and safe early dismissal.');

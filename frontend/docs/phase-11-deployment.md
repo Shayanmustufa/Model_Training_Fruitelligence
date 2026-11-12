@@ -1,6 +1,19 @@
 # Phase 11: FYP deployment
 
-## Public access update (2026-11-10)
+## Google restoration release scope (2026-11-12)
+
+The local implementation restores optional Google accounts with an agreed
+disclaimer and one Google button. Public email/password onboarding and SMTP stay
+deferred; application MFA is excluded by request. Guest browsing/classification
+and administrator password/session protections remain. Google credentials and
+exact callback origins must be configured before a real-provider release.
+See [Google setup](./google-sign-in.md) and [audit evidence](./google-auth-restoration-audit.md).
+This update does not claim a deployment; finish the Phase 8 build/commit/review
+before the separate deployment increment. The release statuses and commands
+below describe prior deployments. Do not follow historical SMTP/MFA activation
+instructions for the restoration.
+
+## Previous public access update (2026-11-10)
 
 The production domain is `https://fruitelligence.vercel.app`. Public visitors
 use guest access; registration, public login, Google OAuth and account routes

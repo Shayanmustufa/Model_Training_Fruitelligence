@@ -1,9 +1,11 @@
-> **Current status, 2026-11-10:** Visitor registration, Google sign-in, password
-> sign-in and account pages are disabled. Public browsing and classification
-> always allow guest access. Administrator password sign-in and configured
-> authenticator MFA remain protected through `/admin`. Historical Phase 8
-> details below no longer describe public behavior; see the
-> [current access policy](./public-access.md).
+> **Implementation update, 2026-11-12:** Optional Google registration/login and
+> account controls are restored locally with one disclaimer checkbox and Google
+> button. Public email/password onboarding and Gmail SMTP remain deferred.
+> Application MFA is excluded by user request. Administrator password login and
+> guest classification remain independent. See the [current access policy](./public-access.md)
+> and [audit/release evidence](./google-auth-restoration-audit.md). All details
+> below are historical, including MFA and SMTP activation instructions; do not
+> follow them to enable currently deferred flows.
 
 # Phase 8: accounts and access
 

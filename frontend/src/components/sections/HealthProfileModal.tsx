@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState, useEffect, useRef } from "react";
 import { X, Globe, CheckCircle2, HeartPulse } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -83,6 +84,7 @@ export default function HealthProfileModal({
   preserveSaveConfirmation = false,
 }: HealthProfileModalProps) {
   const t = useTranslations("healthProfile");
+  const auth = useTranslations("auth");
   const [country, setCountry] = useState("");
   const [answers, setAnswers] = useState<Record<string, AnswerChoice | null>>({
     diabetes: null,
@@ -97,6 +99,8 @@ export default function HealthProfileModal({
   const [loading, setLoading] = useState(false);
   const [storageConsent, setStorageConsent] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [accountStorage, setAccountStorage] = useState(false);
+  const [consentRequired, setConsentRequired] = useState(false);
 
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismiss = () => {
@@ -117,10 +121,18 @@ export default function HealthProfileModal({
       setSaved(false);
       setSaveError(false);
       setLoading(true);
+      setStorageConsent(false);
+      setAccountStorage(false);
+      setConsentRequired(false);
       try {
         const response = await fetch("/api/profile", { cache: "no-store" });
-        if (!response.ok) return;
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({}));
+          if (result.code === "CONSENT_REQUIRED") { setAccountStorage(true); setConsentRequired(true); }
+          return;
+        }
         const profile = await response.json();
+        setAccountStorage(profile.account === true);
         setStorageConsent(profile.saved === true);
         if (profile.exists && profile.raw_answers) {
           setCountry(profile.country ?? "");
@@ -163,13 +175,13 @@ export default function HealthProfileModal({
         raw_answers: answers,
         storage_consent: storageConsent,
       };
-      const response = await fetch("/api/profile", {
+      const response = storageConsent ? await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      });
-      if (!response.ok) throw new Error("PROFILE_SAVE_FAILED");
-      const result = await response.json();
+      }) : null;
+      if (response && !response.ok) throw new Error("PROFILE_SAVE_FAILED");
+      const result = response ? await response.json() : { saved: false };
 
       setSaved(true);
       setSavePersisted(result.saved === true);
@@ -212,7 +224,7 @@ export default function HealthProfileModal({
             onClick={dismiss}
             disabled={preserveSaveConfirmation && (saving || saved)}
             className="p-2 rounded-xl text-foreground-muted hover:text-foreground hover:bg-background-alt/60 transition-colors cursor-pointer"
-            aria-label="Close"
+            aria-label={auth("cancel")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -327,11 +339,13 @@ export default function HealthProfileModal({
                 <input
                   type="checkbox"
                   checked={storageConsent}
+                  disabled={accountStorage && consentRequired}
                   onChange={(event) => setStorageConsent(event.target.checked)}
                   className="mt-1 accent-primary"
                 />
-                <span>{t("guestStorageConsent")}</span>
+                <span>{t(accountStorage ? "accountStorageConsent" : "guestStorageConsent")}</span>
               </label>
+            {consentRequired && <Link href="/account#storage" className="text-sm text-primary underline underline-offset-4">{auth("account.renew")}</Link>}
             <p className="font-body text-xs text-foreground-muted">{t("guestSessionOnly")}</p>
             {saveError && <p role="alert" className="font-body text-sm text-red-700">{t("saveError")}</p>}
 

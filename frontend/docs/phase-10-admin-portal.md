@@ -6,12 +6,11 @@ remain unchanged until Phase 11. The portal follows the orchard mock's cards,
 filters, distribution bars, table, mobile cards, and detail dialog, using the
 FYP theme and English, Urdu, and Arabic translations with RTL layout.
 
-Sign in at `/admin/login` using the provisioned administrator account. While
-Gmail SMTP setup is deferred, `ADMIN_MFA_REQUIRED=false` permits password
-sign-in. The eight-hour absolute and 30-minute idle session limits still apply.
-Every admin page and API checks the current session and enabled administrator
-membership; setting the flag to `true` after mail setup also requires a verified
-authenticator in each session. Public registration cannot create an admin.
+Sign in at `/admin/login` using the provisioned administrator account and password.
+Application MFA is excluded by user request in the Google restoration; SMTP is
+unrelated and remains deferred. The eight-hour absolute and 30-minute idle session
+limits still apply. Every admin page and API checks the current session and enabled
+administrator membership. Public Google registration cannot create an admin.
 
 The portal provides Overview, Visitors, Health profiles, Subscribers, Scan
 activity, Audit log, and Settings. The summary cards and fruit/variety
@@ -19,7 +18,8 @@ distributions use recorded, consented rows. Data views support server-side
 search, date and relevant country/language/condition/outcome filters, sorting,
 and pagination. Visitor details show original questionnaire answers, consent,
 visits, and recent scans; the Scan activity view can show all scans for a visitor.
-Settings controls the existing **Require visitor login** switch.
+Settings displays the fixed optional-account policy; visitor login enforcement
+cannot be enabled. See [current access policy](./public-access.md).
 
 `/api/admin/overview`, `/visitors`, `/health-profiles`, `/subscribers`,
 `/scans`, and `/audit` return private, uncached data. `/visitors/{id}` returns

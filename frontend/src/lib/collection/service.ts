@@ -1,9 +1,10 @@
 import "server-only";
 import { randomBytes, randomUUID } from "node:crypto";
 import { and, eq, isNull, sql } from "drizzle-orm";
+import { getCurrentAccount } from "@/lib/auth/access";
 import { STORAGE_POLICY_VERSION, authLocale } from "@/lib/auth/policy";
 import { getDb } from "@/lib/db";
-import { consents, healthProfiles, scans, visitorSessions, visitors } from "@/lib/db/schema";
+import { adminAccounts, consents, healthProfiles, scans, visitorSessions, visitors } from "@/lib/db/schema";
 import { CollectionError, guestTokenHash, predictionForStorage, profileResponse, QUESTIONNAIRE_VERSION, retentionCutoff, validGuestToken, type ProfileInput } from "./validation";
 
 const GUEST_COOKIE = "fyp_guest";
@@ -24,7 +25,32 @@ function environment(): "development" | "preview" | "production" {
   return process.env.VERCEL_ENV === "production" ? "production" : process.env.VERCEL_ENV === "preview" ? "preview" : "development";
 }
 
-async function consentedVisitor(db: DB, request: Request): Promise<{ id: string; account: boolean } | null> {
+// Cookie presence is only an optimization; the session guard remains authoritative.
+function hasAuthCookie(request: Request) {
+  return request.headers.get("cookie")?.split(";").some((part) => /^(?:__Secure-)?better-auth\.session_token=/u.test(part.trim())) ?? false;
+}
+
+async function publicAccount(db: DB, request: Request) {
+  if (!hasAuthCookie(request)) return null;
+  const current = await getCurrentAccount(request.headers);
+  if (!current) return null;
+  // Administrator cookies never authorize public health collection, even when
+  // an old account visitor record still exists.
+  const [admin] = await db.select({ id: adminAccounts.userId }).from(adminAccounts).where(eq(adminAccounts.userId, current.user.id)).limit(1);
+  return admin ? null : current;
+}
+
+async function consentedVisitor(db: DB, request: Request, account: Awaited<ReturnType<typeof publicAccount>>): Promise<{ id: string; account: boolean } | null> {
+  if (account) {
+    if (!account.user.emailVerified) throw new CollectionError("EMAIL_NOT_VERIFIED", 403);
+    const [found] = await db.select({ id: visitors.id }).from(visitors).innerJoin(consents, eq(consents.visitorId, visitors.id)).where(and(
+      eq(visitors.userId, account.user.id), eq(consents.purpose, "health_history"),
+      eq(consents.policyVersion, STORAGE_POLICY_VERSION), isNull(consents.withdrawnAt),
+    )).limit(1);
+    // An account without consent must never fall back to an unrelated guest cookie.
+    if (!found) throw new CollectionError("CONSENT_REQUIRED", 403);
+    return { id: found.id, account: true };
+  }
   const token = cookie(request.headers, GUEST_COOKIE);
   if (!validGuestToken(token)) return null;
   const [found] = await db.select({ id: visitors.id }).from(visitors).innerJoin(consents, eq(consents.visitorId, visitors.id)).where(and(
@@ -35,9 +61,9 @@ async function consentedVisitor(db: DB, request: Request): Promise<{ id: string;
 }
 
 export async function getProfile(request: Request) {
-  if (!validGuestToken(cookie(request.headers, GUEST_COOKIE))) return profileResponse(null, false, false);
+  if (!hasAuthCookie(request) && !validGuestToken(cookie(request.headers, GUEST_COOKIE))) return profileResponse(null, false, false);
   const db = getDb();
-  const identity = await consentedVisitor(db, request);
+  const identity = await consentedVisitor(db, request, await publicAccount(db, request));
   if (!identity) return profileResponse(null, false, false);
   const [stored] = await db.select().from(healthProfiles).where(eq(healthProfiles.visitorId, identity.id)).limit(1);
   // A read is use of this consented visitor record and resets the inactivity clock.
@@ -47,15 +73,15 @@ export async function getProfile(request: Request) {
     anemia: stored.anemia, constipation: stored.constipation, weightManagement: stored.weightManagement }, true, identity.account);
 }
 
-export async function saveProfile(request: Request, input: ProfileInput, wantsGuestStorage: boolean) {
-  // Every public questionnaire uses the explicit guest storage choice. Auth
-  // cookies, including legacy visitor sessions, never imply health-data consent.
-  if (!wantsGuestStorage) return { data: profileResponse(input, false, false), setCookie: null };
+export async function saveProfile(request: Request, input: ProfileInput, wantsStorage: boolean) {
+  // Session-only use never opens the auth or collection database, for any identity.
+  if (!wantsStorage) return { data: profileResponse(input, false, false), setCookie: null };
   const db = getDb();
+  const account = await publicAccount(db, request);
   let guestToken: string | null = null;
   let visitorId: string | null = null;
   {
-    const existing = await consentedVisitor(db, request);
+    const existing = await consentedVisitor(db, request, account);
     if (existing) visitorId = existing.id;
     else {
       // New guest storage always needs a fresh explicit grant; no login merge.
@@ -86,7 +112,7 @@ export async function saveProfile(request: Request, input: ProfileInput, wantsGu
     });
     await tx.update(visitors).set({ lastSeenAt: new Date() }).where(eq(visitors.id, id));
   });
-  return { data: profileResponse(input, true, false), setCookie: guestToken ? privateCookie(GUEST_COOKIE, guestToken, process.env.BETTER_AUTH_URL || "http://localhost:3000") : null };
+  return { data: profileResponse(input, true, !!account), setCookie: guestToken ? privateCookie(GUEST_COOKIE, guestToken, process.env.BETTER_AUTH_URL || "http://localhost:3000") : null };
 }
 
 export async function withdrawGuestStorage(request: Request) {
@@ -98,9 +124,9 @@ export async function withdrawGuestStorage(request: Request) {
 export async function recordScan(request: Request, requestId: string, captureMode: "upload" | "camera", prediction: unknown) {
   const row = predictionForStorage(prediction);
   if (!row) return { saved: false as const, setCookie: null };
-  if (!validGuestToken(cookie(request.headers, GUEST_COOKIE))) return { saved: false as const, setCookie: null };
+  if (!hasAuthCookie(request) && !validGuestToken(cookie(request.headers, GUEST_COOKIE))) return { saved: false as const, setCookie: null };
   const db = getDb();
-  const identity = await consentedVisitor(db, request);
+  const identity = await consentedVisitor(db, request, await publicAccount(db, request));
   if (!identity) return { saved: false as const, setCookie: null };
   const preferredVisit = cookie(request.headers, VISIT_COOKIE);
   const visitId = preferredVisit && /^[0-9a-f-]{36}$/iu.test(preferredVisit) ? preferredVisit : randomUUID();
@@ -109,6 +135,11 @@ export async function recordScan(request: Request, requestId: string, captureMod
     // Lock the visitor to serialize retention/withdrawal with a new scan.
     const [owner] = await tx.select({ id: visitors.id }).from(visitors).where(eq(visitors.id, identity.id)).for("update").limit(1);
     if (!owner) throw new CollectionError("CONSENT_REQUIRED", 403);
+    const [grant] = await tx.select({ id: consents.id }).from(consents).where(and(
+      eq(consents.visitorId, identity.id), eq(consents.purpose, "health_history"),
+      eq(consents.policyVersion, STORAGE_POLICY_VERSION), isNull(consents.withdrawnAt),
+    )).limit(1);
+    if (!grant) throw new CollectionError("CONSENT_REQUIRED", 403);
     const [prior] = await tx.select({ visitorId: scans.visitorId }).from(scans).where(eq(scans.requestId, requestId)).limit(1);
     if (prior) {
       if (prior.visitorId !== identity.id) throw new CollectionError("SCAN_ID_CONFLICT", 409);

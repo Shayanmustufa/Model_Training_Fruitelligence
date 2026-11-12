@@ -21,14 +21,17 @@ and `BETTER_AUTH_SECRET`. Development migration and administrator setup use
 `DIRECT_DATABASE_URL` with `APP_DATABASE_ENV=development`; the direct owner URL
 must not be configured as the application runtime credential.
 
-Public authentication is disabled: guest access to the homepage and classifier
-must never depend on saved login settings, auth cookies, or auth database
-availability. Only verified enabled administrators can sign in through `/admin`.
-Public auth pages redirect home and onboarding/account APIs are disabled. Guest
-health storage requires an explicit storage choice and guest cookie; legacy
-account cookies must never authorize public collection. See `docs/public-access.md`.
-Google OAuth credentials are ignored. Administrator authenticator MFA uses no
-SMTP; retain configured MFA and the eight-hour/30-minute session deadlines.
+Public Google authentication is optional: `/login` combines an unchecked
+disclaimer/storage agreement and Sign in with Google for registration and login.
+Guest homepage/classification and session-only questionnaire use must never depend
+on auth/database availability or saved login settings. Public email/password
+onboarding and SMTP remain deferred. Both server-only Google OAuth credentials
+are required; see `docs/google-sign-in.md`. Account storage needs explicit current
+consent; guest storage stays separate and histories must not silently merge.
+Only verified enabled provisioned administrators sign in through `/admin` with
+their password. Application MFA is excluded by user request; preserve existing
+factor records and administrator eight-hour/30-minute session deadlines.
+See `docs/public-access.md` and the restoration audit for validation/release status.
 
 Phase 11 production setup is documented in `docs/phase-11-deployment.md`.
 One-time production commands use process-only `PRODUCTION_DIRECT_DATABASE_URL`,

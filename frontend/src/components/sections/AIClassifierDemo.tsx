@@ -643,6 +643,7 @@ export default function AIClassifierDemo() {
   const [backendStatus, markBackendReady] = useBackendStatus();
   const pendingLiveEntryRef = useRef(false);
   const savedLiveProfileRef = useRef(false);
+  const profileChoiceRevisionRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const { isLiveDemo, setIsLiveDemo, capturedImage, setCapturedImage, liveResult, isLiveRetrying } = useLiveDemo();
@@ -704,10 +705,11 @@ export default function AIClassifierDemo() {
 
   useEffect(() => {
     let active = true;
+    const choiceRevision = profileChoiceRevisionRef.current;
     fetch("/api/profile", { cache: "no-store" })
       .then(async (response) => response.ok ? response.json() : null)
       .then((profile) => {
-        if (!active || !profile?.exists) return;
+        if (!active || choiceRevision !== profileChoiceRevisionRef.current || !profile?.exists) return;
         setUserProfile(profile as UserProfile);
         setScanStorageEnabled(profile.saved === true);
       })
@@ -941,6 +943,7 @@ export default function AIClassifierDemo() {
         preserveSaveConfirmation={preserveLiveConfirmation}
         onClose={handleProfileClose}
         onSaved={(profile) => {
+          profileChoiceRevisionRef.current += 1;
           savedLiveProfileRef.current = pendingLiveEntryRef.current;
           setUserProfile(profile);
           setScanStorageEnabled(profile.saved === true);

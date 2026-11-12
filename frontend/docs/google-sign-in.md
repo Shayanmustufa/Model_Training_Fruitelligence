@@ -1,79 +1,87 @@
-> **Historical setup, superseded 2026-11-10:** Public authentication is disabled.
-> Google credentials do not enable it. The public website and classifier use
-> guest access; only provisioned administrators can sign in through `/admin`.
-> See [current access policy](./public-access.md). The instructions below are
-> retained only as a reference for an explicitly approved future restoration.
+# Google-only public signup and login
 
-# Google account onboarding
+Updated 2026-11-12. This describes the restored implementation, not a completed
+production release. Gmail SMTP, public password registration, verification email
+and password resets remain deferred. Application-managed MFA is excluded.
 
-Google sign-in uses the existing Better Auth accounts and restricted runtime
-database connection. Gmail SMTP is not required for Google accounts. Password
-signup and resets still need Gmail SMTP. Google accounts must have a verified
-email address and accept the current storage policy at registration.
+## Google Cloud setup
 
-## Configure Google
+1. Select the Google Cloud project that owns Fruitelligence. Configure Google
+   Auth Platform branding, support contact, privacy/homepage details and audience.
+   Use External for public visitors; add allowed test users while in Testing.
+2. Create a **Web application** OAuth client. Use identity scopes only:
+   `openid`, `email`, `profile`. Review Google's publishing requirements for the
+   actual application before opening onboarding to everyone.
+3. Configure these exact origins and authorized redirect URIs:
 
-1. Open Google Cloud Console and select or create the project that owns this
-   application's login. Configure Google Auth Platform branding, support email,
-   and audience. Use External for public visitors. While the application is in
-   Testing, add the people testing sign-in as test users.
-2. Create an OAuth client with application type **Web application**. Use only the
-   `openid`, `email`, and `profile` identity scopes supplied by the implementation.
-3. Add the actual application origin as an authorized JavaScript origin. For
-   local academic development this is `http://localhost:3000`.
-4. Add this exact authorized redirect URI for local development:
-   `http://localhost:3000/api/auth/callback/google`.
-   For production add `https://YOUR-FYP-DOMAIN/api/auth/callback/google`, replacing
-   the origin with the exact `BETTER_AUTH_URL` origin. Include a separate entry
-   for each actual callback origin; paths and trailing slashes must match.
-5. Put the OAuth client ID and client secret in the git-ignored `.env.local` as
-   `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Add both as server-side hosting
-   environment variables for deployment. Never use `NEXT_PUBLIC_` for these
-   values, commit them, or put the client secret into frontend code.
-6. Restart the frontend or redeploy after changing environment variables.
-   Ensure `BETTER_AUTH_URL` matches the canonical origin. Existing additional
-   origin settings do not automatically add redirect URIs to Google Console.
-7. Before general onboarding, complete the Google audience/publishing steps
-   appropriate to the application; Testing access remains limited to test users.
+   | Environment | Origin | Redirect URI |
+   |---|---|---|
+   | Local FYP | `http://localhost:3000` | `http://localhost:3000/api/auth/callback/google` |
+   | Production | `https://fruitelligence.vercel.app` | `https://fruitelligence.vercel.app/api/auth/callback/google` |
 
-Both credentials are needed to enable the provider. The Google button remains
-visible when configuration is missing and explains that sign-in is unavailable.
+   The default repository launcher serves the independent pitching frontend.
+   Select the academic application with `-Frontend frontend` for these tests.
+   A different selected port needs its own exact origin and redirect URI.
+4. Enter `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the ignored local
+   environment file and later in the existing FYP hosting project's server-side
+   environment. Never put the secret into chat, Git, browser code or a
+   `NEXT_PUBLIC_` variable. Both nonempty values are required; partial/missing
+   configuration leaves Google unavailable without breaking administrator login.
+5. Keep `BETTER_AUTH_URL` aligned with the callback origin above. Use exact
+   trusted additional origins only when necessary. Adding a trusted origin does
+   not register a Google callback or make cookies shared across aliases.
+   Keep development/preview credentials and database separate from production;
+   use an explicitly registered stable preview origin if needed.
+6. Restart the application after local configuration; redeploy when changing
+   hosting environment values. Verify the generated redirect URI and run the
+   real-provider checklist below.
 
 ## Visitor flow
 
-- On `/register`, accept the versioned storage policy and select **Continue with
-  Google**. Google supplies the name and verified email. No application password
-  or separate verification email is required.
-- On `/login`, select **Continue with Google** for an existing Google account.
-  First-time visitors are directed to register and accept the storage policy.
-- Consent is validated by the server before redirecting, saved in protected OAuth
-  state, and checked again when creating a new account. Visitor and consent rows
-  are inserted together in one transaction after the auth account commits and
-  before a session is issued. Existing-user logins do not create new consent.
-- If onboarding storage fails after the auth account has been committed, the
-  callback fails without issuing a session and cleans up the newly created
-  identity, allowing registration to be retried. If database cleanup itself is
-  unavailable or another session was concurrently issued, a later sign-in can
-  reach `/account` to explicitly renew storage consent; the public access guard
-  still requires it.
-- An existing email/password account is never automatically linked to Google,
-  including administrator accounts. Use its original login method.
-- Signing in never restores withdrawn storage consent or grants administrator
-  membership. Google-only visitors can delete their account or withdraw consent
-  after a Google sign-in within the last five minutes. Older sessions must sign
-  out and sign in again. Password accounts retain password confirmation.
+The visitor ticks an unchecked disclaimer/storage agreement and selects
+**Sign in with Google**. This one flow registers a new account or signs in an
+existing Google account. `/register` redirects to `/login`. There are no public
+password/name fields, separate verification email or application MFA prompts.
+Google can apply its own authentication checks.
 
-## Validation
+The server validates the agreement/policy version and locale before redirecting,
+binds them to protected OAuth state, and checks them again before provisioning
+or issuing a session. Direct ID-token onboarding and unsupported providers are
+blocked. New identity, provider account, visitor and consent records commit
+atomically; failure issues no session and allows a clean retry.
 
-Run `npm run test:google-auth` for in-memory database integration tests covering
-the real Better Auth state/cookie/callback flow with only the provider transport
-mocked. `npm run test:account-confirmation` checks recent Google session and
-password confirmation using an isolated database and the real account service.
-Run `npm run test:auth`, `npm run test:auth-routes`, `npm run i18n:check`,
-and `npm run build` for regression coverage.
+Google emails must be verified. Matching existing password/admin accounts are
+not linked automatically and must keep their administrator password method
+where applicable. Google login cannot create or elevate an administrator.
 
-After credentials are configured, test a real allowed Google account from a
-fresh browser session: consent, signup, callback, account page, sign-out, login,
-provider cancellation, and withdrawal followed by repeat login. Verify exact
-redirect URIs if Google reports `redirect_uri_mismatch`. No test accounts or
-Google credentials are created by the local integration test.
+Repeat sign-in does not renew withdrawn health-storage consent, even when the
+entry disclaimer is checked. Account renewal is an explicit action on `/account`.
+Withdrawal and deletion require a verified Google session created within five
+minutes; refreshing an old session does not extend that deadline. Administrator
+deletion is blocked. Guest history is never silently merged into an account.
+
+## Checks
+
+- `npm run test:google-auth`: installed Better Auth handlers, state/cookies and
+  isolated migrated database; only provider transport is mocked.
+- `npm run test:admin-auth`: administrator password eligibility and deadlines,
+  blocked public password/MFA operations, CSRF, throttling and session guards.
+- `npm run test:guest-privacy`: account/guest consent, ownership, session-only
+  behavior, account confirmation and custom account route checks.
+- `npm run test:auth-routes`: opt-in development-only live HTTP fixtures. Never
+  point these fixture tests at production.
+- Translation validation, targeted lint/type checks and `npm run build`.
+
+Real provider checklist: use an allowed real account in a fresh browser; verify
+unchecked button disabled, agreement, Google redirect, signup callback, account
+page, logout/login through the same screen, cancellation, account collision,
+withdrawal followed by repeat login without restored storage consent, explicit
+renewal and account deletion. Repeat essential checks on the actual deployment
+origin. A mocked integration pass does not prove credentials, Google audience,
+callback registration or hosting configuration.
+
+See [audit and current evidence](./google-auth-restoration-audit.md) and
+[access/consent policy](./public-access.md).
+
+References: [Better Auth Google provider](https://better-auth.com/docs/authentication/google),
+[Google web-server OAuth](https://developers.google.com/identity/protocols/oauth2/web-server).

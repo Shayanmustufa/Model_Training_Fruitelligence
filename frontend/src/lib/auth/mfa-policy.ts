@@ -1,10 +1,8 @@
-/** MFA is enabled explicitly after the Gmail sender has been configured. */
+/** Application-managed MFA is excluded by the approved restoration plan.
+ * Keep these exports for existing callers; legacy environment flags cannot
+ * re-enable an unreviewed authentication flow or erase enrolled factors. */
 export function parseAdminMfaRequired(value: string | undefined): boolean {
-  if (value === undefined || value === "false") return false;
-  if (value === "true") return true;
-  throw new Error("ADMIN_MFA_REQUIRED must be either true or false.");
+  void value;
+  return false;
 }
-
-export function isAdminMfaRequired(): boolean {
-  return parseAdminMfaRequired(process.env.ADMIN_MFA_REQUIRED);
-}
+export function isAdminMfaRequired(): boolean { return false; }

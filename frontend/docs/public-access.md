@@ -1,45 +1,55 @@
-# Public guest access and administrator authentication
+# Optional Google accounts and public guest access
 
-Public authentication is disabled as of 2026-11-10. This supersedes public
-registration and the temporary Google onboarding implementation.
+Implementation policy, 2026-11-12. Production rollout and a real Google callback
+must be verified separately; local integration tests do not prove deployment.
 
-The homepage and classifier always allow guests. The saved
-`app_settings.require_visitor_login` value is ignored. The admin settings screen
-shows this fixed policy, and its authenticated update endpoint rejects attempts
-to change it. Existing account and visitor records are preserved.
+The homepage and classifier always allow guests, independently of the auth
+database and the stored `require_visitor_login` setting. That switch remains off
+and cannot be enabled through the administrator settings endpoint.
 
-Public `/login`, `/register`, `/account`, `/forgot-password`, `/reset-password`,
-`/verify-email`, and `/mfa` pages redirect to `/`. Their account and onboarding
-APIs return 404. The auth API permits only administrator credential login,
-session lookup, logout, and the configured authenticator enrollment/challenge
-endpoints. Disabled, unverified and non-administrator accounts cannot sign in,
-even with a valid old password. Old visitor auth sessions are not recognized.
+`/login` offers one unchecked disclaimer/storage agreement and **Sign in with
+Google**. `/register` redirects to this shared screen. The server validates the
+agreement and binds its version and locale to OAuth state before redirecting.
+Google supplies the identity; new visitors are registered and returning Google
+users sign in through the same button. No application password, verification
+email, or application MFA is required. Google may show its own account checks.
 
-Use `/admin` for administration; it redirects unauthenticated visitors to
-`/admin/login`. Administrator membership checks, CSRF protection, rate limits,
-configured authenticator MFA, eight-hour absolute sessions and thirty-minute
-idle sessions remain enforced. Administrators are provisioned with the existing
-owner-only setup script. Public password reset and email verification are
-unavailable; administrator authenticator MFA has no SMTP dependency. Google
-OAuth credentials do not enable public onboarding.
+New auth identity, provider account, visitor and consent records are provisioned
+in one database transaction. Failure rolls back onboarding without issuing a
+session. Signing in again never recreates withdrawn storage consent. Account
+linking is disabled: matching legacy password/admin emails do not automatically
+become Google accounts. Existing records are preserved.
 
-Questionnaire and scan storage use explicit guest consent and the `fyp_guest`
-cookie. Auth cookies, including administrator and former visitor sessions, do
-not authorize health storage or expose old account-linked health data. A
-session-only questionnaire and scans without guest consent work without the
-auth database. Newsletter consent remains separate. Previously retained records
-remain available only through protected administrative access and existing
-retention rules.
+`/account` offers current consent status, explicit renewal, withdrawal and account
+deletion. Google-only destructive actions require a verified authoritative
+session created within five minutes. Account APIs enforce ownership and CSRF;
+public account deletion cannot delete administrators.
 
-Validation:
+Stored health profiles and scans require explicit current consent. A verified
+public Google account takes precedence over a guest cookie; the two histories
+are never silently merged. With withdrawn account consent, collection does not
+fall back to a guest history. Administrator cookies do not authorize account
+health storage. Guests choose storage separately through `fyp_guest`. Selecting
+session-only use saves nothing and does not require the auth/database service.
+Classification results remain available if optional scan persistence fails.
 
-- `npm run test:auth` or `npm run test:admin-auth`: isolated database tests for
-  blocked public onboarding, administrator eligibility, MFA, CSRF, deadlines,
-  throttling, legacy-session rejection and unrestricted public access.
-- `npm run test:guest-privacy`: explicit guest storage, no implicit storage from
-  old auth cookies, database-independent session-only use and isolated deletion.
-- `npm run test:auth-routes`: opt-in live **development-only** HTTP fixtures for
-  route denial, redirects, guest access and immutable access settings.
-- `npm run i18n:check` and `npm run build`.
+Administrator access remains through `/admin/login` with a provisioned verified,
+enabled administrator and its password. Membership checks, CSRF, rate limits,
+eight-hour absolute and thirty-minute idle sessions remain. Application MFA is
+excluded by request, including for previously enrolled accounts; existing factor
+records are retained. MFA routes cannot enroll or challenge users. The legacy
+`ADMIN_MFA_REQUIRED` environment value does not enable application MFA.
 
-No schema migration, account deletion, or new environment switch is required.
+Public email/password signup/sign-in, verification and password-reset flows
+remain unavailable. Administrator credential login is the only password flow.
+SMTP is deferred. Unsupported providers, account linking and direct ID-token
+onboarding are denied. Google sign-in requires both server-only
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; see [setup](./google-sign-in.md).
+
+Visitor sessions created before the fixed restoration boundary in the auth
+policy are rejected. Administrators retain independent session eligibility.
+Fresh Google login is required; no shared-secret rotation or schema migration
+is needed for the restoration.
+
+Validation and remaining configuration evidence are recorded in the
+[restoration audit](./google-auth-restoration-audit.md).

@@ -53,12 +53,14 @@ export async function accountSummary(db: AuthDatabase, headers: Headers) {
   const [consent] = await db.select({ id: consents.id }).from(consents).innerJoin(visitors, eq(visitors.id, consents.visitorId)).where(and(eq(visitors.userId, current.user.id), eq(consents.purpose, "health_history"), eq(consents.policyVersion, STORAGE_POLICY_VERSION), isNull(consents.withdrawnAt))).limit(1);
   const [admin] = await db.select({ id: adminAccounts.userId }).from(adminAccounts).where(and(eq(adminAccounts.userId, current.user.id), eq(adminAccounts.enabled, true))).limit(1);
   const [credential] = await db.select({ id: credentials.id }).from(credentials).where(and(eq(credentials.userId, current.user.id), eq(credentials.providerId, "credential"))).limit(1);
-  return { name: current.user.name, email: current.user.email, emailVerified: current.user.emailVerified, hasStorageConsent: !!consent, isAdmin: !!admin, hasPassword: !!credential };
+  return { name: current.user.name, email: current.user.email, emailVerified: current.user.emailVerified, hasStorageConsent: !admin && !!consent, isAdmin: !!admin, hasPassword: !!credential };
 }
 
 export async function renewConsent(db: AuthDatabase, headers: Headers, locale: unknown) {
   const current = await ownedAccount(headers);
   if (!current.user.emailVerified) throw new AccountError("EMAIL_NOT_VERIFIED", 403);
+  const [admin] = await db.select({ id: adminAccounts.userId }).from(adminAccounts).where(eq(adminAccounts.userId, current.user.id)).limit(1);
+  if (admin) throw new AccountError("ADMIN_ACCOUNT_PROTECTED", 403);
   await db.transaction(async (tx) => {
     // The user row serializes concurrent renewals; the partial unique index is the final guard.
     await tx.execute(sql`select id from "user" where id = ${current.user.id} for update`);
@@ -83,6 +85,11 @@ export async function deleteAccount(db: AuthDatabase, headers: Headers, password
   if (admin) throw new AccountError("ADMIN_ACCOUNT_PROTECTED", 403);
   await confirmAccount(db, current, password);
   await db.transaction(async (tx) => {
+    // Serialize role assignment with deletion and recheck protection while the
+    // owner is locked; the earlier check alone leaves a membership-change race.
+    await tx.execute(sql`select id from "user" where id = ${current.user.id} for update`);
+    const [protectedAccount] = await tx.select({ id: adminAccounts.userId }).from(adminAccounts).where(eq(adminAccounts.userId, current.user.id)).limit(1);
+    if (protectedAccount) throw new AccountError("ADMIN_ACCOUNT_PROTECTED", 403);
     await tx.delete(rateLimit).where(eq(rateLimit.key, `account-confirm:${current.user.id}`));
     await tx.delete(user).where(eq(user.id, current.user.id));
   });

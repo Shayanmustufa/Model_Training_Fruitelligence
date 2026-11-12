@@ -105,7 +105,7 @@ minutes; password accounts retain password confirmation and admin protections.
 ## Keep public access guest-only and retain private administration
 
 **Date:** 2026-11-10
-**Status:** Accepted
+**Status:** Superseded in part by "Restore optional Google accounts without application MFA"
 **Supersedes:** Add Google onboarding while SMTP setup is deferred
 **Files:** frontend/src/lib/auth/, frontend/src/lib/collection/service.ts,
 frontend/src/app/, frontend/src/components/auth/
@@ -115,3 +115,21 @@ we decided for guest-only public access and administrator-only authentication
 through /admin, accepting the loss of public account controls and cross-device
 history. Public auth routes are disabled, stored accounts are preserved, and
 health collection uses explicit guest consent rather than existing auth cookies.
+
+## Restore optional Google accounts without application MFA
+
+**Date:** 2026-11-12
+**Status:** Accepted
+**Supersedes:** Guest-only public account policy and earlier application MFA requirements
+**Files:** frontend/src/lib/auth/, frontend/src/lib/collection/service.ts,
+frontend/src/components/auth/GoogleAuthForm.tsx, frontend/docs/public-access.md
+
+In the context of restoring public signup while SMTP remains deferred,
+we decided for one disclaimer checkbox and Google button using existing Better
+Auth, with atomic identity/visitor/consent provisioning and no account linking,
+to provide optional accounts while keeping guest inference independent of auth.
+At the user's request, application MFA is excluded; administrator password,
+membership and session protections remain, accepting dependence on Google for
+public sign-in and separate console credential setup. Repeat login never renews
+withdrawn storage consent, guest histories are not merged, and old public sessions
+predating the fixed restoration boundary require fresh Google authentication.

@@ -1,13 +1,13 @@
-import { and, eq, gt, isNotNull, or, lte, sql } from "drizzle-orm";
+import { and, eq, gt, or, lte, sql } from "drizzle-orm";
 import { isAPIError } from "better-auth/api";
-import { session as sessions, user as users, twoFactor } from "../db/auth-schema";
+import { session as sessions, user as users, account as providers } from "../db/auth-schema";
 import { adminAccounts } from "../db/schema";
 import type { Auth, AuthDatabase, CurrentAccount } from "./config";
-import { AccessError, ADMIN_IDLE_SECONDS, ADMIN_SESSION_SECONDS } from "./policy";
+import { AccessError, ADMIN_IDLE_SECONDS, ADMIN_SESSION_SECONDS, PUBLIC_AUTH_RESTORED_AT } from "./policy";
 
 export type PublicAccess = { allowed: true } | { allowed: false; reason: "login" | "consent" | "unavailable" };
 
-export function createAccessGuards({ db, getAuth, now = () => new Date(), adminMfaRequired = false }: { db: AuthDatabase; getAuth: () => Auth; now?: () => Date; adminMfaRequired?: boolean }) {
+export function createAccessGuards({ db, getAuth, now = () => new Date() }: { db: AuthDatabase; getAuth: () => Auth; now?: () => Date; adminMfaRequired?: boolean }) {
   async function getCurrentAccount(headers: Headers): Promise<CurrentAccount | null> {
     try {
       const account = await getAuth().api.getSession({ headers, query: { disableCookieCache: true } });
@@ -16,8 +16,14 @@ export function createAccessGuards({ db, getAuth, now = () => new Date(), adminM
       const [stored] = await db.select().from(sessions).where(and(eq(sessions.id, account.session.id), eq(sessions.userId, account.user.id))).limit(1);
       if (!stored) return null;
       const [membership] = await db.select().from(adminAccounts).where(eq(adminAccounts.userId, account.user.id)).limit(1);
-      if (!membership?.enabled || !account.user.emailVerified) return null;
-      const expired = stored.createdAt.getTime() <= timestamp.getTime() - ADMIN_SESSION_SECONDS * 1000 || stored.expiresAt <= timestamp;
+      if (!account.user.emailVerified) return null;
+      if (membership) {
+        if (!membership.enabled) return null;
+      } else {
+        const linked = await db.select({ id: providers.providerId }).from(providers).where(eq(providers.userId, account.user.id));
+        if (stored.createdAt < PUBLIC_AUTH_RESTORED_AT || !linked.some((p) => p.id === "google") || linked.some((p) => p.id !== "google")) return null;
+      }
+      const expired = (!!membership && stored.createdAt.getTime() <= timestamp.getTime() - ADMIN_SESSION_SECONDS * 1000) || stored.expiresAt <= timestamp;
       const idle = membership && (!stored.adminLastSeenAt || stored.adminLastSeenAt.getTime() <= timestamp.getTime() - ADMIN_IDLE_SECONDS * 1000);
       if (expired || idle) {
         await db.delete(sessions).where(and(eq(sessions.id, stored.id), eq(sessions.userId, account.user.id)));
@@ -40,19 +46,15 @@ export function createAccessGuards({ db, getAuth, now = () => new Date(), adminM
       const [stored] = await db.select().from(sessions).where(and(eq(sessions.id, account.session.id), eq(sessions.userId, account.user.id))).limit(1);
       if (!stored) throw new AccessError("UNAUTHENTICATED");
       if (!stored.adminLastSeenAt) throw new AccessError("UNAUTHENTICATED");
-      if (adminMfaRequired && (!stored.adminMfaVerifiedAt || !("twoFactorEnabled" in account.user && account.user.twoFactorEnabled === true))) throw new AccessError("MFA_REQUIRED");
       const timestamp = now();
-      // One conditional UPDATE verifies role, current MFA configuration, session
+      // One conditional UPDATE verifies role, session
       // age and prior idle deadline while touching only an authorized session.
       const [authorized] = await db.update(sessions).set({ adminLastSeenAt: timestamp }).where(and(
         eq(sessions.id, account.session.id), eq(sessions.userId, account.user.id),
         gt(sessions.expiresAt, timestamp),
         gt(sessions.createdAt, new Date(timestamp.getTime() - ADMIN_SESSION_SECONDS * 1000)),
-        adminMfaRequired ? isNotNull(sessions.adminMfaVerifiedAt) : undefined,
         gt(sessions.adminLastSeenAt, new Date(timestamp.getTime() - ADMIN_IDLE_SECONDS * 1000)),
-        adminMfaRequired
-          ? sql`exists (select 1 from ${adminAccounts} a join ${users} u on u.id = a.user_id join ${twoFactor} f on f.user_id = u.id where a.user_id = ${sessions.userId} and a.enabled = true and u.email_verified = true and u.two_factor_enabled = true and f.verified = true)`
-          : sql`exists (select 1 from ${adminAccounts} a join ${users} u on u.id = a.user_id where a.user_id = ${sessions.userId} and a.enabled = true and u.email_verified = true)`,
+        sql`exists (select 1 from ${adminAccounts} a join ${users} u on u.id = a.user_id where a.user_id = ${sessions.userId} and a.enabled = true and u.email_verified = true)`,
       )).returning({ id: sessions.id });
       if (!authorized) {
         await db.delete(sessions).where(and(eq(sessions.id, account.session.id), or(
