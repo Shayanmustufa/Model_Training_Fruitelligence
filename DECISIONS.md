@@ -190,3 +190,17 @@ the primary pattern hash, and keep a separate recovery pattern in server-only
 configuration. The protected settings page can rotate the primary pattern and
 revokes other administrator sessions, while membership, verified email, the
 eight-hour absolute limit, and the thirty-minute idle limit remain authoritative.
+
+## Keep workbench image drafts local to each administrator
+
+**Date:** 2026-11-13
+**Status:** Accepted (workbench Phase 1 only)
+**Files:** frontend/src/lib/model-workbench/storage.ts, frontend/src/components/admin/ModelWorkbench.tsx
+
+In the context of collecting labelled date photographs before server transfer,
+facing large binary files, browser eviction, and concurrent administrator tabs,
+we decided for owner-scoped IndexedDB drafts with original Blobs, atomic revision
+checks, and a versioned binary backup archive, accepting browser-local storage
+and a dedicated backup format to preserve image bytes without extra dependencies.
+The server-verified account selects the draft; account separation is not browser
+encryption. Retraining and candidate inference remain later phases.

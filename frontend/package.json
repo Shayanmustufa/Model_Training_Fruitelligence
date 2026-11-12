@@ -13,6 +13,7 @@
     "copy-ort": "node scripts/copy-ort.mjs",
     "postinstall": "node scripts/copy-ort.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
+    "test:workbench": "node scripts/test-model-workbench.cjs",
     "db:auth-schema": "auth generate --config ./scripts/auth-schema.config.ts --output ./src/lib/db/auth-schema.ts --yes && node scripts/fix-auth-id-defaults.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/db-migrate.ts",

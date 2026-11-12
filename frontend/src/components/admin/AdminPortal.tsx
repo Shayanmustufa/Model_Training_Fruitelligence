@@ -3,20 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Activity, ArrowDownToLine, ArrowRight, ClipboardList, HeartPulse, LayoutDashboard, LoaderCircle, LogOut, Mail, Search, Settings2, ShieldCheck, Trash2, Users, X } from "lucide-react";
+import { Activity, ArrowDownToLine, ArrowRight, ClipboardList, HeartPulse, Images, LayoutDashboard, LoaderCircle, LogOut, Mail, Search, Settings2, ShieldCheck, Trash2, Users, X } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import AdminSettingsPanel from "@/components/auth/AdminSettingsPanel";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
+import ModelWorkbench from "@/components/admin/ModelWorkbench";
 
-type Tab = "overview" | "visitors" | "health-profiles" | "subscribers" | "scans" | "audit" | "settings";
-type Dataset = Exclude<Tab, "overview" | "settings">;
+type Tab = "overview" | "visitors" | "health-profiles" | "subscribers" | "scans" | "audit" | "settings" | "model-workbench";
+type Dataset = Exclude<Tab, "overview" | "settings" | "model-workbench">;
 type ApiRecord = Record<string, unknown>;
 type ListResponse = { items: ApiRecord[]; total: number; page: number; pageSize: number };
 type Filters = { search: string; from: string; to: string; country: string; locale: string; condition: string; answer: string; outcome: string; status: string; fruit: string; variety: string; visitorId: string; sort: string; order: "asc" | "desc" };
 type DeleteTarget = { id: string; dataset: "visitors" | "subscribers"; label: string };
 
-const tabs = ["overview", "visitors", "health-profiles", "subscribers", "scans", "audit", "settings"] as const;
-const icons = { overview: LayoutDashboard, visitors: Users, "health-profiles": HeartPulse, subscribers: Mail, scans: Activity, audit: ShieldCheck, settings: Settings2 };
+const tabs = ["overview", "visitors", "health-profiles", "subscribers", "scans", "audit", "model-workbench", "settings"] as const;
+const icons = { overview: LayoutDashboard, visitors: Users, "health-profiles": HeartPulse, subscribers: Mail, scans: Activity, audit: ShieldCheck, settings: Settings2, "model-workbench": Images };
 const defaultFilters: Filters = { search: "", from: "", to: "", country: "", locale: "", condition: "", answer: "", outcome: "", status: "", fruit: "", variety: "", visitorId: "", sort: "", order: "desc" };
 const control = "min-h-11 w-full rounded-xl border border-border-light bg-white px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const secondary = "focus-ring-custom inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-light bg-white px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-50";
@@ -39,12 +40,14 @@ function query(filters: Filters, page: number) {
   return params.toString();
 }
 
-export default function AdminPortal() {
+export default function AdminPortal({ ownerId }: { ownerId: string }) {
   const t = useTranslations("adminPortal");
   const authT = useTranslations("auth");
   const formatter = useFormatter();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("overview");
+  const [workbenchOpened, setWorkbenchOpened] = useState(false);
+  const [workbenchPending, setWorkbenchPending] = useState(false);
   const [draft, setDraft] = useState<Filters>(defaultFilters);
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [page, setPage] = useState(1);
@@ -62,7 +65,7 @@ export default function AdminPortal() {
 
   const load = useCallback(async (signal?: AbortSignal) => {
     if (signal?.aborted) return;
-    if (tab === "settings") return;
+    if (tab === "settings" || tab === "model-workbench") return;
     setLoading(true); setError("");
     try {
       const endpoint = tab === "overview" ? `/api/admin/overview?${query(filters, 1)}` : `/api/admin/${tab}?${query(filters, page)}`;
@@ -81,7 +84,7 @@ export default function AdminPortal() {
   useEffect(() => { const dialog = detailDialog.current; if (detail && dialog && !dialog.open) dialog.showModal(); }, [detail]);
   useEffect(() => { const dialog = deleteDialog.current; if (deleteTarget && dialog && !dialog.open) dialog.showModal(); }, [deleteTarget]);
 
-  function switchTab(next: Tab) { setTab(next); setPage(1); setList(null); setError(""); setSuccess(""); }
+  function switchTab(next: Tab) { if (next === "model-workbench") setWorkbenchOpened(true); setTab(next); setPage(1); setList(null); setError(""); setSuccess(""); }
   function applyFilters(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); setFilters(draft); setPage(1); }
   function resetFilters() { setDraft(defaultFilters); setFilters(defaultFilters); setPage(1); }
   function trapDialogFocus(event: React.KeyboardEvent<HTMLDialogElement>) {
@@ -144,6 +147,7 @@ export default function AdminPortal() {
   }
 
   async function signOut() {
+    if (workbenchPending && !window.confirm(t("workbenchLeaveConfirm"))) return;
     setBusy(true); setError("");
     try { const result = await authClient.signOut(); if (result.error) throw result.error; router.replace("/admin/login"); router.refresh(); }
     catch { setError(t("errors.signOut")); setBusy(false); }
@@ -172,11 +176,12 @@ export default function AdminPortal() {
         {tabs.map((item) => { const Icon = icons[item]; return <button key={item} type="button" aria-current={tab === item ? "page" : undefined} onClick={() => switchTab(item)} className={`focus-ring-custom inline-flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-4 py-2 text-start text-sm font-semibold transition-colors ${tab === item ? "bg-primary text-white" : "text-primary hover:bg-primary/8"}`}><Icon aria-hidden="true" className="size-4" />{t(`tabs.${item}`)}</button>; })}
       </nav>
       <main id="main-content" className="min-w-0 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.15em] text-accent-deep">{t("recordedLabel")}</p><h1 className="mt-1 font-display text-3xl font-bold text-primary">{t(`tabs.${tab}`)}</h1><p className="mt-2 text-sm leading-relaxed text-foreground-muted">{t(`descriptions.${tab}`)}</p></div>{tab !== "overview" && tab !== "settings" && <button type="button" disabled={busy} className={secondary} onClick={() => void exportCsv()}><ArrowDownToLine aria-hidden="true" className="size-4" />{t("exportCsv")}</button>}</div>
+        {tab !== "model-workbench" && <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.15em] text-accent-deep">{t("recordedLabel")}</p><h1 className="mt-1 font-display text-3xl font-bold text-primary">{t(`tabs.${tab}`)}</h1><p className="mt-2 text-sm leading-relaxed text-foreground-muted">{t(`descriptions.${tab}`)}</p></div>{tab !== "overview" && tab !== "settings" && <button type="button" disabled={busy} className={secondary} onClick={() => void exportCsv()}><ArrowDownToLine aria-hidden="true" className="size-4" />{t("exportCsv")}</button>}</div>}
         {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}{success && <p role="status" className="rounded-xl bg-primary/8 p-4 text-sm text-primary">{success}</p>}
         {tab === "overview" && <><form onSubmit={applyFilters} className={`${card} grid gap-3 sm:grid-cols-2 xl:grid-cols-4`} aria-label={t("filters.title")}><Field label={t("filters.search")}><input type="search" value={draft.search} onChange={(e) => setDraft({ ...draft, search: e.target.value })} className={control} /></Field><Field label={t("filters.from")}><input type="date" value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className={control} /></Field><Field label={t("filters.to")}><input type="date" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className={control} /></Field><Field label={t("filters.country")}><input value={draft.country} onChange={(e) => setDraft({ ...draft, country: e.target.value })} className={control} /></Field><Field label={t("filters.locale")}><select value={draft.locale} onChange={(e) => setDraft({ ...draft, locale: e.target.value })} className={control}><option value="">{t("filters.all")}</option><option value="en">{t("locales.en")}</option><option value="ur">{t("locales.ur")}</option><option value="ar">{t("locales.ar")}</option></select></Field><Field label={t("filters.outcome")}><select value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} className={control}><option value="">{t("filters.all")}</option><option value="accepted">{t("values.accepted")}</option><option value="unrecognized">{t("values.unrecognized")}</option></select></Field><Field label={t("filters.fruit")}><input value={draft.fruit} onChange={(e) => setDraft({ ...draft, fruit: e.target.value })} className={control} /></Field><Field label={t("filters.variety")}><input value={draft.variety} onChange={(e) => setDraft({ ...draft, variety: e.target.value })} className={control} /></Field><div className="flex items-end gap-2 sm:col-span-2 xl:col-span-4"><button type="submit" className={primary}><Search aria-hidden="true" className="size-4" />{t("filters.apply")}</button><button type="button" className={secondary} onClick={resetFilters}>{t("filters.clear")}</button></div><p className="text-xs text-foreground-muted sm:col-span-2 xl:col-span-4">{t("filters.relevantDatasets")}</p></form><Overview data={overview} loading={loading} t={t} display={display} /></>}
         {tab === "settings" && <AdminSettingsPanel />}
-        {tab !== "overview" && tab !== "settings" && <>
+        {workbenchOpened && <div hidden={tab !== "model-workbench"}><ModelWorkbench key={ownerId} ownerId={ownerId} onPendingChange={setWorkbenchPending} /></div>}
+        {tab !== "overview" && tab !== "settings" && tab !== "model-workbench" && <>
           <form onSubmit={applyFilters} className={`${card} grid gap-3 sm:grid-cols-2 xl:grid-cols-4`} aria-label={t("filters.title")}>
             <Field label={t("filters.search")}><input type="search" value={draft.search} onChange={(e) => setDraft({ ...draft, search: e.target.value })} className={control} /></Field>
             <Field label={t("filters.from")}><input type="date" value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className={control} /></Field>
