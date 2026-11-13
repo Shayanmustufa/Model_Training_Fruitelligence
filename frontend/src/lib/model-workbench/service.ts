@@ -244,6 +244,18 @@ export function createWorkbenchService(
         return { job: metadata(r), uploaded: chunks.rows };
       });
     },
+    async receivedManifest(owner: string, id: string) {
+      return tx(async (c) => {
+        const job = await owned(c, owner, id);
+        if (job.status !== "received" || !job.received_at) failure("NOT_RECEIVED");
+        const manifest = parseManifest(job.manifest);
+        return { submissionId: job.id, revision: Number(job.revision), manifestSha256: job.manifest_sha256,
+          classes: manifest.varieties.map(({ id, name }) => ({ id, name })) };
+      });
+    },
+    async auditCandidate(owner: string, id: string, action: "import" | "classify") {
+      return tx(async (c) => { await owned(c, owner, id); await audit(c, owner, id, `candidate.${action}`); });
+    },
     async putChunk(
       owner: string,
       id: string,

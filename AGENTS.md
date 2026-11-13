@@ -191,12 +191,34 @@ Website-only settings: `WORKBENCH_CONNECTOR_TOKEN_HASH`,
 See [workbench operations](frontend/docs/model-workbench-setup.md). Never print
 or commit the connector configuration or database environment files.
 
+## Optional FYP candidate-model service
+
+Workbench Phase 3 uses a separate, single-worker service for importing and testing
+candidate models. It leaves the existing public inference routes unchanged.
+From `frontend`, run `npm.cmd run workbench:candidate-setup` once, restart the
+FYP website, then start this foreground process from the repository root:
+
+```powershell
+python -m uvicorn backend.model_workbench.candidate_service:app --host 127.0.0.1 --port 8001 --workers 1
+```
+
+Stop with Ctrl+C; this service is separate from `dev.ps1`/`stop-dev.ps1`.
+Website-only `WORKBENCH_CANDIDATE_URL` selects a fixed receiver origin. The
+separate `WORKBENCH_CANDIDATE_TOKEN` is server-only and is also available to the
+receiver through ignored `backend/model_workbench/.candidate.local.json`.
+`WORKBENCH_CANDIDATE_DIR` overrides receiver storage. Never print or commit
+candidate credentials. See [workbench operations](frontend/docs/model-workbench-setup.md)
+and [artifact contract](frontend/docs/model-workbench-artifact.md). Initial setup
+is local; hosted operation requires a securely reachable receiver, since the
+outbound dataset connector does not serve inference.
+
 ## Port Summary
 
 | Service | Port | Process |
 |---------|------|---------|
 | FastAPI backend | 8000 | `python` (uvicorn) |
 | Next.js frontend | 3000 | `node` (Next.js dev server) |
+| Optional candidate-model receiver | 8001 | `python` (separate uvicorn worker) |
 
 ---
 

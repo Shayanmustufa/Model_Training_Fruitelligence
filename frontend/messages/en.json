@@ -1005,7 +1005,9 @@
     },
     "resetCorrupt": "Reset damaged draft",
     "corruptHelp": "This administrator?s stored draft is damaged. Export any session-only changes first, then reset the damaged draft before importing a backup. Other administrators? drafts are kept.",
-    "confirmResetCorrupt": "Permanently reset your damaged stored draft and discard any session-only changes? Export a backup of those changes first. Other administrators? drafts will be kept."
+    "confirmResetCorrupt": "Permanently reset your damaged stored draft and discard any session-only changes? Export a backup of those changes first. Other administrators? drafts will be kept.",
+    "retraining": "Retraining",
+    "demo": "Model demo"
   },
   "modelWorkbenchTransfer": {
     "title": "Retraining handoff",
@@ -1064,5 +1066,38 @@
       "resume": "This draft does not match the original submission. Resume its original revision or submit a new revision.",
       "generic": "The transfer could not finish. Your browser draft is preserved. Refresh status and retry."
     }
+  },
+  "modelWorkbenchDemo": {
+    "title": "Model demo",
+    "description": "Import a returned model for a received dataset and test its date varieties.",
+    "submission": "Received dataset",
+    "noReceived": "No received datasets are available. Submit a dataset and wait for verified local receipt.",
+    "revision": "Revision {revision}",
+    "refresh": "Refresh model status",
+    "ready": "Model ready",
+    "invalid": "No valid candidate model is available. Import a compatible model.",
+    "invalidReplacement": "The replacement could not be validated. The previous valid model remains available.",
+    "awaiting": "Awaiting a valid returned model",
+    "version": "Model version",
+    "classCount": "{count} varieties",
+    "importTitle": "Import returned model",
+    "importHelp": "Choose the metadata JSON and matching Safetensors weights (up to 64 MiB for MobileViT-S or 128 MiB for EfficientNetV2-S). Labels must match this received dataset exactly.",
+    "metadata": "Model metadata JSON",
+    "weights": "Safetensors weights",
+    "import": "Import and validate model",
+    "cancel": "Cancel import",
+    "working": "Uploading and validating: {progress}",
+    "classifyTitle": "Test a date photograph",
+    "ungated": "Use date photographs from the submitted varieties. This demo has no date/non-date gate. Successful import confirms compatibility, not accuracy.",
+    "uploadImage": "Upload photograph",
+    "camera": "Take a photograph",
+    "classify": "Classify photograph",
+    "preview": "Selected date photograph",
+    "sessionError": "Your administrator session needs renewal. Sign in again, then retry.",
+    "offlineError": "The candidate service is unavailable. Start the receiver, check its configuration and refresh.",
+    "receiptError": "This received dataset is no longer available to your account. Refresh the dataset list.",
+    "changedError": "The active model changed. Refresh its status and classify again.",
+    "invalidError": "The model could not be validated. Check its metadata, dataset revision and weights, then retry.",
+    "imageError": "Choose a valid JPEG, PNG or WebP photograph no larger than 2 MiB."
   }
 }

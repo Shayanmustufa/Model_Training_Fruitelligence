@@ -33,7 +33,10 @@
     "test:workbench-service": "tsx scripts/test-workbench-service.ts",
     "test:workbench-http": "node scripts/test-workbench-http.cjs",
     "test:workbench-live": "node scripts/test-workbench-live.cjs",
-    "workbench:connector-setup": "tsx scripts/workbench-connector-setup.ts"
+    "workbench:connector-setup": "tsx scripts/workbench-connector-setup.ts",
+    "workbench:candidate-setup": "tsx scripts/workbench-candidate-setup.ts",
+    "test:workbench-candidate-http": "node scripts/test-workbench-candidate-http.cjs",
+    "test:workbench-candidate-ui": "node scripts/test-workbench-candidate-ui.cjs"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.18",

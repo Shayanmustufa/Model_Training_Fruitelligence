@@ -2,7 +2,60 @@
 
 **Date:** 2026-11-13
 
-**Status:** Phases 1 and 2 implemented locally; Phase 3 remains proposed. Not deployed.
+**Status:** Phases 1–3 implemented and verified locally. Not deployed.
+
+## Phase 3 delivery — 2026-11-13
+
+The workbench now has separate Dataset, Retraining, and Model demo views while
+keeping browser drafts mounted. Model demo imports a JSON metadata file and
+non-executable Safetensors weights through bounded admin-authorized requests,
+then tests the candidate using upload/camera input, dynamic variety labels,
+confidence, probabilities, model version and submission revision. Candidate
+predictions do not enter public scan history or health/nutrition guidance.
+
+The Phase 1/2 prerequisite review found no redesign blocker. Phase 3 adds an
+owner-scoped reader for the frozen received manifest; it remains valid after
+cloud image cleanup and refuses cancelled or unreceived submissions. Candidate
+readiness is separate from Phase 2 delivery states and the 45-minute estimate.
+
+A standalone authenticated single-worker receiver on port 8001 stages and
+validates imports, checks exact ordered class binding, architecture, safe tensor
+keys/shapes/dtypes, hashes, finite tensors and warm-up outputs, and atomically
+activates a valid candidate. Historical model IDs cannot identify new weights;
+invalid replacements retain the previous valid candidate. Model weights stay
+on ignored local disk, outside Neon dataset staging. Public inference modules
+and routes remain independent.
+
+At the user's explicit coordination request, supported artifacts include
+MobileViT-S (`timm-1.0.29`, stretch resize, 64 MiB) and EfficientNetV2-S
+(`torchvision-0.28.0`, aspect-fit/black padding, 128 MiB), both at 224 RGB.
+EfficientNet calls the coordinated pipeline increment's shared standardization
+helper, including EXIF handling, black alpha compositing and LANCZOS padding.
+This extends the original MobileViT-only proposal; the preparation increment
+must also be present for EfficientNet inference. No training execution is added
+by this Phase 3 change.
+
+Initial receiver setup is local. A hosted website needs a securely reachable
+candidate origin; the outbound dataset connector cannot serve inference.
+See [operations](model-workbench-setup.md) and
+[artifact and producer protocol](model-workbench-artifact.md). Compatibility
+fixtures cannot establish model accuracy: a real externally retrained artifact
+is still required to validate that handoff.
+
+Validation passed: final FYP production build and TypeScript; i18n checks;
+targeted ESLint; 32 dataset service checks; 38 candidate HTTP boundary/contract
+checks; 55 actual-component browser checks across English 1440/768/390 and
+Urdu/Arabic RTL 390; and 15 receiver tests using real MobileViT-S/EfficientNetV2-S
+constructors and HTTP imports/inference. Receiver tests include two class counts,
+shared-preprocessing equivalence, immutable revisions/model IDs, restart
+validation and corrupt/non-finite replacement recovery. Screenshots were reviewed.
+The existing Next native SWC warning remains; the WASM fallback completed the build.
+
+Prerequisite/regression checks also passed: 12 Phase 1 browser storage/archive
+checks, 36 Phase 2 HTTP checks, 18 connector tests and 13 existing public
+date/fruit/gate/timing tests. The browser demo harness mocks transport; real
+receiver HTTP tests establish inference wiring, not an authenticated deployed
+portal or real external training handoff. Stop after the Phase 3 commit for review.
 
 ## Phase 2 delivery — 2026-11-13
 

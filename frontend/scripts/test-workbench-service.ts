@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import type { Pool } from "pg";
 import { createWorkbenchService, manifestSha256 } from "../src/lib/model-workbench/service";
-import { WorkbenchServiceError } from "../src/lib/model-workbench/contracts";
+import { parseManifest, WorkbenchServiceError } from "../src/lib/model-workbench/contracts";
 async function main() {
   const db = new PGlite();
   try {
@@ -71,6 +71,8 @@ async function main() {
   assert.equal(created.job.manifestSha256, manifestSha256(manifest));
   checks++;
   await rejects("NOT_FOUND", () => svc.status("other", id));
+  await rejects("NOT_FOUND", () => svc.receivedManifest("other", id));
+  await rejects("NOT_RECEIVED", () => svc.receivedManifest("owner", id));
   await rejects("REVISION_CONFLICT", () =>
     svc.create("owner", {
       ...manifest,
@@ -126,6 +128,10 @@ async function main() {
     receipt.job.receivedAt,
   );
   checks++;
+  const binding = await svc.receivedManifest("owner", id);
+  assert.deepEqual(binding, { submissionId: id, revision: manifest.revision,
+    manifestSha256: claim!.manifestSha256, classes: parseManifest(manifest).varieties.map(({ id, name }) => ({ id, name })) });
+  checks++;
   await db.exec(
     "UPDATE workbench_submissions SET received_at=now()-interval '25 hours'",
   );
@@ -133,6 +139,9 @@ async function main() {
   assert.equal((await svc.status("owner", id)).job.status, "received");
   assert.ok((await svc.status("owner", id)).job.payloadPurgedAt);
   checks++;
+  assert.deepEqual(await svc.receivedManifest("owner", id), binding); checks++;
+  await svc.cancel("owner", id);
+  await rejects("NOT_RECEIVED", () => svc.receivedManifest("owner", id));
   const cap = createWorkbenchService(adapter, { stagingLimitBytes: 1 });
   await rejects("CAPACITY_EXCEEDED", () =>
     cap.create("owner", { ...manifest, draftId: randomUUID() }),

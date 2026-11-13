@@ -57,3 +57,5 @@ frontend-local/
 # Local dataset connector credentials and downloaded originals
 backend/.workbench-runtime/
 backend/model_workbench/.connector.local.json
+backend/model_workbench/.candidate.local.json
+*.safetensors

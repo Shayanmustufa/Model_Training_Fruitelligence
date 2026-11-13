@@ -1,6 +1,7 @@
 "use client";
 
 import WorkbenchTransfer from "./WorkbenchTransfer";
+import WorkbenchModelDemo from "./WorkbenchModelDemo";
 import { useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Database, Download, ImagePlus, LoaderCircle, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
@@ -32,6 +33,8 @@ export default function ModelWorkbench({ ownerId, active = true, onPendingChange
   const [busy, setBusy] = useState(false);
   const [unsaved, setUnsaved] = useState(false);
   const [transferPending, setTransferPending] = useState(false);
+  const [demoPending, setDemoPending] = useState(false);
+  const [view, setView] = useState<"dataset" | "retraining" | "demo">("dataset");
   const [corrupt, setCorrupt] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
@@ -83,16 +86,16 @@ export default function ModelWorkbench({ ownerId, active = true, onPendingChange
   }, [ownerId]);
 
   useEffect(() => {
-    onPendingChange?.(unsaved || busy || transferPending);
+    onPendingChange?.(unsaved || busy || transferPending || demoPending);
     return () => onPendingChange?.(false);
-  }, [unsaved, busy, transferPending, onPendingChange]);
+  }, [unsaved, busy, transferPending, demoPending, onPendingChange]);
 
   useEffect(() => {
-    if (!unsaved && !busy && !transferPending) return;
+    if (!unsaved && !busy && !transferPending && !demoPending) return;
     const preventLoss = (event: BeforeUnloadEvent) => { event.preventDefault(); };
     window.addEventListener("beforeunload", preventLoss);
     return () => window.removeEventListener("beforeunload", preventLoss);
-  }, [unsaved, busy, transferPending]);
+  }, [unsaved, busy, transferPending, demoPending]);
 
   async function run(action: () => Promise<void>) {
     if (locked.current) return;
@@ -187,12 +190,11 @@ export default function ModelWorkbench({ ownerId, active = true, onPendingChange
       <h1 id="workbench-heading" className="font-display text-2xl font-bold sm:text-3xl">{t("title")}</h1>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground-muted">{t("description")}</p>
       <div className="mt-5 flex flex-wrap gap-2" aria-label={t("viewsLabel")}>
-        <span className="rounded-xl bg-primary/10 px-4 py-3 text-sm font-semibold text-primary" aria-current="page">{t("dataset")}</span>
-        <span className="rounded-xl bg-background-light px-4 py-3 text-sm text-foreground-muted">{t("retrainingLater")}</span>
-        <span className="rounded-xl bg-background-light px-4 py-3 text-sm text-foreground-muted">{t("demoLater")}</span>
+        {(["dataset", "retraining", "demo"] as const).map(item => <button type="button" key={item} onClick={() => setView(item)} className={`min-h-11 rounded-xl px-4 py-3 text-sm font-semibold ${view === item ? "bg-primary/10 text-primary" : "bg-background-light text-foreground-muted"}`} aria-current={view === item ? "page" : undefined}>{t(item)}</button>)}
       </div>
     </div>
 
+    <div hidden={view !== "dataset"} className="space-y-5">
     {errors.length > 0 && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert"><ul className="list-inside list-disc space-y-1">{errors.map((error, index) => <li className="break-words" key={`${index}-${error}`}>{error}</li>)}</ul></div>}
     <p className="text-sm text-primary" aria-live="polite">{notice}</p>
     {!loaded && <div className={card} role="status"><LoaderCircle className="me-2 inline size-5 animate-spin" aria-hidden="true" />{t("loading")}</div>}
@@ -236,7 +238,7 @@ export default function ModelWorkbench({ ownerId, active = true, onPendingChange
 
       </div>
 
-      <WorkbenchTransfer draft={draft} active={active} disabled={busy || unsaved} onPendingChange={setTransferPending} />
+
 
       <form className={card} onSubmit={addVariety}>
         <label className="mb-2 block text-sm font-semibold" htmlFor="new-variety-name">{t("newVariety")}</label>
@@ -260,5 +262,8 @@ export default function ModelWorkbench({ ownerId, active = true, onPendingChange
       </article>)}
       {busy && <p className="flex items-center gap-2 text-sm text-primary" role="status"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" />{t("working")}</p>}
     </>}
+    </div>
+    <div hidden={view !== "retraining"}>{draft && <WorkbenchTransfer draft={draft} active={active && view === "retraining"} disabled={busy || unsaved} onPendingChange={setTransferPending} />}</div>
+    <div hidden={view !== "demo"}><WorkbenchModelDemo active={active && view === "demo"} onPendingChange={setDemoPending} /></div>
   </section>;
 }

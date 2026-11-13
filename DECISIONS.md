@@ -221,3 +221,19 @@ direct SQL credentials or inbound tunnels, to preserve exact originals and safe
 retry/receipt behavior. The 45-minute estimate starts at verified receipt;
 training and candidate inference remain separate work. This extends the local
 draft decision without changing its storage or existing public classifiers.
+
+## Isolate versioned candidate models behind a separate receiver
+
+**Date:** 2026-11-13
+**Status:** Accepted (workbench Phase 3)
+**Files:** backend/model_workbench/candidate_receiver.py, backend/model_workbench/candidate_service.py, frontend/src/lib/model-workbench/candidate-http.ts
+
+In the context of importing externally trained workbench models, facing an
+outbound-only dataset connector and untrusted weights, we decided for a separate
+authenticated single-worker receiver, chunked Safetensors, immutable submission
+bindings and atomic activation, accepting a separately started local service
+and a securely reachable receiver requirement for hosted operation. At the user's
+request, the contract supports MobileViT-S and EfficientNetV2-S with explicit
+preprocessing; EfficientNet shares the coordinated preparation helper, accepting
+that increment as a dependency to keep training and inference transformations
+identical. Public models, routes and scan history remain independent.
