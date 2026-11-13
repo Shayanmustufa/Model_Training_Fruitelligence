@@ -222,6 +222,24 @@ retry/receipt behavior. The 45-minute estimate starts at verified receipt;
 training and candidate inference remain separate work. This extends the local
 draft decision without changing its storage or existing public classifiers.
 
+## Prepare reviewed original groups before generating training views
+
+**Date:** 2026-11-13
+**Status:** Accepted
+**Files:** backend/model_workbench/preparation/pipeline.py, backend/model_workbench/preparation/images.py
+
+In the context of implementing the user's Fruitelligence preparation report,
+facing small datasets, near-duplicate leakage and immutable submission labels,
+we decided for explicit recorded review, DCT pHash candidates and capture groups,
+then grouped original splits before training-only saved augmentation, accepting
+a human review step and additional local derived files to preserve traceability.
+Class IDs/order come from the received manifest. The report's RGB 224-pixel
+aspect fit with black padding is shared with EfficientNetV2-S candidate inference;
+the public classifier's preprocessing remains independent. Training remains external.
+External Safetensors publishing reuses the separate receiver's authenticated
+chunk/import/finalize protocol, accepting HTTP transfer overhead to avoid a
+second registry or cross-process mutation of the receiver's local store.
+
 ## Isolate versioned candidate models behind a separate receiver
 
 **Date:** 2026-11-13

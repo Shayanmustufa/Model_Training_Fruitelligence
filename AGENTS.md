@@ -212,6 +212,18 @@ and [artifact contract](frontend/docs/model-workbench-artifact.md). Initial setu
 is local; hosted operation requires a securely reachable receiver, since the
 outbound dataset connector does not serve inference.
 
+## FYP dataset preparation and publishing CLI
+
+From the repository root, run `python backend/model_workbench/pipeline.py fetch`,
+then `prepare --submission UUID` using the same entry script. Preparation writes
+a review report; supply explicit `--decisions FILE` before creating grouped
+training/validation splits and training-only augmentation. It preserves originals.
+After external training, use `package --prepared MANIFEST --weights FILE` with
+EfficientNetV2-S Safetensors, then `publish --package DIRECTORY` to activate the
+validated candidate through the separate receiver on port 8001. The script reuses
+the existing connector/candidate configurations; it adds no credentials or ports.
+Training is not executed. See [pipeline operations](frontend/docs/model-workbench-pipeline.md).
+
 ## Port Summary
 
 | Service | Port | Process |
