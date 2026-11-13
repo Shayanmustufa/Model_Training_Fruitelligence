@@ -255,3 +255,15 @@ request, the contract supports MobileViT-S and EfficientNetV2-S with explicit
 preprocessing; EfficientNet shares the coordinated preparation helper, accepting
 that increment as a dependency to keep training and inference transformations
 identical. Public models, routes and scan history remain independent.
+
+## Make administrator sign-in discoverable from public login
+
+**Date:** 2026-11-13
+**Status:** Accepted (accounts/access Phase 8 follow-up)
+**Files:** frontend/src/app/login/page.tsx, frontend/src/app/admin/login/page.tsx
+
+In the context of helping administrators find the portal, facing separate public
+username/password and administrator email/pattern flows, we decided for a
+server-translated secondary section linking to the existing administrator login
+and a return link, accepting a publicly visible administrator entry to improve
+navigation while keeping all existing authorization and session checks intact.

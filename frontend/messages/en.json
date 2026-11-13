@@ -533,6 +533,12 @@
     "unsupported": "Your browser does not support the video tag."
   },
   "auth": {
+    "adminEntry": {
+      "title": "Administrator access",
+      "description": "Manage the portal and model workbench with your administrator account.",
+      "signIn": "Administrator sign in",
+      "backToUserSignIn": "Back to user sign in"
+    },
     "brand": "Fruitelligence",
     "backHome": "Back to site",
     "working": "Please wait…",

@@ -54,6 +54,8 @@ the explicit update process; copies are not automatically synchronized.
 
 ### Fyp
 
+- [Administrator sign-in entry plan](../frontend/docs/admin-sign-in-entry-plan.md) — make administrator access discoverable from user sign-in while retaining the existing protected login flow.
+
 - [Model workbench setup](../frontend/docs/model-workbench-setup.md) — Neon dataset staging, local connector configuration, limits, and cleanup.
 - [Dataset preparation and publishing script](../frontend/docs/model-workbench-pipeline.md) — retrieve originals, review and augment training data, then publish externally retrained candidate weights.
 - [Admin model workbench plan](../frontend/docs/admin-model-workbench-plan.md) — three phases for native dataset drafts, local-server transfer, and a separate candidate-model demo.
