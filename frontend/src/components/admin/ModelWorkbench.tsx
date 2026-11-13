@@ -1,5 +1,6 @@
 "use client";
 
+import WorkbenchTransfer from "./WorkbenchTransfer";
 import { useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Database, Download, ImagePlus, LoaderCircle, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
@@ -23,13 +24,14 @@ function Thumbnail({ image }: { image: DraftImage }) {
   return <img ref={element} alt="" className="aspect-square w-full rounded-lg bg-background-light object-cover" />;
 }
 
-export default function ModelWorkbench({ ownerId, onPendingChange }: { ownerId: string; onPendingChange?: (pending: boolean) => void }) {
+export default function ModelWorkbench({ ownerId, active = true, onPendingChange }: { ownerId: string; active?: boolean; onPendingChange?: (pending: boolean) => void }) {
   const t = useTranslations("modelWorkbench");
   const formatter = useFormatter();
   const [draft, setDraft] = useState<WorkbenchDraft | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [unsaved, setUnsaved] = useState(false);
+  const [transferPending, setTransferPending] = useState(false);
   const [corrupt, setCorrupt] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
@@ -81,16 +83,16 @@ export default function ModelWorkbench({ ownerId, onPendingChange }: { ownerId: 
   }, [ownerId]);
 
   useEffect(() => {
-    onPendingChange?.(unsaved || busy);
+    onPendingChange?.(unsaved || busy || transferPending);
     return () => onPendingChange?.(false);
-  }, [unsaved, busy, onPendingChange]);
+  }, [unsaved, busy, transferPending, onPendingChange]);
 
   useEffect(() => {
-    if (!unsaved && !busy) return;
+    if (!unsaved && !busy && !transferPending) return;
     const preventLoss = (event: BeforeUnloadEvent) => { event.preventDefault(); };
     window.addEventListener("beforeunload", preventLoss);
     return () => window.removeEventListener("beforeunload", preventLoss);
-  }, [unsaved, busy]);
+  }, [unsaved, busy, transferPending]);
 
   async function run(action: () => Promise<void>) {
     if (locked.current) return;
@@ -231,8 +233,10 @@ export default function ModelWorkbench({ ownerId, onPendingChange }: { ownerId: 
           {storageSupported && !storage.persistent && <button type="button" className={secondary} disabled={busy} onClick={() => void run(async () => { const granted = await navigator.storage.persist(); if (alive.current) setNotice(t(granted ? "persistentGranted" : "persistentDenied")); await refreshStorage(); })}>{t("requestPersistence")}</button>}
           <button type="button" className={secondary} disabled={busy} onClick={() => { if (window.confirm(t("confirmClear"))) void run(async () => { await persist(newDraft(ownerId)); setRenames({}); }); }}><Trash2 className="size-4" aria-hidden="true" />{t("clear")}</button>
         </div>
-        <div className="border-t border-border-light pt-4"><button type="button" className={primary} disabled aria-describedby="retrain-reason">{t("retrain")}</button><p id="retrain-reason" className="mt-2 text-xs text-foreground-muted">{t("retrainReason")}</p></div>
+
       </div>
+
+      <WorkbenchTransfer draft={draft} active={active} disabled={busy || unsaved} onPendingChange={setTransferPending} />
 
       <form className={card} onSubmit={addVariety}>
         <label className="mb-2 block text-sm font-semibold" htmlFor="new-variety-name">{t("newVariety")}</label>

@@ -174,6 +174,23 @@ build/commit/review rule. Setup and current phase status are documented in
 
 ---
 
+## Optional FYP dataset connector
+
+Workbench Phase 2 uses four Neon staging tables and a separate outbound Python
+connector. From `frontend`, run `npm.cmd run workbench:connector-setup` once,
+then restart the FYP website. From the repository root run
+`python backend/model_workbench/connector.py` (or add `--once` for one attempt).
+This foreground process is independent of `dev.ps1`/`stop-dev.ps1`; stop it with
+Ctrl+C. It does not train models or alter existing inference routes.
+
+Website-only settings: `WORKBENCH_CONNECTOR_TOKEN_HASH`,
+`WORKBENCH_STAGING_MAX_BYTES` (500000000), and `WORKBENCH_DATABASE_MAX_BYTES`
+(850000000). The raw token lives only in ignored
+`backend/model_workbench/.connector.local.json`. Connector overrides:
+`WORKBENCH_APP_URL`, `WORKBENCH_CONNECTOR_TOKEN`, `WORKBENCH_DATA_DIR`.
+See [workbench operations](frontend/docs/model-workbench-setup.md). Never print
+or commit the connector configuration or database environment files.
+
 ## Port Summary
 
 | Service | Port | Process |

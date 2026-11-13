@@ -17,7 +17,7 @@ async function main() {
     const memberships = await client.query("SELECT 1 FROM pg_auth_members WHERE member = (SELECT oid FROM pg_roles WHERE rolname = current_user)");
     assert.equal(memberships.rowCount, 0);
     const tables = await client.query(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`);
-    const expected = ["user", "session", "account", "verification", "two_factor", "rate_limit", "admin_accounts", "visitors", "visitor_sessions", "health_profiles", "consents", "scans", "subscribers", "app_settings", "admin_audit_logs"];
+    const expected = ["user", "session", "account", "verification", "two_factor", "rate_limit", "admin_accounts", "visitors", "visitor_sessions", "health_profiles", "consents", "scans", "subscribers", "app_settings", "admin_audit_logs", "workbench_submissions", "workbench_images", "workbench_image_chunks", "workbench_pull_leases"];
     assert.deepEqual(tables.rows.map((row: { table_name: string }) => row.table_name).sort(), expected.sort());
     for (const { table_name: name } of tables.rows as { table_name: string }[]) {
       const privileges = await client.query(`SELECT

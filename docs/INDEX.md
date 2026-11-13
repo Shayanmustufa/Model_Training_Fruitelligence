@@ -54,6 +54,7 @@ the explicit update process; copies are not automatically synchronized.
 
 ### Fyp
 
+- [Model workbench setup](../frontend/docs/model-workbench-setup.md) — Neon dataset staging, local connector configuration, limits, and cleanup.
 - [Admin model workbench plan](../frontend/docs/admin-model-workbench-plan.md) — three phases for native dataset drafts, local-server transfer, and a separate candidate-model demo.
 - [mom_1_1_frontend_plan.md](fyp/plans/mom_1_1_frontend_plan.md) — `fyp/plans`
 - [mom_1_1_frontend_progress_report.md](fyp/reports/mom_1_1_frontend_progress_report.md) — `fyp/reports`

@@ -27,7 +27,8 @@ async function main() {
       REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC, fyp_runtime;
       GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
         "user", "session", "account", "verification", "two_factor", "rate_limit",
-        visitors, visitor_sessions, health_profiles, consents, scans, subscribers
+        visitors, visitor_sessions, health_profiles, consents, scans, subscribers,
+        workbench_submissions, workbench_images, workbench_image_chunks, workbench_pull_leases
         TO fyp_runtime;
       GRANT SELECT ON TABLE admin_accounts TO fyp_runtime;
       GRANT UPDATE (pattern_hash) ON TABLE admin_accounts TO fyp_runtime;

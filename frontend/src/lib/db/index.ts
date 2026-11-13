@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { attachDatabasePool } from "@vercel/functions";
 import * as authSchema from "./auth-schema";
 import * as appSchema from "./schema";
+import * as workbenchSchema from "./workbench-schema";
 
 type Database = ReturnType<typeof createDatabase>;
 const cache = globalThis as typeof globalThis & { fypDatabase?: Database };
@@ -30,7 +31,7 @@ function createDatabase() {
   });
   if (process.env.VERCEL) attachDatabasePool(pool);
   pool.on("error", () => console.error("Database connection failed."));
-  return drizzle(pool, { schema: { ...authSchema, ...appSchema } });
+  return drizzle(pool, { schema: { ...authSchema, ...appSchema, ...workbenchSchema } });
 }
 
 /** Lazy initialization keeps builds and the existing session-only app independent of Neon. */

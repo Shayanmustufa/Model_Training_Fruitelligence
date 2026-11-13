@@ -204,3 +204,20 @@ checks, and a versioned binary backup archive, accepting browser-local storage
 and a dedicated backup format to preserve image bytes without extra dependencies.
 The server-verified account selects the draft; account separation is not browser
 encryption. Retraining and candidate inference remain later phases.
+
+## Stage workbench originals in Neon with an outbound leased connector
+
+**Date:** 2026-11-13
+**Status:** Accepted (workbench Phase 2)
+**Files:** frontend/src/lib/model-workbench/service.ts, frontend/drizzle/0007_workbench_staging.sql, backend/model_workbench/connector.py
+
+In the context of the user's request to use Neon's existing 1 GiB allowance,
+facing an offline local machine and shared database capacity, we decided for
+temporary 1 MiB Postgres bytea chunks with atomic payload reservations, a
+500,000,000-byte staging budget, and an 850,000,000-byte database guard, accepting
+extra HTTP/SQL operations and the need to monitor project-wide storage separately.
+The connector uses a hashed-token website API and renewable leases rather than
+direct SQL credentials or inbound tunnels, to preserve exact originals and safe
+retry/receipt behavior. The 45-minute estimate starts at verified receipt;
+training and candidate inference remain separate work. This extends the local
+draft decision without changing its storage or existing public classifiers.

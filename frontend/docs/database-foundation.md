@@ -50,7 +50,7 @@ The runtime role is created through SQL, avoiding the elevated `neon_superuser` 
 Explore the [interactive database schema diagrams](database-schema-diagrams.md)
 for the complete schema, visitor records, and account/admin relationships.
 
-Nine application tables and six generated Better Auth tables are declared in `src/lib/db/`. Better Auth `1.7.18`, its Drizzle adapter, and its matching `auth` CLI are pinned. The schema-generation configuration is tooling only; it has no externally reachable handlers. Its first generation may report missing tables before creating them.
+Thirteen application tables (including four workbench staging tables) and six generated Better Auth tables are declared in `src/lib/db/`. Better Auth `1.7.18`, its Drizzle adapter, and its matching `auth` CLI are pinned. The schema-generation configuration is tooling only; it has no externally reachable handlers. Its first generation may report missing tables before creating them.
 
 Application entity IDs are UUIDs. Auth IDs follow the library's text ID format. Application timestamps use `timestamptz`; the generated Auth schema retains the library's canonical timestamp types. Use UTC database sessions and convert only for display.
 
@@ -60,7 +60,17 @@ Application entity IDs are UUIDs. Auth IDs follow the library's text ID format. 
 - Scans enforce same-owner visitor/session references, a unique request UUID, and percentage confidence bounds. Request conflicts must never return another visitor's data. Count from the same scan rows and filters used for details.
 - Deleting a visitor cascades through profiles, visits, scans, and consents. Subscriber emails remain separate; audit targets have no cascading FK. Deleting an Auth user also removes their visitor data.
 - `app_settings` is a true-only singleton seeded with login enforcement off. Runtime may read/update it, but cannot delete/recreate it. A missing/unavailable setting must fail closed in access enforcement.
-- No images, filenames, raw IP histories, browser fingerprints, medical recommendations, or arbitrary response blobs belong in application tables.
+- Visitor/scan tables do not store images, filenames, raw IP histories, browser fingerprints, medical recommendations, or arbitrary response blobs. The dedicated administrator workbench staging tables are the explicit image/filename exception described below.
+
+## Workbench staging exception — 2026-11-13
+
+Migration `0007_workbench_staging` adds submissions, images, binary chunks, and
+pull leases. Only these four tables hold temporary admin dataset files and
+immutable class manifests; existing visitor consent and scan retention remain
+unchanged. Explicit restricted-runtime CRUD grants were reviewed and applied to
+development, and `db:check` passed for all nineteen tables. Production was not
+migrated. See [workbench operations](model-workbench-setup.md) for the 500 MB
+payload budget, database-size guard, receipt-based estimate, and cleanup policy.
 
 ## Development fixtures
 

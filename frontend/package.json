@@ -29,7 +29,11 @@
     "admin:create": "tsx scripts/admin-create.ts",
     "admin:pattern": "tsx scripts/admin-pattern-set.ts",
     "test:basic-auth": "tsx scripts/test-basic-auth.ts",
-    "test:progress": "node scripts/test-progress.cjs"
+    "test:progress": "node scripts/test-progress.cjs",
+    "test:workbench-service": "tsx scripts/test-workbench-service.ts",
+    "test:workbench-http": "node scripts/test-workbench-http.cjs",
+    "test:workbench-live": "node scripts/test-workbench-live.cjs",
+    "workbench:connector-setup": "tsx scripts/workbench-connector-setup.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.18",
@@ -47,7 +51,8 @@
     "qrcode": "1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "sharp": "0.34.5"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.15",

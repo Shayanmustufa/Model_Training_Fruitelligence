@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { json } from "@/lib/auth/route-utils";
 import { purgeInactiveVisitors } from "@/lib/collection/service";
+import { workbenchService } from "@/lib/model-workbench/runtime";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -23,6 +24,7 @@ export async function GET(request: Request) {
       deleted += count;
       if (count < 500) break;
     }
-    return json({ deleted });
+    const workbench = await workbenchService().cleanup();
+    return json({ deleted, workbenchPayloadsPurged: workbench.purged });
   } catch { return json({ code: "STORAGE_UNAVAILABLE" }, 503); }
 }

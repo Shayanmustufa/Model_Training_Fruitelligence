@@ -2,7 +2,41 @@
 
 **Date:** 2026-11-13
 
-**Status:** Phase 1 implemented locally; Phases 2 and 3 remain proposed.
+**Status:** Phases 1 and 2 implemented locally; Phase 3 remains proposed. Not deployed.
+
+## Phase 2 delivery — 2026-11-13
+
+Retrain now freezes the current revision and uploads original image bytes in
+1 MiB chunks to four dedicated Neon staging tables. The portal supports upload
+pause/resume, capacity reporting, retained job status, confirmed cancellation,
+and an estimated 45-minute countdown beginning only after verified local receipt.
+All new interface text is translated into English, Urdu, and Arabic.
+
+The outbound Python connector downloads through authenticated website endpoints,
+checks the manifest and every original file, and atomically publishes a local
+dataset. Renewable leases prevent concurrent workers from acknowledging stale
+downloads. Failed downloads can be reclaimed; receipt retries are idempotent.
+No training or candidate-model inference is started by this implementation.
+
+Migration `0007_workbench_staging` and restricted runtime grants were applied to
+the recorded development branch only. The project reports a 1 GiB allowance;
+the application reserves at most 500,000,000 payload bytes with an additional
+850,000,000-byte database-size guard. This leaves headroom but cannot certify
+project-wide capacity across other branches. Pending datasets expire after seven
+days; received bytes become eligible for deletion after 24 hours through the
+existing daily retention endpoint. Local draft and delivered local files remain
+independent of cloud cleanup. See [setup and operations](model-workbench-setup.md).
+
+Validation: production build; 27 SQL/image/service checks; 36 HTTP boundary
+checks; 18 Python connector tests; existing database/auth checks and translation
+checks. A real development website/Neon/Python integration passed 13 checks,
+including concurrent claims, failed-download recovery, exact original hashes,
+and receipt timestamps. The actual transfer component passed 20 isolated browser
+checks, with English layouts at 1440/768/390 pixels and Urdu/Arabic RTL at 390.
+Viewport screenshots were reviewed; full-page RTL capture had a tool artifact.
+The browser harness mocks transport; the separate live integration verifies it.
+
+Stop after the Phase 2 commit for review before candidate-model implementation.
 
 ## Phase 1 delivery — 2026-11-13
 
@@ -126,67 +160,142 @@ inference work, without replacing existing inference routes or training models.
 them, recover from storage failure, and verify account isolation, translation,
 keyboard operation, and mobile/RTL layout. Retrain remains disabled until Phase 2.
 
-## Phase 2 — Dataset transfer and a persistent 45-minute estimate
+## Phase 2 — Neon dataset staging, server pull, and a 45-minute estimate
 
-**Deliverable:** Retrain transfers a frozen dataset snapshot to the local server
-and exposes its receipt and estimated wait inside the portal.
+**Deliverable:** Retrain uploads a frozen dataset snapshot to Neon Postgres. A
+local connector pulls it through authenticated website endpoints, verifies
+receipt, and updates the admin portal. Training execution remains excluded.
 
-### Transfer alternatives
+**Direction updated 2026-11-13:** use the existing Neon project's 1 GB Postgres
+allocation for temporary dataset files. This supersedes the original direct
+push recommendation. Phase 1 drafts and Phase 3 inference remain unchanged.
 
-| Option | Works when | Tradeoff / recommendation |
-| --- | --- | --- |
-| Same-origin Next.js proxy to local receiver | FYP Next.js and the receiver run on the same PC, or a trusted reachable LAN | **Recommended first implementation.** Browser calls admin API; server forwards to a fixed configured receiver. No browser CORS setup or public tunnel needed. |
-| Authenticated HTTPS tunnel or private network | Hosted Next.js can reach a configured endpoint on the training PC | Native browser UX; requires endpoint authentication, availability, limits, and careful tunnel/network configuration. Keep destination and credentials server-side. |
-| Local connector pulls queued data | Hosted site plus durable staging storage and a connector running on the PC | Strong hosted option without inbound PC access. Connector makes outbound authenticated requests. Requires staging, retention/cleanup, connector lifecycle, and job coordination. Browser-only drafts cannot be pulled while the browser is closed. |
-| Direct browser upload to localhost/LAN | Browser and receiver are on the same machine/network | Possible but less reliable across browsers due to CORS, HTTPS/mixed-content and local-network permissions. Do not make this the default. |
-| Archive export and local import | Offline or disconnected PC | Simple recovery path, but manual; alone it does not satisfy the automatic Retrain transfer requirement. |
+### Selected transport and alternatives
 
-A deployed website's server-side `localhost` refers to its hosting environment,
-not the administrator's PC. Implement the first option for the initial local FYP
-delivery, launched with the existing frontend selection command. Choose and
-validate a hosted transport before claiming support for a deployed portal; the
-alternatives above are not all mandatory implementations in this increment.
+| Option | Decision / tradeoff |
+| --- | --- |
+| Neon Postgres staging plus an outbound local connector | **Selected.** Upload while the PC is offline; pull when it returns online. No inbound PC port, tunnel, or Google navigation. |
+| Direct SQL pull | Possible with a dedicated restricted database role; not the default. Website endpoints avoid giving the local connector database credentials or coupling it to the schema. |
+| Direct proxy / HTTPS tunnel | Previously considered; not required with Neon staging. |
+| Native archive export/import | Keep Phase 1's backup path; this does not replace automatic delivery. |
 
-### Transfer contract and behavior
+The connector lives beside the shared backend and calls the configured FYP
+application origin over HTTPS. Loopback HTTP is allowed for local development.
+It downloads into an ignored backend runtime directory. After upload finalizes,
+the browser can close; the website and Neon must remain reachable for the pull.
+Starting the connector does not start training.
 
-1. Freeze the current draft into an immutable submission revision. Include a
-   versioned manifest with dataset/revision IDs, stable class IDs, display names,
-   image IDs, byte counts, checksums, ordered label mapping, and class count.
-   Require images for every included variety subsection; resolve empty sections
-   before submission. Later edits belong to a new revision and cannot change a
-   submitted job or its inference class count.
-2. Use bounded batches/chunks with progress and retry instead of one unbounded
-   request. Upload limits must fit the selected host's body/time limits. Finalize
-   only after the receiver verifies all expected images and manifest checksums.
-3. Proposed admin route family: `/api/admin/model-workbench/submissions` for
-   create/upload/finalize/status. Forward to a separate receiver module in the
-   shared backend. Generate a server-owned job ID and use idempotency keys so
-   repeat clicks, retries, and uncertain responses cannot create duplicate jobs.
-4. Protect routes with current admin membership, same-origin mutation checks,
-   request limits, and authenticated service-to-service calls. Use fixed
-   server-configured destinations, never a browser-supplied proxy URL. Sanitize
-   labels/filenames; reject traversal and unsafe archive entries. Bind the local
-   receiver to loopback by default and keep it outside public inference access.
-5. Store received files, manifests, and job metadata in an ignored local runtime
-   directory, not Git or browser memory alone. Retain failed drafts for retry;
-   deleting a browser draft must not silently delete a received dataset. Provide
-   explicit cleanup of abandoned uploads and completed server datasets.
-6. Start the **45-minute estimate after verified server receipt**, excluding
-   upload time. Persist server-issued `receivedAt` and `estimatedReadyAt`.
-   Calculate remaining time from the timestamp after refresh/tab suspension;
-   do not depend on 2,700 decrementing browser ticks.
-7. Show states: Draft → Uploading → Received / awaiting external training →
-   Awaiting model → Model ready, plus transfer-failed and model-invalid states.
-   At zero, show “Estimated time elapsed; awaiting model.” Never infer completion
-   or invent training progress. An early valid model can become ready immediately.
-8. Poll job status while the view is active with bounded backoff. Reauthorize
-   after session expiry; preserve the submission ID to reconnect. Keep image
-   bytes out of audit logs and record only job/action identifiers and outcomes.
+### File storage and capacity
 
-**Acceptance:** local receiver confirms byte/checksum parity; disconnect/retry,
-duplicate submission, oversized payload, invalid labels, expired session, reload,
-and elapsed timer behave correctly. No training process is started. A verified
-receipt can be tested with a receiver fixture before any training code exists.
+1. Store original image bytes in dedicated Postgres `bytea` chunk rows through
+   the existing server-only `pg`/Drizzle stack. Do not store base64 strings,
+   browser object URLs, one giant archive row, or model weights in these tables.
+2. Proposed separate tables: `workbench_submissions` (owner, immutable manifest,
+   revision, ordered classes/count, expected bytes, state and timestamps),
+   `workbench_images` (class/image IDs, name, format, dimensions, size and hash),
+   `workbench_image_chunks` (image/chunk IDs, bytes and hash), and
+   `workbench_pull_leases` (connector, expiry and receipt). Add reviewed foreign
+   keys, unique chunk keys, state transitions and explicit runtime grants.
+   Metadata/status queries must never select image bytes.
+3. The 1 GB is a **project-wide Postgres allowance**, shared with existing app
+   data and other project branches, not 1 GB reserved for images. Confirm actual
+   project usage before implementation. Retain the 200 MiB-per-draft limit and
+   propose **500,000,000 bytes maximum across all staged image payloads**,
+   reduced if existing usage requires it. This is a proposed app budget, not
+   verified available capacity. Leave room for indexes, TOAST, app growth,
+   incomplete uploads and branch changes.
+4. Atomically reserve the manifest's expected bytes before upload. Count uploaded
+   bytes plus remaining reservations without double-counting retries, under a
+   shared quota lock. Check measured database/table usage too; one database-size
+   query cannot certify remaining provider capacity across the whole project.
+   Reject over-budget uploads early and preserve the browser draft. Handle
+   provider storage, compute and network-limit errors without losing retry state.
+5. Display staged bytes, configured ceiling, submission size and capacity errors
+   inside the portal. Avoid fetching image bytes in job-status polling. Monitor
+   network transfer as well as storage because repeated dataset pulls consume
+   transfer allowance.
+6. Proposed retention: incomplete or unclaimed datasets expire after seven days,
+   with the deadline visible before submission. Renewed download leases protect
+   active transfers from cleanup. After verified local receipt, retain cloud
+   bytes for 24 hours for recovery, then delete them with scheduled cleanup and
+   retain small job/receipt metadata. Expose confirmed cancellation/deletion.
+   Never delete undelivered data merely because the 45-minute estimate elapsed.
+   Explain that expired datasets require resubmission from a draft or backup;
+   deletion need not immediately reduce provider-reported storage usage.
+
+The foundation rule excluding images from visitor/scan tables remains in force.
+These dedicated admin staging tables are a proposed exception. Update the
+foundation documentation when implementing that migration; preserve existing
+consented activity collection and its separate retention policy.
+
+### Submission, pull, and status contract
+
+1. Freeze a revision with stable class IDs, ordered names/count, expected
+   image/chunk counts, sizes and checksums. Every included variety needs images.
+   Later draft edits cannot change the submission or its future inference labels.
+2. Use admin-protected create/chunk/finalize/status endpoints under
+   `/api/admin/model-workbench/submissions`. Upload binary chunks of at most
+   **1 MiB**, with metadata separately, so a 10 MiB image fits the hosted
+   platform's smaller request limits. Provide bounded concurrency, progress,
+   retry/resume, idempotency and session reauthorization. Independently validate
+   labels, file signatures, decoding, dimensions, byte counts and whole-image
+   hashes on the server before finalization. Reconstruct one bounded image at
+   a time for validation, never the entire dataset in function memory.
+3. Atomically finalize the verified Neon snapshot as `queued`. Show “Stored in
+   Neon; waiting for server” when the PC is offline. Preserve the job ID after
+   refresh/browser closure. Partial snapshots are not claimable by connectors.
+4. Add a separate connector API family, such as
+   `/api/internal/model-workbench/jobs`, for claim, heartbeat, manifest, bounded
+   chunk download, receipt and failure operations. Authenticate a revocable,
+   purpose-scoped connector token; store only its verifier on the website.
+   Configure the raw token only on the local server. Never expose it to browsers,
+   URLs, audit payloads, or public inference routes. No database owner/runtime
+   credential is distributed to the connector.
+5. Claim jobs atomically using renewable leases. Authorize every chunk and
+   acknowledgement against its connector and current lease. Resume from verified
+   local chunks; expired leases can be reclaimed and stale workers cannot
+   acknowledge a replacement lease. Use bounded idle/offline polling backoff.
+6. Download to temporary server-owned paths, not paths derived from labels or
+   filenames. Reassemble and verify all hashes, lengths, counts and the immutable
+   manifest revision. Promote the complete directory atomically and acknowledge
+   receipt idempotently. Connector restarts must not duplicate jobs or erase
+   verified files. Cleanup never races a valid active lease.
+7. Start the **45-minute estimate after the local server acknowledges verified
+   receipt**, not when Neon receives the upload or while the PC is offline.
+   Persist `receivedAt` and `estimatedReadyAt` in Neon and calculate remaining
+   time from server-issued timestamps after refresh/tab suspension. This is an
+   estimate for an external handoff, not proof that training has started.
+8. Show Draft → Uploading to Neon → Queued / waiting for server → Downloading →
+   Received / awaiting external training → Awaiting model → Model ready, plus
+   explicit retryable failures, cancelled and expired states. At zero show
+   “Estimated time elapsed; awaiting model.” Never infer completion from the
+   countdown. A valid early returned model can become ready in Phase 3.
+9. Preserve enabled-admin membership checks, same-origin mutations, ownership,
+   uncached private responses, audit metadata and scoped runtime permissions.
+   The connector may finish a previously authorized submission without an
+   interactive administrator session. Implement and test migrations on the
+   recorded development branch first; production release stays separate.
+
+**Acceptance:** upload while the PC is offline, close the browser, then pull the
+dataset later and verify exact bytes and ordered labels. Cover chunk retries,
+duplicate finalization, tampering, multiple connectors, lease expiry, lost
+acknowledgements, expired admin sessions, quota races, abandoned-upload cleanup,
+acknowledged-file retention and unauthorized access. Verify the timer starts
+only on verified local receipt and survives reload. Run targeted schema,
+permission and connector tests, a local end-to-end handoff, i18n checks and the
+FYP build. Public date/fruit inference stays unchanged. No training code or
+candidate inference is added in this phase.
+
+### Sources checked for this revision
+
+- [Neon plans](https://neon.com/docs/introduction/plans): current Free allowance
+  includes 1 GB of Postgres storage per project and separate network/compute
+  limits. Neon Object Storage has a separate allowance; it is not selected here.
+- [PostgreSQL 17 binary types](https://www.postgresql.org/docs/17/datatype-binary.html):
+  `bytea` stores original binary data.
+- [Vercel function limits](https://vercel.com/docs/functions/limitations): current
+  request/non-streamed response body limit is 4.5 MB, motivating bounded chunks.
+
 
 ## Phase 3 — Receive a candidate model and run its separate classifier
 
