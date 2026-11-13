@@ -66,7 +66,6 @@ def parser():
     prepare.add_argument("--seed", type=int, default=42)
     prepare.add_argument("--train-target", type=int, default=55, help="Target training examples per class, including augmentations.")
     prepare.add_argument("--phash-threshold", type=int, default=6)
-    prepare.add_argument("--test-fraction", type=float, default=0)
     package = commands.add_parser("package", help="Package externally trained candidate weights with preparation metadata.")
     package.add_argument("--prepared", required=True, type=Path, help="Prepared manifest JSON.")
     package.add_argument("--weights", required=True, type=Path, help="Externally trained weights.")
@@ -107,7 +106,7 @@ def main(argv=None):
             try:
                 manifest = prepare_dataset(directory, args.output or Path(data_dir) / "prepared",
                                            seed=args.seed, decisions=decisions, train_target=args.train_target,
-                                           phash_threshold=args.phash_threshold, test_fraction=args.test_fraction)
+                                           phash_threshold=args.phash_threshold)
             except ReviewRequired as review:
                 print("Human review is required. Supply explicit decisions before preparing training data.", file=sys.stderr)
                 print(str(review.review_path), file=sys.stderr)

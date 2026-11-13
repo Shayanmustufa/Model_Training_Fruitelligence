@@ -9,7 +9,7 @@ import uuid
 import numpy as np
 from PIL import Image
 from .images import augment, phash, standardize
-from .pipeline import PreparationError, ReviewRequired, encode, prepare_dataset, review, website_manifest_hash
+from .pipeline import PreparationError, ReviewRequired, class_folders, encode, prepare_dataset, review, split_originals, website_manifest_hash
 
 
 class PreparationTests(unittest.TestCase):
@@ -71,13 +71,17 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in manifest["classes"]], [item["id"] for item in self.manifest["varieties"]])
         originals = {record["id"]: record for record in manifest["originals"]}
         for cls in manifest["classes"]:
-            self.assertEqual(sum(asset["split"] == "train" and asset["classId"] == cls["id"] for asset in manifest["assets"]), 55)
+            self.assertEqual(sum(asset["split"] == "training" and asset["classId"] == cls["id"] for asset in manifest["assets"]), 55)
+            self.assertEqual({item["split"] for item in manifest["originals"] if item["classId"] == cls["id"]},
+                             {"training", "validation", "testing"})
+            self.assertEqual(manifest["classFolderById"][cls["id"]], cls["name"].replace(" ", "_"))
         for asset in manifest["assets"]:
             parent = originals[asset["parentImageId"]]
             self.assertEqual((parent["classId"], parent["split"]), (asset["classId"], asset["split"]))
             self.assertNotIn("..", asset["path"])
+            self.assertEqual(asset["path"].split("/")[1], manifest["classFolderById"][asset["classId"]])
             if asset["seed"] is not None:
-                self.assertEqual(asset["split"], "train")
+                self.assertEqual(asset["split"], "training")
             with Image.open(path.parent / asset["path"]) as image:
                 self.assertEqual((image.size, image.mode), ((224, 224), "RGB"))
         self.assertEqual(before, {str(path): path.read_bytes() for path in self.source.rglob("*") if path.is_file()})
@@ -141,6 +145,31 @@ class PreparationTests(unittest.TestCase):
         decisions["groups"] = {image["id"]: variety["id"] for variety in self.manifest["varieties"] for image in variety["images"]}
         with self.assertRaisesRegex(PreparationError, "independent"):
             self.build(decisions=decisions)
+
+    def test_two_groups_per_class_cannot_fake_three_way_split(self):
+        decisions = self.decisions()
+        decisions["groups"] = {image["id"]: variety["id"] + ("-cluster" if index < 4 else "-individual")
+                               for variety in self.manifest["varieties"] for index, image in enumerate(variety["images"])}
+        with self.assertRaisesRegex(PreparationError, "three independent"):
+            self.build(decisions=decisions)
+
+    def test_exact_70_15_15_on_twenty_independent_originals(self):
+        class_id = str(uuid.uuid4())
+        records = [{"id": str(uuid.uuid4()), "classId": class_id, "status": "valid"} for _ in range(20)]
+        split_originals(records, [], {"groups": {}}, 42)
+        self.assertEqual({split: sum(item["split"] == split for item in records)
+                          for split in ("training", "validation", "testing")},
+                         {"training": 14, "validation": 3, "testing": 3})
+
+    def test_label_folders_are_readable_and_collision_safe(self):
+        varieties = [{"id": str(uuid.uuid4()), "name": name} for name in ("Ajwa", "A B", "A_B", "CON")]
+        result = class_folders(varieties)
+        folders = list(result.values())
+        self.assertEqual(folders[0], "Ajwa")
+        self.assertEqual(folders[1], "A_B")
+        self.assertTrue(folders[2].startswith("A_B-"))
+        self.assertTrue(folders[3].startswith("CON-"))
+        self.assertEqual(len({name.casefold() for name in folders}), len(folders))
 
     def test_exif_rgb_and_padding(self):
         image = Image.new("RGB", (160, 80), "red")

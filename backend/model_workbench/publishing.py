@@ -12,11 +12,11 @@ import uuid
 
 try:
     from .connector import NoRedirect, valid_id, validate_manifest
-    from .preparation.pipeline import website_manifest_hash, safe
+    from .preparation.pipeline import class_folders, website_manifest_hash, safe
     from .candidate_receiver import CHUNK_BYTES, MAX_WEIGHTS, validate_contract, build_validated_model
 except ImportError:
     from connector import NoRedirect, valid_id, validate_manifest
-    from preparation.pipeline import website_manifest_hash, safe
+    from preparation.pipeline import class_folders, website_manifest_hash, safe
     from candidate_receiver import CHUNK_BYTES, MAX_WEIGHTS, validate_contract, build_validated_model
 
 
@@ -65,7 +65,11 @@ def package_model(prepared_path, weights_path, output_root):
     classes = [{"id": value["id"], "name": value["name"]} for value in manifest["varieties"]]
     require(prepared.get("classes") == [{"index": index, **value} for index, value in enumerate(classes)])
     config = prepared.get("config", {})
-    require(config.get("version") == "fruitelligence-preparation-v1"
+    version = config.get("version")
+    require(version in ("fruitelligence-preparation-v1", "fruitelligence-preparation-v2")
+            and (version != "fruitelligence-preparation-v2" or
+                 (config.get("splitTargetPercent") == {"training": 70, "validation": 15, "testing": 15}
+                  and prepared.get("classFolderById") == class_folders(manifest["varieties"])))
             and config.get("preprocessing") == {"size": [224, 224], "mode": "RGB", "orientation": "exif_transpose",
                                                 "resize": "aspect_fit_lanczos_black_pad", "dtype": "uint8"}
             and config.get("normalization", {}).get("mean") == [.485, .456, .406]

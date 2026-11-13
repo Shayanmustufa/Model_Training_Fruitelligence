@@ -76,20 +76,22 @@ converts grayscale/alpha images to RGB, and fits images into 224 × 224 with bla
 padding and Lanczos resampling. Original bytes are never overwritten. A real
 64-bit DCT pHash flags similarity candidates; it is not proof of redundancy.
 Default distance threshold 6 is a starting value to calibrate on real photos.
-Set it with `--phash-threshold`; `--test-fraction` optionally reserves internal
-test groups and `--train-target` changes the default 55 training views per class.
+Set it with `--phash-threshold`; `--train-target` changes the default 55 training views per class.
 
-Original groups are split before augmentation: about 20% of independent groups
-per class go to validation, with at least one validation and one training group.
-Preparation stops when a class lacks enough independent groups. An optional
-internal test fraction requires another independent group. Split sizes count
-groups rather than promising exact image percentages. Canonical names are
+Original groups are split before augmentation toward 70% training, 15% validation,
+and 15% testing **original photographs** per class. Related photos stay together;
+each class requires at least three independent groups so every split contains
+originals. The split is deterministic for the seed, and the manifest records
+actual original counts, percentages, and group counts per class and overall.
+Indivisible groups and small samples can prevent exact percentages. The reviewed
+10-image revision 12 has only two groups per class, so this three-way preparation
+requires more independent originals. Canonical names are
 allocated deterministically within the immutable dataset namespace, under an
 exclusive build lock; original filenames never determine classes or paths.
 
 Training-only PNG views bring each class to 55 examples by default, including
 its training originals. If more originals already exist, they are retained.
-Validation/test images receive deterministic preprocessing only. Saved variants
+Validation/testing images receive deterministic preprocessing only. Saved variants
 use the report's conservative rotation, horizontal flip, brightness/contrast,
 crop, HSV, and 3 × 3 blur settings through a versioned Pillow/NumPy implementation.
 Every asset records its parent image, authoritative class ID/index, split, seed,
@@ -97,9 +99,11 @@ recipe, and checksum. Inspect generated examples before training. Augmented view
 do not increase the number of independently collected photographs.
 
 The completed directory contains `manifest.json` and
-`train|validation|test/<class UUID>/<canonical filename>.png`. Classes and their
-indices come from `manifest.classes`, preserving submission order. Do not use an
-alphabetical folder loader without explicitly supplying this mapping. The manifest
+`training|validation|testing/<label folder>/<canonical filename>.png`, for example
+`training/Ajwa/Ajwa_001.png`. `classFolderById` records sanitized, collision-safe
+label folders, while stable class IDs and indices remain in `manifest.classes`
+in submission order. Do not use an alphabetical folder loader without this
+mapping. The manifest
 also records rejections, review decisions, grouping, library versions, and configuration.
 Repeated identical builds verify existing asset hashes and reuse their version.
 A stale `.preparation.lock` after an interrupted process requires checking that

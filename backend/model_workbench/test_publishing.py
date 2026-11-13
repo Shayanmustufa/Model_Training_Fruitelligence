@@ -36,7 +36,7 @@ class PublishingTests(unittest.TestCase):
         for index in range(2):
             variety = {"id": str(uuid.uuid4()), "name": f"Date variety {index}", "images": []}
             manifest["varieties"].append(variety)
-            for number in range(3):
+            for number in range(4):
                 image_id = str(uuid.uuid4())
                 pixels = np.random.default_rng(index * 10 + number).integers(0, 256, (128, 192, 3), dtype=np.uint8)
                 buffer = io.BytesIO()
@@ -91,7 +91,8 @@ class PublishingTests(unittest.TestCase):
     def test_relabelled_or_wrong_preprocessing_manifest_is_rejected(self):
         original = json.loads(self.prepared.read_bytes())
         for index, change in enumerate((lambda value: value["classes"].reverse(),
-                                        lambda value: value["config"]["preprocessing"].update(resize="stretch"))):
+                                        lambda value: value["config"]["preprocessing"].update(resize="stretch"),
+                                        lambda value: value["classFolderById"].update({value["classes"][0]["id"]: "wrong"}))):
             value = json.loads(json.dumps(original))
             change(value)
             directory = self.root / f"invalid-preparation-{index}"

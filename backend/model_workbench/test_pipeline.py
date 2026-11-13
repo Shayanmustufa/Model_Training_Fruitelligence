@@ -128,7 +128,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(code, 0)
         action.assert_called_once_with(self.directory, self.root / "prepared", seed=42,
                                        decisions={"images": {self.image_id: "accept"}}, train_target=55,
-                                       phash_threshold=6, test_fraction=0)
+                                       phash_threshold=6)
         self.assertIn("manifest.json", out)
 
     def test_prepare_never_autoaccepts_review(self):

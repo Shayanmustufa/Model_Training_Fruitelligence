@@ -182,7 +182,36 @@ def review(records, decisions, threshold):
     return pairs, unresolved
 
 
-def split_originals(records, pairs, decisions, seed, test_fraction):
+SPLIT_RATIOS = {"training": .70, "validation": .15, "testing": .15}
+
+
+def class_folders(varieties):
+    """Use readable labels without risking path collisions or Windows device names."""
+    reserved = {"con", "prn", "aux", "nul", *(f"com{n}" for n in range(1, 10)), *(f"lpt{n}" for n in range(1, 10))}
+    result, used = {}, set()
+    for variety in varieties:
+        label = re.sub(r"[^\w-]+", "_", variety["name"], flags=re.UNICODE).strip("._")[:60] or "variety"
+        folder = label
+        if folder.casefold() in used or folder.casefold() in reserved:
+            folder = f"{label[:50]}-{variety['id'][:8]}"
+        require(folder.casefold() not in used, "Class folder collision")
+        used.add(folder.casefold())
+        result[variety["id"]] = folder
+    return result
+
+
+def split_summary(records, classes):
+    def counts(items):
+        result = {split: sum(item.get("split") == split for item in items) for split in SPLIT_RATIOS}
+        total = sum(result.values())
+        return {"originals": result, "percent": {key: round(value * 100 / total, 2) if total else 0 for key, value in result.items()},
+                "groups": {key: len({item["groupId"] for item in items if item.get("split") == key}) for key in SPLIT_RATIOS}}
+    accepted = [item for item in records if item["status"] != "rejected"]
+    return {"targetPercent": {key: int(value * 100) for key, value in SPLIT_RATIOS.items()},
+            "overall": counts(accepted), "classes": {cls["id"]: counts([item for item in accepted if item["classId"] == cls["id"]]) for cls in classes}}
+
+
+def split_originals(records, pairs, decisions, seed, class_names=None):
     accepted = [record for record in records if record["status"] != "rejected"]
     parent = {record["id"]: record["id"] for record in accepted}
     def root(key):
@@ -203,25 +232,58 @@ def split_originals(records, pairs, decisions, seed, test_fraction):
                 require(record["classId"] == sessions[session]["classId"], "Capture groups cannot cross class labels")
                 union(record["id"], sessions[session]["id"])
             sessions[session] = record
+    grouped_classes = {}
     for class_id in dict.fromkeys(record["classId"] for record in records):
         originals = [record for record in accepted if record["classId"] == class_id]
         groups = {}
         for record in originals:
             groups.setdefault(root(record["id"]), []).append(record)
+        grouped_classes[class_id] = (originals, groups)
+    missing = [f"{(class_names or {}).get(class_id, class_id)} ({len(groups)})"
+               for class_id, (_, groups) in grouped_classes.items() if len(groups) < 3]
+    require(not missing, "At least three independent original groups are required per class for training, validation and testing; insufficient: " + ", ".join(missing))
+    for class_id, (originals, groups) in grouped_classes.items():
         keys = sorted(groups)
         random.Random(f"{seed}:{class_id}").shuffle(keys)
-        require(len(keys) >= (3 if test_fraction else 2), f"Class {class_id} needs more independent original groups for splitting")
-        tests = max(1, round(len(keys) * test_fraction)) if test_fraction else 0
-        validation = max(1, round(len(keys) * .2))
-        require(len(keys) - tests - validation >= 1, "Insufficient independent training groups")
-        for index, key in enumerate(keys):
-            split = "test" if index < tests else "validation" if index < tests + validation else "train"
-            for record in groups[key]:
-                record.update(split=split, groupId=min(item["id"] for item in groups[key]))
+        # Reserve the smallest independent groups for holdout; the others start
+        # in training. Ties follow the seeded shuffle, not source file order.
+        keys.sort(key=lambda key: len(groups[key]))
+        assigned = {key: "training" for key in keys}
+        assigned[keys[0]], assigned[keys[1]] = "validation", "testing"
+        training_groups = len(keys) - 2
+        sizes = {key: len(items) for key, items in groups.items()}
+        totals = {split: sum(sizes[key] for key in keys if assigned[key] == split) for split in SPLIT_RATIOS}
+        targets = {split: len(originals) * ratio for split, ratio in SPLIT_RATIOS.items()}
+        def error():
+            return sum((totals[split] - targets[split]) ** 2 for split in SPLIT_RATIOS)
+        while True:
+            current = error()
+            best = None
+            for key in keys:
+                if assigned[key] != "training" or training_groups <= 1:
+                    continue
+                for destination in ("validation", "testing"):
+                    totals["training"] -= sizes[key]
+                    totals[destination] += sizes[key]
+                    candidate = error()
+                    totals["training"] += sizes[key]
+                    totals[destination] -= sizes[key]
+                    if candidate < current - 1e-9 and (best is None or candidate < best[0] - 1e-9):
+                        best = (candidate, key, destination)
+            if best is None:
+                break
+            _, key, destination = best
+            assigned[key] = destination
+            training_groups -= 1
+            totals["training"] -= sizes[key]
+            totals[destination] += sizes[key]
+        for key, items in groups.items():
+            for record in items:
+                record.update(split=assigned[key], groupId=min(item["id"] for item in items))
 
 
 def prepare_dataset(dataset_dir, output_root, *, seed=42, decisions=None, train_target=55,
-                    phash_threshold=6, test_fraction=0):
+                    phash_threshold=6):
     """Build a reviewed immutable dataset; IDs and manifest labels are authoritative.
 
     Decisions: images {UUID: accept|reject}; pairs {sortedUUID:UUID:
@@ -231,7 +293,6 @@ def prepare_dataset(dataset_dir, output_root, *, seed=42, decisions=None, train_
     require(type(seed) is int and 0 <= seed < 2 ** 63, "Invalid random seed")
     require(type(train_target) is int and 1 <= train_target <= 500, "Invalid training target")
     require(type(phash_threshold) is int and 0 <= phash_threshold <= 64, "Invalid pHash threshold")
-    require(isinstance(test_fraction, (int, float)) and 0 <= test_fraction <= .3, "Invalid test fraction")
     source, output = Path(dataset_dir).absolute(), Path(output_root).absolute()
     safe(source)
     safe(output)
@@ -249,8 +310,8 @@ def prepare_dataset(dataset_dir, output_root, *, seed=42, decisions=None, train_
         decisions = load_decisions(decisions)
         records, decoded = inspect_source(source, metadata)
         pairs, unresolved = review(records, decisions, phash_threshold)
-        config = {"version": "fruitelligence-preparation-v1", "seed": seed, "trainTargetIncludingOriginals": train_target,
-                  "validationFractionGroups": .2, "testFractionGroups": test_fraction, "phashThreshold": phash_threshold,
+        config = {"version": "fruitelligence-preparation-v2", "seed": seed, "trainTargetIncludingOriginals": train_target,
+                  "splitTargetPercent": {key: int(value * 100) for key, value in SPLIT_RATIOS.items()}, "phashThreshold": phash_threshold,
                   "preprocessing": {"size": [224, 224], "mode": "RGB", "orientation": "exif_transpose", "resize": "aspect_fit_lanczos_black_pad", "dtype": "uint8"},
                   "normalization": {"appliedToPng": False, "modelWeightsMustConfirm": True, "mean": [.485, .456, .406], "std": [.229, .224, .225]},
                   "augmentation": {"implementation": "pillow-numpy-v1", "cropProbability": .3, "cropScale": [.85, 1], "cropRatio": [.9, 1.1], "horizontalFlipProbability": .5, "rotationProbability": .5, "rotationDegrees": [-15, 15], "brightnessContrastProbability": .4, "brightnessContrastFactor": [.85, 1.15], "hsvProbability": .2, "hsvLimitsOpenCVUnits": [4, 10, 10], "gaussian3x3Probability": .1},
@@ -264,10 +325,13 @@ def prepare_dataset(dataset_dir, output_root, *, seed=42, decisions=None, train_
         review_path.write_bytes(encode(report))
         if unresolved:
             raise ReviewRequired(review_path)
-        split_originals(records, pairs, decisions, seed, test_fraction)
+        split_originals(records, pairs, decisions, seed,
+                        {item["id"]: item["name"] for item in metadata["manifest"]["varieties"]})
         version = "dataset-" + fingerprint[:24]
         destination = safe(output, version)
         classes = [{"index": index, "id": item["id"], "name": item["name"]} for index, item in enumerate(metadata["manifest"]["varieties"])]
+        folders = class_folders(metadata["manifest"]["varieties"])
+        summary = split_summary(records, classes)
         if destination.exists():
             manifest_path = safe(output, version, "manifest.json")
             checksum_path = safe(output, version, "manifest.sha256")
@@ -281,6 +345,7 @@ def prepare_dataset(dataset_dir, output_root, *, seed=42, decisions=None, train_
             require(existing.get("fingerprint") == fingerprint, "Existing dataset fingerprint mismatch")
             require(existing.get("classes") == classes and existing.get("config") == config
                     and existing.get("sourceManifest") == metadata["manifest"]
+                    and existing.get("classFolderById") == folders and existing.get("splitSummary") == summary
                     and existing.get("source", {}).get("jobId") == metadata["jobId"]
                     and existing.get("source", {}).get("manifestSha256") == metadata["manifestSha256"],
                     "Existing dataset metadata differs from the reviewed source")
@@ -292,7 +357,7 @@ def prepare_dataset(dataset_dir, output_root, *, seed=42, decisions=None, train_
         temporary.mkdir()
         assets = []
         def save(record, image, filename, asset_seed=None, recipe=None):
-            relative = "/".join((record["split"], record["classId"], filename))
+            relative = "/".join((record["split"], folders[record["classId"]], filename))
             path = safe(temporary, *relative.split("/"))
             path.parent.mkdir(parents=True, exist_ok=True)
             require(image.size == (224, 224) and image.mode == "RGB", "Unexpected derived asset format")
@@ -303,11 +368,11 @@ def prepare_dataset(dataset_dir, output_root, *, seed=42, decisions=None, train_
                            "path": relative, "sha256": sha(path.read_bytes()), "seed": asset_seed, "recipe": recipe or {"deterministicPreprocessing": True}})
         for cls in classes:
             originals = [record for record in records if record["classId"] == cls["id"] and record["status"] != "rejected"]
-            slug = re.sub(r"[^\w-]+", "_", unicodedata.normalize("NFKC", cls["name"]), flags=re.UNICODE).strip("._")[:60] or "variety"
+            slug = folders[cls["id"]]
             for sequence, record in enumerate(originals, 1):
                 record["canonicalFilename"] = f"{slug}_{sequence:03d}.png"
                 save(record, decoded[record["id"]], record["canonicalFilename"])
-            training = [record for record in originals if record["split"] == "train"]
+            training = [record for record in originals if record["split"] == "training"]
             for index in range(max(0, train_target - len(training))):
                 record = training[index % len(training)]
                 view = index // len(training) + 1
@@ -316,7 +381,8 @@ def prepare_dataset(dataset_dir, output_root, *, seed=42, decisions=None, train_
                 save(record, augmented, record["canonicalFilename"][:-4] + f"_aug_{view:03d}.png", asset_seed, recipe)
         manifest = {"version": 1, "datasetVersion": version, "fingerprint": fingerprint,
                     "source": {"jobId": metadata["jobId"], "manifestSha256": metadata["manifestSha256"], "draftId": metadata["manifest"]["draftId"], "revision": metadata["manifest"]["revision"]},
-                    "sourceManifest": metadata["manifest"], "classes": classes, "config": config, "review": {"decisions": decisions, "pairs": pairs}, "originals": records, "assets": assets,
+                    "sourceManifest": metadata["manifest"], "classes": classes, "classFolderById": folders, "splitSummary": summary,
+                    "config": config, "review": {"decisions": decisions, "pairs": pairs}, "originals": records, "assets": assets,
                     "note": "Augmented views do not add independent evidence. Review representative generated images before training."}
         manifest_bytes = encode(manifest)
         safe(temporary, "manifest.json").write_bytes(manifest_bytes)

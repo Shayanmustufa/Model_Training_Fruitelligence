@@ -282,3 +282,17 @@ username/password and administrator email/pattern flows, we decided for a
 server-translated secondary section linking to the existing administrator login
 and a return link, accepting a publicly visible administrator entry to improve
 navigation while keeping all existing authorization and session checks intact.
+
+## Version label folders and three-way original splits
+
+**Date:** 2026-11-13
+**Status:** Accepted (workbench preparation follow-up)
+**Files:** backend/model_workbench/preparation/pipeline.py, backend/model_workbench/publishing.py
+
+In the context of preparing reviewed date photographs for external model training,
+we decided to name class folders from their submitted labels and split independent
+original groups toward 70% training, 15% validation and 15% testing before
+augmentation. We require three groups per class, record achieved percentages in
+a versioned manifest, and keep class UUIDs and indices authoritative. This
+accepts that small grouped datasets may need more originals before preparation.
+
