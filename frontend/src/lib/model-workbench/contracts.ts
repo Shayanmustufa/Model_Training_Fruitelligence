@@ -17,11 +17,14 @@ export type WorkbenchManifest = {
 };
 export type WorkbenchStatus =
   "uploading" | "queued" | "downloading" | "failed" | "received" | "cancelled" | "expired";
+export type WorkbenchTrainingStatus = "not_started" | "in_progress" | "completed" | "failed";
 export type WorkbenchJob = {
   id: string;
   draftId: string;
   revision: number;
   status: WorkbenchStatus;
+  trainingStatus: WorkbenchTrainingStatus;
+  trainingUpdatedAt: string | null;
   expectedBytes: number;
   uploadedBytes: number;
   imageCount: number;

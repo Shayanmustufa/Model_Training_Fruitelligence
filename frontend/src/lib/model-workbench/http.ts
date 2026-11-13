@@ -116,6 +116,11 @@ export async function handleWorkbench(
       uuid(id);
       if (path.length === 2 && method === "GET")
         return json(await service.status(owner, id));
+      if (path.length === 3 && method === "POST" && operation === "training") {
+        const { status } = await body(request);
+        if (status !== "in_progress" && status !== "completed" && status !== "failed") invalid();
+        return json(await service.setTrainingStatus(owner, id, status));
+      }
       if (path.length === 3 && method === "POST" && operation === "finalize") {
         await body(request);
         return json(await service.finalize(owner, id));

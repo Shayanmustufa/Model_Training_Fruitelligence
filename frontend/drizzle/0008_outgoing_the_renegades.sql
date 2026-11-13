@@ -1,0 +1,3 @@
+ALTER TABLE "workbench_submissions" ADD COLUMN "training_status" text DEFAULT 'not_started' NOT NULL;--> statement-breakpoint
+ALTER TABLE "workbench_submissions" ADD COLUMN "training_updated_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "workbench_submissions" ADD CONSTRAINT "workbench_submissions_training_status" CHECK ("workbench_submissions"."training_status" IN ('not_started','in_progress','completed','failed'));

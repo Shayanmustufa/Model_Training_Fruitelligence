@@ -8,6 +8,7 @@ import {
   type WorkbenchJob,
   type WorkbenchManifest,
   type WorkbenchStatus,
+  type WorkbenchTrainingStatus,
 } from "./contracts";
 
 const sha = (b: Buffer | string) =>
@@ -25,6 +26,8 @@ type Row = {
   uploaded_bytes: string;
   image_count: number;
   status: WorkbenchStatus;
+  training_status: WorkbenchTrainingStatus;
+  training_updated_at: Date | null;
   created_at: Date;
   expires_at: Date;
   received_at: Date | null;
@@ -36,6 +39,8 @@ const metadata = (r: Row): WorkbenchJob => ({
   draftId: r.draft_id,
   revision: Number(r.revision),
   status: r.status,
+  trainingStatus: r.training_status,
+  trainingUpdatedAt: r.training_updated_at ? new Date(r.training_updated_at).toISOString() : null,
   expectedBytes: Number(r.expected_bytes),
   uploadedBytes: Number(r.uploaded_bytes),
   imageCount: r.image_count,
@@ -229,7 +234,7 @@ export function createWorkbenchService(
     },
     async list(owner: string) {
       const jobs = await pool.query<Row>(
-        "SELECT id,draft_id,revision,status,expected_bytes,uploaded_bytes,image_count,created_at,expires_at,received_at,estimated_ready_at,payload_purged_at,manifest_sha256 FROM workbench_submissions WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 50",
+        "SELECT id,draft_id,revision,status,training_status,training_updated_at,expected_bytes,uploaded_bytes,image_count,created_at,expires_at,received_at,estimated_ready_at,payload_purged_at,manifest_sha256 FROM workbench_submissions WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 50",
         [owner],
       );
       return { jobs: jobs.rows.map(metadata), capacity: await capacity(pool) };
@@ -242,6 +247,25 @@ export function createWorkbenchService(
           [id],
         );
         return { job: metadata(r), uploaded: chunks.rows };
+      });
+    },
+    async setTrainingStatus(owner: string, id: string, next: WorkbenchTrainingStatus) {
+      if (!["in_progress", "completed", "failed"].includes(next)) failure("INVALID_REQUEST", 400);
+      return tx(async (c) => {
+        const job = await owned(c, owner, id);
+        if (!["queued", "downloading", "failed", "received"].includes(job.status)) failure("INVALID_STATE");
+        const allowed: Record<WorkbenchTrainingStatus, WorkbenchTrainingStatus[]> = {
+          not_started: ["in_progress"], in_progress: ["completed", "failed"],
+          completed: ["in_progress"], failed: ["in_progress"],
+        };
+        if (job.training_status !== next && !allowed[job.training_status]?.includes(next)) failure("INVALID_STATE");
+        if (job.training_status === next) return { job: metadata(job) };
+        const updated = await c.query<Row>(
+          "UPDATE workbench_submissions SET training_status=$2,training_updated_at=now() WHERE id=$1 RETURNING *",
+          [id, next],
+        );
+        await audit(c, owner, id, `training.${next}`);
+        return { job: metadata(updated.rows[0]) };
       });
     },
     async receivedManifest(owner: string, id: string) {

@@ -57,6 +57,7 @@ the explicit update process; copies are not automatically synchronized.
 - [Administrator sign-in entry plan](../frontend/docs/admin-sign-in-entry-plan.md) — make administrator access discoverable from user sign-in while retaining the existing protected login flow.
 
 - [Model workbench setup](../frontend/docs/model-workbench-setup.md) — Neon dataset staging, local connector configuration, limits, and cleanup.
+- [Shared Model demo plan](../frontend/docs/model-workbench-shared-demo-plan.md) — reconcile revision visibility and serve one active candidate classifier across devices.
 - [Dataset preparation and publishing script](../frontend/docs/model-workbench-pipeline.md) — retrieve originals, review and augment training data, then publish externally retrained candidate weights.
 - [Admin model workbench plan](../frontend/docs/admin-model-workbench-plan.md) — three phases for native dataset drafts, local-server transfer, and a separate candidate-model demo.
 - [mom_1_1_frontend_plan.md](fyp/plans/mom_1_1_frontend_plan.md) — `fyp/plans`

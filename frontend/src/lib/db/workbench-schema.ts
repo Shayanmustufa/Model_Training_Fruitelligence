@@ -25,6 +25,8 @@ export const workbenchSubmissions = pgTable(
       .default(0),
     imageCount: integer("image_count").notNull(),
     status: text("status").notNull().default("uploading"),
+    trainingStatus: text("training_status").notNull().default("not_started"),
+    trainingUpdatedAt: time("training_updated_at"),
     createdAt: time("created_at").notNull().defaultNow(),
     expiresAt: time("expires_at")
       .notNull()
@@ -60,6 +62,7 @@ export const workbenchSubmissions = pgTable(
       "workbench_submissions_status",
       sql`${t.status} IN ('uploading','queued','downloading','failed','received','cancelled','expired')`,
     ),
+    check("workbench_submissions_training_status", sql`${t.trainingStatus} IN ('not_started','in_progress','completed','failed')`),
     index("workbench_submissions_owner_created_idx").on(t.ownerId, t.createdAt),
     index("workbench_submissions_status_created_idx").on(t.status, t.createdAt),
   ],

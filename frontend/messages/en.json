@@ -1105,6 +1105,17 @@
     "receiptError": "This received dataset is no longer available to your account. Refresh the dataset list.",
     "changedError": "The active model changed. Refresh its status and classify again.",
     "invalidError": "The model could not be validated. Check its metadata, dataset revision and weights, then retry.",
+    "activityTitle": "Submitted revisions",
+    "activityRefresh": "Refresh revisions",
+    "activityHelp": "Delivery and reported training progress are shared across your administrator sessions. A model can be imported only after verified website receipt.",
+    "noSubmissions": "No submitted revisions yet.",
+    "receiptPending": "Awaiting verified website receipt; model import is unavailable for this revision.",
+    "startTraining": "Mark training started",
+    "completeTraining": "Mark training complete",
+    "failTraining": "Mark training failed",
+    "trainingStateError": "This training status can no longer be changed. Refresh revisions and try again.",
+    "delivery": { "uploading": "Uploading", "queued": "Stored in Neon", "downloading": "Downloading", "failed": "Delivery failed", "received": "Received", "cancelled": "Cancelled", "expired": "Expired" },
+    "training": { "not_started": "Training not reported", "in_progress": "Training in progress", "completed": "Training complete; model pending", "failed": "Training failed" },
     "imageError": "Choose a valid JPEG, PNG or WebP photograph no larger than 2 MiB."
   }
 }

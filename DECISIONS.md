@@ -296,3 +296,16 @@ augmentation. We require three groups per class, record achieved percentages in
 a versioned manifest, and keep class UUIDs and indices authoritative. This
 accepts that small grouped datasets may need more originals before preparation.
 
+## Report workbench training independently of dataset delivery
+
+**Date:** 2026-11-13
+**Status:** Accepted (shared Model demo Phase 1)
+**Files:** frontend/src/lib/db/workbench-schema.ts, frontend/src/lib/model-workbench/service.ts, frontend/src/components/admin/WorkbenchModelDemo.tsx
+
+In the context of showing the same submission progress on every administrator
+device, facing local exports that cannot establish a website receipt, we decided
+to store explicit administrator-reported training status beside the Neon
+submission while keeping delivery status and model import authorization separate.
+This avoids inferring training from the 45-minute estimate, accepting that an
+operator must update the status until the external trainer reports it directly.
+

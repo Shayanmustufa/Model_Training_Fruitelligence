@@ -7,18 +7,18 @@ const card = "rounded-2xl border border-border-light bg-white p-5 shadow-sm sm:p
 const button = "focus-ring-custom inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-light bg-white px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-50";
 const input = "min-h-11 w-full rounded-xl border border-border-light bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
 const ROOT = "/api/admin/model-workbench/models";
-type Job = { id: string; revision: number; receivedAt: string | null; status: string };
+type Job = { id: string; revision: number; receivedAt: string | null; status: string; trainingStatus: "not_started" | "in_progress" | "completed" | "failed"; trainingUpdatedAt: string | null };
 class DemoError extends Error { constructor(readonly code: string) { super(code); } }
 export default function WorkbenchModelDemo({ active, onPendingChange }: { active: boolean; onPendingChange?: (value: boolean) => void }) {
   const t = useTranslations("modelWorkbenchDemo"); const format = useFormatter();
   const [jobs, setJobs] = useState<Job[]>([]); const [selected, setSelected] = useState("");
   const [model, setModel] = useState<CandidateState | null>(null); const [metadata, setMetadata] = useState<File | null>(null); const [weights, setWeights] = useState<File | null>(null);
   const [image, setImage] = useState<File | null>(null); const preview = useRef<HTMLImageElement>(null); const [result, setResult] = useState<CandidatePrediction | null>(null);
-  const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [progress, setProgress] = useState(0);
+  const [busy, setBusy] = useState(false); const [statusBusy, setStatusBusy] = useState(""); const [error, setError] = useState(""); const [progress, setProgress] = useState(0);
   const controller = useRef<AbortController | null>(null); const live = useRef(false); const locked = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null); const cameraInput = useRef<HTMLInputElement>(null);
   useEffect(() => { live.current = true; return () => { live.current = false; controller.current?.abort(); }; }, []);
-  useEffect(() => { onPendingChange?.(busy); return () => onPendingChange?.(false); }, [busy, onPendingChange]);
+  useEffect(() => { onPendingChange?.(busy || Boolean(statusBusy)); return () => onPendingChange?.(false); }, [busy, statusBusy, onPendingChange]);
   useEffect(() => { if (!image) return; const url = URL.createObjectURL(image); if (preview.current) preview.current.src = url; return () => URL.revokeObjectURL(url); }, [image]);
   const request = useCallback(async (url: string, init: RequestInit = {}) => {
     let response; try { response = await fetch(url, { ...init, credentials: "same-origin", cache: "no-store" }); } catch (cause) { if (init.signal?.aborted) throw cause; throw new DemoError("CANDIDATE_UNAVAILABLE"); }
@@ -26,23 +26,38 @@ export default function WorkbenchModelDemo({ active, onPendingChange }: { active
   }, []);
   function report(cause: unknown) {
     const code = cause instanceof DemoError ? cause.code : "INVALID_ARTIFACT";
-    setError(t(["UNAUTHENTICATED","ADMIN_FORBIDDEN","AUTH_UNAVAILABLE","FORBIDDEN"].includes(code) ? "sessionError" : code === "CANDIDATE_UNAVAILABLE" ? "offlineError" : code === "NOT_RECEIVED" || code === "NOT_FOUND" ? "receiptError" : code === "MODEL_CHANGED" ? "changedError" : "invalidError"));
+    setError(t(["UNAUTHENTICATED","ADMIN_FORBIDDEN","AUTH_UNAVAILABLE","FORBIDDEN"].includes(code) ? "sessionError" : code === "CANDIDATE_UNAVAILABLE" ? "offlineError" : code === "NOT_RECEIVED" || code === "NOT_FOUND" ? "receiptError" : code === "INVALID_STATE" ? "trainingStateError" : code === "MODEL_CHANGED" ? "changedError" : "invalidError"));
   }
   const refresh = useCallback(async (id: string, signal?: AbortSignal) => {
     const value = await request(`${ROOT}/${id}/model`, { signal }); if (live.current && !signal?.aborted) setModel(value as CandidateState);
   }, [request]);
+  const refreshJobs = useCallback(async (signal?: AbortSignal) => {
+    const value = await request("/api/admin/model-workbench/submissions", { signal });
+    if (!live.current || signal?.aborted) return;
+    const listed = value.jobs as Job[];
+    const received = listed.filter(job => job.status === "received" && job.receivedAt);
+    setJobs(listed); setSelected(previous => received.some(job => job.id === previous) ? previous : received[0]?.id ?? "");
+  }, [request]);
   useEffect(() => {
     if (!active) return;
     const abort = new AbortController();
-    void request("/api/admin/model-workbench/submissions", { signal: abort.signal }).then(value => {
-      if (!live.current || abort.signal.aborted) return;
-      const received = (value.jobs as Job[]).filter(job => job.status === "received" && job.receivedAt);
-      setJobs(received); setSelected(previous => received.some(job => job.id === previous) ? previous : received[0]?.id ?? "");
-    }).catch(cause => { if (!abort.signal.aborted) report(cause); });
-    return () => abort.abort();
+    void refreshJobs(abort.signal).catch(cause => { if (!abort.signal.aborted) report(cause); });
+    const timer = setInterval(() => { void refreshJobs(abort.signal).catch(cause => { if (!abort.signal.aborted) report(cause); }); }, 12_000);
+    return () => { clearInterval(timer); abort.abort(); };
     // Translated errors use the current locale without restarting requests.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, request]);
+  }, [active, refreshJobs]);
+  async function setTraining(id: string, status: Job["trainingStatus"]) {
+    if (busy || statusBusy) return;
+    setStatusBusy(id); setError("");
+    try {
+      await request(`/api/admin/model-workbench/submissions/${id}/training`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }),
+      });
+      await refreshJobs();
+    } catch (cause) { if (live.current) report(cause); }
+    finally { if (live.current) setStatusBusy(""); }
+  }
   useEffect(() => {
     if (!active || !selected) return;
     const abort = new AbortController(); let timer: ReturnType<typeof setTimeout>; let delay = 5000;
@@ -84,19 +99,34 @@ export default function WorkbenchModelDemo({ active, onPendingChange }: { active
   }
   function selectImage(file?: File) { setResult(null); setImage(null); if (!file) return; if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > CANDIDATE_IMAGE_BYTES || file.size < 1) { setError(t("imageError")); return; } setImage(file); setError(""); }
   const ready = model?.model?.submissionId === selected ? model.model : null;
+  const receivedJobs = jobs.filter(job => job.status === "received" && job.receivedAt);
   const percent = (value: number) => format.number(value, { style: "percent", maximumFractionDigits: 1 });
   return <div className="space-y-5" data-testid="workbench-model-demo">
     <section className={`${card} space-y-4`}>
       <h2 className="font-display text-xl font-bold">{t("title")}</h2><p className="text-sm text-foreground-muted">{t("description")}</p>
       <label className="block text-sm font-semibold" htmlFor="candidate-submission">{t("submission")}</label>
-      <select id="candidate-submission" className={input} disabled={busy || !jobs.length} value={selected} onChange={event => { setSelected(event.target.value); setModel(null); setResult(null); setError(""); }}>
-        {!jobs.length && <option value="">{t("noReceived")}</option>}{jobs.map(job => <option key={job.id} value={job.id}>{t("revision", { revision: format.number(job.revision) })} {'\u00b7'} {job.id}</option>)}
+      <select id="candidate-submission" className={input} disabled={busy || !receivedJobs.length} value={selected} onChange={event => { setSelected(event.target.value); setModel(null); setResult(null); setError(""); }}>
+        {!receivedJobs.length && <option value="">{t("noReceived")}</option>}{receivedJobs.map(job => <option key={job.id} value={job.id}>{t("revision", { revision: format.number(job.revision) })} {'\u00b7'} {job.id}</option>)}
       </select>
       {selected && <button className={button} type="button" disabled={busy} onClick={() => void refresh(selected).catch(report)}><RefreshCw className="size-4" aria-hidden="true" />{t("refresh")}</button>}
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">{error}</p>}
       {model && <p className="text-sm" role="status">{t(model.state === "model_ready" ? "ready" : model.state === "model_invalid" ? (ready ? "invalidReplacement" : "invalid") : "awaiting")}</p>}
       {model?.lastError && ready && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900" role="status">{t("invalidReplacement")}</p>}
       {ready && <div className="space-y-2 text-sm"><p>{t("version")} <bdi className="break-all">{ready.modelId}</bdi></p><p>{t("revision", { revision: format.number(ready.revision) })} {'\u00b7'} {t("classCount", { count: format.number(ready.classCount) })}</p><p className="break-words">{ready.classes.map(c => <bdi key={c.id} className="me-3 inline-block">{c.name}</bdi>)}</p></div>}
+    </section>
+    <section className={`${card} space-y-4`} aria-labelledby="candidate-activity">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 id="candidate-activity" className="font-display text-lg font-bold">{t("activityTitle")}</h3><button className={button} type="button" disabled={Boolean(statusBusy)} onClick={() => void refreshJobs().catch(report)}><RefreshCw className="size-4" aria-hidden="true" />{t("activityRefresh")}</button></div>
+      <p className="text-sm text-foreground-muted">{t("activityHelp")}</p>
+      {!jobs.length && <p className="text-sm text-foreground-muted">{t("noSubmissions")}</p>}
+      <ul className="space-y-3">{jobs.map(job => {
+        const canTrack = ["queued", "downloading", "failed", "received"].includes(job.status);
+        return <li key={job.id} className="space-y-2 rounded-xl border border-border-light p-4">
+          <p className="break-all text-sm font-semibold">{t("revision", { revision: format.number(job.revision) })} {'\u00b7'} {job.id}</p>
+          <p className="text-sm">{t(`delivery.${job.status as "uploading" | "queued" | "downloading" | "failed" | "received" | "cancelled" | "expired"}`)} {'\u00b7'} {t(`training.${job.trainingStatus ?? "not_started"}`)}</p>
+          {job.status !== "received" && <p className="text-xs text-foreground-muted">{t("receiptPending")}</p>}
+          {canTrack && <div className="flex flex-wrap gap-2">{job.trainingStatus !== "in_progress" && <button className={button} type="button" disabled={Boolean(statusBusy) || busy} onClick={() => void setTraining(job.id, "in_progress")}>{t("startTraining")}</button>}{job.trainingStatus === "in_progress" && <><button className={button} type="button" disabled={Boolean(statusBusy) || busy} onClick={() => void setTraining(job.id, "completed")}>{t("completeTraining")}</button><button className={button} type="button" disabled={Boolean(statusBusy) || busy} onClick={() => void setTraining(job.id, "failed")}>{t("failTraining")}</button></>}</div>}
+        </li>;
+      })}</ul>
     </section>
     <section className={`${card} space-y-4`}><h3 className="font-display text-lg font-bold">{t("importTitle")}</h3><p className="text-sm text-foreground-muted">{t("importHelp")}</p>
       <label className="block space-y-2 text-sm font-semibold"><span>{t("metadata")}</span><input className={`${input} block`} type="file" accept=".json,application/json" disabled={busy || !selected} onChange={event => setMetadata(event.target.files?.[0] ?? null)} /></label>

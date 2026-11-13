@@ -57,6 +57,13 @@
       "when": 1794518920539,
       "tag": "0007_workbench_staging",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794574789155,
+      "tag": "0008_outgoing_the_renegades",
+      "breakpoints": true
     }
   ]
 }

@@ -15,6 +15,7 @@ async function main() {
   await db.exec(
     readFileSync(new URL("../drizzle/0007_workbench_staging.sql", import.meta.url), "utf8"),
   );
+  await db.exec(readFileSync(new URL("../drizzle/0008_outgoing_the_renegades.sql", import.meta.url), "utf8"));
   const query = async (text: string, values?: unknown[]) => {
     if (text.includes("pg_advisory_xact_lock")) return { rows: [] };
     if (text.includes("pg_database_size"))
@@ -66,6 +67,10 @@ async function main() {
     imgId = manifest.varieties[0].images[0].id;
   assert.equal(created.job.status, "uploading");
   checks++;
+  assert.equal(created.job.trainingStatus, "not_started");
+  checks++;
+  await rejects("INVALID_STATE", () => svc.setTrainingStatus("owner", id, "in_progress"));
+  await rejects("NOT_FOUND", () => svc.setTrainingStatus("other", id, "in_progress"));
   assert.equal(created.job.estimatedReadyAt, null);
   checks++;
   assert.equal((await svc.create("owner", manifest)).job.id, id);
@@ -103,6 +108,13 @@ async function main() {
   assert.equal(repeatedFinalize.job.estimatedReadyAt, queued.job.estimatedReadyAt);
   assert.equal((await svc.status("owner", id)).job.status, "queued");
   checks++;
+  const trainingStarted = await svc.setTrainingStatus("owner", id, "in_progress");
+  assert.equal(trainingStarted.job.trainingStatus, "in_progress");
+  assert.equal(trainingStarted.job.status, "queued");
+  assert.equal((await svc.list("owner")).jobs.find(job => job.id === id)?.trainingStatus, "in_progress");
+  await rejects("INVALID_STATE", () => svc.setTrainingStatus("owner", id, "failed").then(() => svc.setTrainingStatus("owner", id, "completed")));
+  assert.equal((await svc.setTrainingStatus("owner", id, "in_progress")).job.trainingStatus, "in_progress");
+  checks++;
   const claim = await svc.claim("connector");
   assert.ok(claim);
   assert.equal(await svc.claim("second"), null);
@@ -127,6 +139,8 @@ async function main() {
     claim!.manifestSha256,
   );
   assert.equal(receipt.job.status, "received");
+  assert.equal(receipt.job.trainingStatus, "in_progress");
+  assert.equal((await svc.setTrainingStatus("owner", id, "completed")).job.trainingStatus, "completed");
   assert.equal(receipt.job.estimatedReadyAt, queued.job.estimatedReadyAt);
   checks++;
   assert.equal(
