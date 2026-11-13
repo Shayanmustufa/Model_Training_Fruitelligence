@@ -208,7 +208,7 @@ encryption. Retraining and candidate inference remain later phases.
 ## Stage workbench originals in Neon with an outbound leased connector
 
 **Date:** 2026-11-13
-**Status:** Accepted (workbench Phase 2)
+**Status:** Accepted (workbench Phase 2; timer start point superseded by "Start readiness estimate when submission is queued")
 **Files:** frontend/src/lib/model-workbench/service.ts, frontend/drizzle/0007_workbench_staging.sql, backend/model_workbench/connector.py
 
 In the context of the user's request to use Neon's existing 1 GiB allowance,
@@ -218,9 +218,24 @@ temporary 1 MiB Postgres bytea chunks with atomic payload reservations, a
 extra HTTP/SQL operations and the need to monitor project-wide storage separately.
 The connector uses a hashed-token website API and renewable leases rather than
 direct SQL credentials or inbound tunnels, to preserve exact originals and safe
-retry/receipt behavior. The 45-minute estimate starts at verified receipt;
-training and candidate inference remain separate work. This extends the local
-draft decision without changing its storage or existing public classifiers.
+retry/receipt behavior. The original verified-receipt timer policy is superseded
+by the decision below; training and candidate inference remain separate work.
+This extends the local draft decision without changing its storage or existing
+public classifiers.
+
+## Start readiness estimate when submission is queued
+
+**Date:** 2026-11-13
+**Status:** Accepted
+**Files:** frontend/src/lib/model-workbench/service.ts, frontend/src/components/admin/WorkbenchTransfer.tsx
+
+In the context of showing a readiness timer for each submitted dataset revision,
+facing variable connector availability and externally run training, we decided
+for a server-issued 45-minute estimate beginning when the fully verified upload
+is finalized into Neon, and to retain that deadline across local receipt, to
+show a consistent per-revision countdown after refresh, accepting that the
+estimate can expire before training or validation completes because it is not a
+guarantee of model readiness.
 
 ## Prepare reviewed original groups before generating training views
 

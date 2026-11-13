@@ -62,7 +62,9 @@ portal or real external training handoff. Stop after the Phase 3 commit for revi
 Retrain now freezes the current revision and uploads original image bytes in
 1 MiB chunks to four dedicated Neon staging tables. The portal supports upload
 pause/resume, capacity reporting, retained job status, confirmed cancellation,
-and an estimated 45-minute countdown beginning only after verified local receipt.
+and an estimated 45-minute countdown beginning when the verified upload is queued
+in Neon. The countdown continues during connector delay; it does not confirm that
+external training or model validation has completed.
 All new interface text is translated into English, Urdu, and Arabic.
 
 The outbound Python connector downloads through authenticated website endpoints,
@@ -313,16 +315,18 @@ consented activity collection and its separate retention policy.
    manifest revision. Promote the complete directory atomically and acknowledge
    receipt idempotently. Connector restarts must not duplicate jobs or erase
    verified files. Cleanup never races a valid active lease.
-7. Start the **45-minute estimate after the local server acknowledges verified
-   receipt**, not when Neon receives the upload or while the PC is offline.
-   Persist `receivedAt` and `estimatedReadyAt` in Neon and calculate remaining
-   time from server-issued timestamps after refresh/tab suspension. This is an
-   estimate for an external handoff, not proof that training has started.
+7. Start the **45-minute estimate when the complete upload is finalized and queued
+   in Neon**. Persist `estimatedReadyAt` then; record `receivedAt` separately when
+   the local server acknowledges verified receipt, without restarting the timer.
+   Calculate remaining time from server-issued timestamps after refresh/tab
+   suspension. This is an estimate for an external handoff, not proof that training
+   has started.
 8. Show Draft → Uploading to Neon → Queued / waiting for server → Downloading →
    Received / awaiting external training → Awaiting model → Model ready, plus
    explicit retryable failures, cancelled and expired states. At zero show
-   “Estimated time elapsed; awaiting model.” Never infer completion from the
-   countdown. A valid early returned model can become ready in Phase 3.
+   “Estimated time reached; training and model validation may still be pending.”
+   Never infer completion from the countdown. A valid early returned model can
+   become ready in Phase 3.
 9. Preserve enabled-admin membership checks, same-origin mutations, ownership,
    uncached private responses, audit metadata and scoped runtime permissions.
    The connector may finish a previously authorized submission without an

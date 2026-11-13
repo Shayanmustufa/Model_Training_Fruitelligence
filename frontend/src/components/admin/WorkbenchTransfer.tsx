@@ -102,7 +102,8 @@ export default function WorkbenchTransfer({ draft, active = true, disabled = fal
     const timer = setInterval(() => { void refresh(controller.signal); }, 12_000);
     return () => { clearInterval(timer); controller.abort(); };
   }, [active, refresh]);
-  const hasEstimate = jobs.some(job => job.status === "received" && job.receivedAt && job.estimatedReadyAt);
+  const timedStatuses = ["queued", "downloading", "failed", "received"];
+  const hasEstimate = jobs.some(job => timedStatuses.includes(job.status) && job.estimatedReadyAt);
   useEffect(() => {
     if (!active || !hasEstimate) return;
     const immediate = setTimeout(() => setNow(Date.now()), 0);
@@ -177,9 +178,10 @@ export default function WorkbenchTransfer({ draft, active = true, disabled = fal
     });
   }
   function remaining(job: Job) {
-    if (job.status !== "received" || !job.receivedAt || !job.estimatedReadyAt) return null;
-    const duration = (Date.parse(job.estimatedReadyAt) - Date.parse(job.receivedAt)) / 1000;
-    const seconds = Math.max(0, Math.min(duration, Math.ceil((Date.parse(job.estimatedReadyAt) - (now + offset.current)) / 1000)));
+    if (!timedStatuses.includes(job.status) || !job.estimatedReadyAt) return null;
+    const deadline = Date.parse(job.estimatedReadyAt);
+    if (!Number.isFinite(deadline)) return null;
+    const seconds = Math.max(0, Math.ceil((deadline - (now + offset.current)) / 1000));
     if (!seconds) return t("elapsed");
     return t("countdown", { minutes: format.number(Math.floor(seconds / 60), { minimumIntegerDigits: 2 }), seconds: format.number(seconds % 60, { minimumIntegerDigits: 2 }) });
   }
@@ -203,6 +205,7 @@ export default function WorkbenchTransfer({ draft, active = true, disabled = fal
     {jobs.length === 0 && <p className="text-sm text-foreground-muted">{t(pollError ? "jobsUnavailable" : "noJobs")}</p>}
     <ul className="space-y-3">{jobs.map(job => {
       const estimate = remaining(job);
+      const estimateDate = estimate && job.estimatedReadyAt ? date(job.estimatedReadyAt) : null;
       const canResume = snapshots.current.has(job.id) || (valid && job.draftId === draft.id && job.revision === draft.revision);
       const cancellable = ["uploading", "queued", "downloading", "received", "failed"].includes(job.status) && !job.payloadPurgedAt;
       return <li key={job.id} className="space-y-2 rounded-xl border border-border-light p-4">
@@ -210,7 +213,8 @@ export default function WorkbenchTransfer({ draft, active = true, disabled = fal
         <p className="text-sm text-primary">{t(`status.${statusKeys[job.status] ?? "unknown"}`)}</p>
         <p className="text-xs text-foreground-muted">{t("jobSize", { size: size(job.expectedBytes), count: format.number(job.imageCount), date: date(job.createdAt) })}</p>
         {!job.receivedAt && !["expired", "cancelled"].includes(job.status) && <p className="text-xs text-foreground-muted">{t("expires", { date: date(job.expiresAt) })}</p>}
-        {estimate && <p className="text-sm font-semibold" role="timer" aria-live="off">{estimate}</p>}
+        {estimateDate && <p className="text-sm font-semibold">{t("estimatedReadyAt", { date: estimateDate })}</p>}
+        {estimate && <p className="text-sm" role="timer" aria-live="off">{estimate}</p>}
         {job.receivedAt && <p className="text-xs text-foreground-muted">{t("receipt", { date: date(job.receivedAt) })}</p>}
         {job.payloadPurgedAt && <p className="text-xs text-foreground-muted">{t("purged")}</p>}
         <div className="flex flex-wrap gap-2">{job.status === "uploading" && <button type="button" className={button} disabled={busy || disabled || !canResume} onClick={() => void submit(job)}>{t("resume")}</button>}{cancellable && <button type="button" className={button} disabled={busy} onClick={() => void cancel(job)}>{t("cancel")}</button>}</div>

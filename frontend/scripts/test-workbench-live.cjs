@@ -105,7 +105,10 @@ async function main() {
     const uploaded = await ok(await request(base));
     assert.equal(uploaded.job.uploadedBytes, originals.reduce((sum, bytes) => sum + bytes.length, 0)); checks++;
     const finalized = await ok(await request(base + '/finalize', { method: 'POST', json: {} }));
-    assert.equal(finalized.job.status, 'queued'); assert.equal(finalized.job.receivedAt, null); checks++;
+    assert.equal(finalized.job.status, 'queued'); assert.equal(finalized.job.receivedAt, null);
+    const estimatedReadyAt = Date.parse(finalized.job.estimatedReadyAt);
+    assert.ok(Number.isFinite(estimatedReadyAt));
+    assert.ok(Math.abs(estimatedReadyAt - Date.parse(finalized.serverNow) - 45 * 60 * 1000) < 5000); checks++;
     const fresh = await ok(await request(apiRoot));
     assert.ok(fresh.jobs.some(job => job.id === jobId && job.status === 'queued')); checks++;
     assert.equal((await request(workerRoot + '/claim', { method: 'POST', json: {} })).status, 401); checks++;
@@ -119,7 +122,8 @@ async function main() {
     await connector(config.token);
     const received = await ok(await request(base));
     assert.equal(received.job.status, 'received');
-    assert.equal(Date.parse(received.job.estimatedReadyAt) - Date.parse(received.job.receivedAt), 45 * 60 * 1000); checks++;
+    assert.equal(received.job.estimatedReadyAt, finalized.job.estimatedReadyAt);
+    assert.ok(received.job.receivedAt); checks++;
     const ready = path.join(output, 'ready', jobId);
     for (let index = 0; index < originals.length; index++) {
       const variety = manifest.varieties[index];

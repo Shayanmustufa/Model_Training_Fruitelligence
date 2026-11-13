@@ -43,7 +43,9 @@ In `/admin`, open Model workbench, add named varieties and images, then press
 Retrain. Every variety needs at least one photograph. Upload can be paused and
 resumed against the same saved draft revision. Keep the website reachable until
 upload completes. A queued submission can be downloaded after the browser closes.
-If the connector is offline, the job remains queued with no countdown.
+When the full upload is verified and queued in Neon, its revision starts a
+45-minute estimated-readiness countdown. The countdown continues if the connector
+is offline; it is an estimate, not confirmation that external training has run.
 
 ## Connector configuration and local files
 
@@ -83,9 +85,11 @@ monitor provider storage and transfer usage as well. A deletion may not immediat
 lower provider-reported usage. Server validation checks hashes, byte lengths,
 formats, dimensions, and full image decoding before the dataset can be claimed.
 
-The server records verified receipt and an estimated-ready timestamp 45 minutes
-later. The UI uses those timestamps across refresh and corrects browser clock
-skew. Elapsing the estimate does not assert successful training or model readiness.
+The server records an estimated-ready timestamp 45 minutes after the complete
+submission is queued. A later verified connector receipt records the download but
+does not restart that timer. The UI uses server-issued timestamps across refresh
+and corrects browser clock skew. Elapsing the estimate does not assert successful
+training or model readiness; training and candidate validation remain separate.
 
 Unreceived uploads expire after seven days. A five-minute renewable lease protects
 an active download from cleanup. Received payloads become eligible for deletion

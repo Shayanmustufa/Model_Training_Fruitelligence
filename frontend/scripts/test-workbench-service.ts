@@ -66,6 +66,8 @@ async function main() {
     imgId = manifest.varieties[0].images[0].id;
   assert.equal(created.job.status, "uploading");
   checks++;
+  assert.equal(created.job.estimatedReadyAt, null);
+  checks++;
   assert.equal((await svc.create("owner", manifest)).job.id, id);
   checks++;
   assert.equal(created.job.manifestSha256, manifestSha256(manifest));
@@ -88,8 +90,17 @@ async function main() {
     svc.putChunk("owner", id, imgId, 0, Buffer.alloc(image.length)),
   );
   await svc.validateImage("owner", id, imgId);
-  await svc.finalize("owner", id);
-  await svc.finalize("owner", id);
+  const finalizeStartedAt = Date.now();
+  const queued = await svc.finalize("owner", id);
+  const finalizeFinishedAt = Date.now();
+  assert.equal(queued.job.status, "queued");
+  assert.ok(queued.job.estimatedReadyAt);
+  const estimatedReadyAt = Date.parse(queued.job.estimatedReadyAt!);
+  assert.ok(estimatedReadyAt >= finalizeStartedAt + 45 * 60 * 1000 - 5000);
+  assert.ok(estimatedReadyAt <= finalizeFinishedAt + 45 * 60 * 1000 + 5000);
+  checks++;
+  const repeatedFinalize = await svc.finalize("owner", id);
+  assert.equal(repeatedFinalize.job.estimatedReadyAt, queued.job.estimatedReadyAt);
   assert.equal((await svc.status("owner", id)).job.status, "queued");
   checks++;
   const claim = await svc.claim("connector");
@@ -116,11 +127,7 @@ async function main() {
     claim!.manifestSha256,
   );
   assert.equal(receipt.job.status, "received");
-  assert.equal(
-    new Date(receipt.job.estimatedReadyAt!).getTime() -
-      new Date(receipt.job.receivedAt!).getTime(),
-    45 * 60 * 1000,
-  );
+  assert.equal(receipt.job.estimatedReadyAt, queued.job.estimatedReadyAt);
   checks++;
   assert.equal(
     (await svc.receipt("connector", id, claim!.leaseId, claim!.manifestSha256))

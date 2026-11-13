@@ -377,7 +377,7 @@ export function createWorkbenchService(
         )
           failure("UPLOAD_INCOMPLETE");
         const updated = await c.query<Row>(
-          "UPDATE workbench_submissions SET status='queued' WHERE id=$1 RETURNING *",
+          "UPDATE workbench_submissions SET status='queued',estimated_ready_at=now()+interval '45 minutes' WHERE id=$1 RETURNING *",
           [id],
         );
         await audit(c, owner, id, "finalize");
@@ -478,7 +478,7 @@ export function createWorkbenchService(
           [id],
         );
         const r = await c.query<Row>(
-          "UPDATE workbench_submissions SET status='received',received_at=now(),estimated_ready_at=now()+interval '45 minutes' WHERE id=$1 RETURNING *",
+          "UPDATE workbench_submissions SET status='received',received_at=now() WHERE id=$1 RETURNING *",
           [id],
         );
         await audit(c, job.owner_id, id, "receipt");
