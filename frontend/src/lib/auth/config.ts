@@ -40,7 +40,7 @@ export function createAuth(configuration: AuthConfiguration) {
   });
   const unauthorized = () => new APIError("UNAUTHORIZED", { code: "INVALID_USERNAME_OR_PASSWORD", message: "INVALID_USERNAME_OR_PASSWORD" });
   const auth = betterAuth({
-    appName: "Agrovisoon FYP", baseURL: origin, basePath: "/api/auth", secret,
+    appName: "Fruitelligence FYP", baseURL: origin, basePath: "/api/auth", secret,
     trustedOrigins: authOrigins(origin, process.env.BETTER_AUTH_ADDITIONAL_ORIGINS),
     logger: { disabled: true },
     database: drizzleAdapter(transactionalDb, { provider: "pg", schema: authSchema, transaction: true }),

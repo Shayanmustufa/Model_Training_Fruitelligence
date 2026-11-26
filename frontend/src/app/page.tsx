@@ -5,7 +5,7 @@ import VarietiesGallery from "@/components/sections/VarietiesGallery";
 import EconomicImpact from "@/components/sections/EconomicImpact";
 import HealthUses from "@/components/sections/HealthUses";
 import AboutUs from "@/components/sections/AboutUs";
-import AIClassifierDemo from "@/components/sections/AIClassifierDemo";
+import ClassifierSwitcher from "@/components/sections/ClassifierSwitcher";
 import DatasetVideo from "@/components/sections/DatasetVideo";
 import MarketplaceDemoGate from "@/components/sections/MarketplaceDemoGate";
 import TreeDigitization from "@/components/sections/TreeDigitization";
@@ -26,7 +26,7 @@ export default async function Home() {
         <Hero />
 
         {/* AI Classifier Scanner Demo */}
-        <AIClassifierDemo />
+        <ClassifierSwitcher />
 
         {/* Dataset Collection Video */}
         <DatasetVideo />

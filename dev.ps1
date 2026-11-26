@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-Starts frontend-local and the existing backend in hidden, tracked process trees.
+Starts the FYP frontend and backend in hidden, tracked process trees.
 .EXAMPLE
 .\dev.ps1
 .EXAMPLE
-.\dev.ps1 -Frontend frontend -FrontendPort 3100 -BackendPort 8100
+.\dev.ps1 -FrontendPort 3100 -BackendPort 8100
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('frontend-local', 'frontend')][string]$Frontend = 'frontend-local',
+    [ValidateSet('frontend')][string]$Frontend = 'frontend',
     [ValidateRange(1024, 65535)][int]$FrontendPort = 3000,
     [ValidateRange(1024, 65535)][int]$BackendPort = 8000
 )

@@ -33,9 +33,11 @@ user_profile.json
 __pycache__/
 *.pyc
 
-# Model checkpoints: deploy MobileViT from Git; exclude other training weights
+# Model checkpoints: keep the deployed date model and fruit OOD gate in Git;
+# exclude other training weights.
 *.pth
 !backend/Classifier/mobilevit_fold4_stage2_best.pth
+!backend/FruitModels/ood_gate_best.pth
 
 # Local model references and experiments; excluded from deployment source
 research/models/

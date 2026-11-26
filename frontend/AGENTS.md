@@ -13,9 +13,9 @@ saved per-user progress; see `docs/basic-accounts-plan.md` and
 
 This is the academic FYP frontend. Its implementation plan is
 `../docs/fyp/plans/mom_1_1_frontend_plan.md`; project documents are catalogued in
-`../docs/INDEX.md`. Keep this application independent of `frontend-local`.
-Both frontends use the shared `../backend` inference service through the
-server-only `CLASSIFY_API_URL` setting.
+`../docs/INDEX.md`. The pitching application is in the sibling
+`../../Fruitelligence pitching/` project. This FYP frontend uses its own
+`../backend` inference service through the server-only `CLASSIFY_API_URL` setting.
 
 From the workspace root, start this app and the backend with
 `.\dev.ps1 -Frontend frontend`. Run application commands from this directory.

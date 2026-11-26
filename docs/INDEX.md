@@ -1,26 +1,25 @@
-# Agrovisoon directory guide
+# Fruitelligence FYP directory guide
 
 ## Active applications
 
 | Folder | Purpose | Repository/runtime |
 | --- | --- | --- |
 | [frontend](../frontend) | Academic final-year-project application | Parent Git repository; independent Next.js dependencies and environment. |
-| [frontend-local](../frontend-local) | Startup pitches, expos, and event demonstrations | Separate Git repository; authoritative guides remain inside it. |
-| [backend](../backend) | Shared FastAPI inference service and active models | Both frontends connect through server-only `CLASSIFY_API_URL`. |
+| [Fruitelligence pitching](../../Fruitelligence%20pitching) | Pitching frontend and its own complete backend | Separate Git repository; authoritative guides remain inside it. |
+| [backend](../backend) | FYP FastAPI inference service and active date and fruit models | The FYP frontend connects through server-only `CLASSIFY_API_URL`. |
+| [Fruitelligence Date exhibition plan](../../Fruitelligence%20Date%20exhibition%20plan) | Dates-only exhibition website and backend | Separate local project based on the FYP UI. |
 | [research](../research) | Model references, experiments, and scientific visualizations | Not part of either frontend build. |
 | [archive](../archive/ARCHIVE.md) | Earlier code, launch scripts, UI experiments, and automation | Preserved historical work. |
 
 From the workspace root:
 
 ```powershell
-.\dev.ps1                       # Pitching frontend + shared backend
-.\dev.ps1 -Frontend frontend    # FYP frontend + shared backend
+.\dev.ps1                       # FYP frontend + backend
 .\stop-dev.ps1                  # Stop managed process trees
 ```
 
-The selected frontend uses port 3000 and the backend uses port 8000 by default.
-Use `-FrontendPort` and `-BackendPort` for alternatives. The launcher manages one
-selected frontend at a time; stop it before switching. Existing environment
+The frontend uses port 3000 and the backend uses port 8000 by default.
+Use `-FrontendPort` and `-BackendPort` for alternatives. Existing environment
 files are retained. Manual frontend startup remains `npm run dev` inside either
 application. See [AGENTS.md](../AGENTS.md) for backend and environment details.
 
@@ -37,7 +36,7 @@ application. See [AGENTS.md](../AGENTS.md) for backend and environment details.
 | archive | Historical notes, superseded proposals, and inventory snapshots. |
 
 The [FYP phase plan](fyp/plans/mom_1_1_frontend_plan.md) and the pitching app's
-[local implementation plan](../frontend-local/docs/nic_hyderabad_implementation_plan.md)
+[local implementation plan](../../Fruitelligence%20pitching/docs/nic_hyderabad_implementation_plan.md)
 remain the respective implementation guides. Their plans are not executed by
 this cleanup. The [architecture report](technical/architecture/ARCHITECTURE.md)
 is a labelled historical snapshot; current code and agent guidance take precedence.

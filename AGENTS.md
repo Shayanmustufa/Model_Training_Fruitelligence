@@ -1,4 +1,4 @@
-# Agrovisoon – Repository Agent Guide
+# Fruitelligence FYP – Repository Agent Guide
 
 > Source of truth for all coding agents working in this repo.
 > Keep this file up-to-date when ports, env vars, or start commands change.
@@ -8,14 +8,13 @@
 ## Project Layout
 
 ```text
-Agrovisoon/
+Fruitelligence FYP/
 ├── frontend/          # Academic FYP frontend (Next.js 16 / React 19)
-├── frontend-local/    # Startup, expo, and pitching frontend; independent Git repo
-├── backend/           # Shared FastAPI API, active classifier/gate/fruit models
+├── backend/           # FYP FastAPI API, active date/gate/fruit models
 ├── docs/              # Categorized documents; start with docs/INDEX.md
 ├── research/          # Reference models and visualization generators/outputs
 ├── archive/           # Preserved prototypes, launchers, UI experiments, automation
-├── dev.ps1            # Launch selected frontend and shared backend, hidden/tracked
+├── dev.ps1            # Launch FYP frontend and backend, hidden/tracked
 ├── stop-dev.ps1       # Stop only process trees managed by dev.ps1
 └── DECISIONS.md       # Structural decision log
 ```
@@ -25,7 +24,7 @@ Agrovisoon/
 ## Agent Rules
 
 - **Directory guide**: [docs/INDEX.md](docs/INDEX.md). Keep application-specific code, scripts, and runtime assets inside their application. Archived launchers are historical only.
-- **Independent pitching repository**: Preserve `frontend-local/.git` and its parent ignore rule. Its local documents remain authoritative; central reference copies carry source/checksum metadata.
+- **Sibling projects**: The pitching frontend and its backend are in `../Fruitelligence pitching/`. The dates-only exhibition project is in `../Fruitelligence Date exhibition plan/`.
 - **Stack**: Next.js 16, React 19, Tailwind CSS v4, Framer Motion, Lucide. Frontend lives in `/frontend`.
 - **Source of truth**: `docs/fyp/plans/mom_1_1_frontend_plan.md`. Work **one phase at a time**, in order.
 - After each phase: run `npm run build` inside `/frontend`, fix errors, then commit
@@ -41,14 +40,14 @@ Agrovisoon/
 ### Quick start (recommended)
 
 ```powershell
-# From repo root — starts frontend-local on 3000 and the backend on 8000
+# From repo root — starts the FYP frontend on 3000 and backend on 8000
 .\dev.ps1
 
 # If PowerShell ExecutionPolicy blocks it:
 powershell -ExecutionPolicy Bypass -File .\dev.ps1
 
-# Select the original frontend instead
-.\dev.ps1 -Frontend frontend
+# Select custom ports when needed
+.\dev.ps1 -FrontendPort 3100 -BackendPort 8100
 ```
 
 ### Stop both servers
@@ -57,10 +56,8 @@ powershell -ExecutionPolicy Bypass -File .\dev.ps1
 .\stop-dev.ps1
 ```
 
-The launcher defaults to the startup and pitching application in `frontend-local/`. Its approved
-implementation plan is `frontend-local/docs/nic_hyderabad_implementation_plan.md`.
-The academic FYP application in `frontend/` remains available through `-Frontend frontend` and its
-manual commands below remain valid.
+The launcher starts the academic FYP application in `frontend/` and this project's backend.
+The pitching application's approved implementation plan stays in its sibling project.
 
 Services run in hidden background processes. Logs and process ownership records
 live in the git-ignored `.dev-runtime/` directory. Startup waits for readiness;

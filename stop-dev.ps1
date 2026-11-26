@@ -23,7 +23,7 @@ try {
         if (-not $record) { continue }
         $expectedDir = if ($record.name -eq 'backend' -and $record.variant -eq 'backend') {
             Join-Path $root 'backend\api_server'
-        } elseif ($record.name -eq 'frontend' -and $record.variant -in @('frontend-local', 'frontend')) {
+        } elseif ($record.name -eq 'frontend' -and $record.variant -eq 'frontend') {
             Join-Path $root $record.variant
         } else { $null }
         if (-not $expectedDir -or $record.directory -ne $expectedDir) {

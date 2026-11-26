@@ -1,5 +1,5 @@
 """
-Agrovisoon — Multi-Classifier API
+Fruitelligence FYP — Multi-Classifier API
 FastAPI inference server supporting:
   • Date Variety Classifier  — MobileViT-S Fold 4 Stage 2   (POST /classify)
   • Fruit Classifier         — EfficientNet-B0 gate + EfficientNetV2-B0 quality     (POST /classify/fruits)
@@ -459,7 +459,7 @@ async def lifespan(app: FastAPI):
 # ---------------------------------------------------------------------------
 
 app = FastAPI(
-    title="Agrovisoon Date Variety Classifier",
+    title="Fruitelligence FYP Classifier",
     description="MobileViT-S Fold 4 Stage 2 — 8-class date variety classification",
     version="1.0.0",
     lifespan=lifespan,

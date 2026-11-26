@@ -1,8 +1,23 @@
 # Infrastructure and API map
 
-Generated with Archify from the current local runtime source on 2026-11-08.
+The overview and workbench maps were generated with Archify from parent
+repository commit `1f1da9b` on 2026-11-21. They predate the 2026-11-26
+split into separate FYP, pitching, and date exhibition projects. The November 8
+maps below remain historical detail for the earlier runtime snapshot.
 
-## Interactive maps
+## November 21 diagrams
+
+| Map | Contents |
+| --- | --- |
+| [Current application architecture](../../../.archify/architecture-current-20261121/overview/overview.html) | FYP accounts, scans and admin portal; Neon; shared public FastAPI; independent pitching app; separate candidate receiver. |
+| [Latest model workbench flow](../../../.archify/architecture-current-20261121/workbench/workbench.html) | Dataset staging and connector receipt, reviewed local preparation, candidate publication, and cross-device delivery/training status. |
+
+The workbench map shows the implemented per-submission candidate activation.
+One globally active classifier is proposed in the shared Model demo plan, not
+implemented. The 45-minute readiness deadline is an estimate, not a training
+completion signal. Candidate training runs externally.
+
+## Historical interactive maps (2026-11-08)
 
 | Map | Contents |
 | --- | --- |
@@ -13,7 +28,9 @@ Generated with Archify from the current local runtime source on 2026-11-08.
 
 Each HTML file is standalone and includes source references, themes, motion, and
 export controls. Use its zoom and focus controls to explore individual routes.
-These are source-backed runtime maps, not a live infrastructure monitor.
+The historical maps describe their November 8 source snapshot and should not be
+used as a current account, database, or workbench inventory. These are
+source-backed runtime maps, not a live infrastructure monitor.
 
 ## Local runtime and configured hosting
 

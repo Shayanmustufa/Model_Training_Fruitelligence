@@ -309,3 +309,17 @@ submission while keeping delivery status and model import authorization separate
 This avoids inferring training from the 45-minute estimate, accepting that an
 operator must update the status until the external trainer reports it directly.
 
+## Separate FYP, pitching, and date exhibition projects
+
+**Date:** 2026-11-26
+**Status:** Accepted
+**Files:** AGENTS.md, docs/INDEX.md, frontend/src/components/sections/ClassifierSwitcher.tsx
+
+In the context of three Fruitelligence directions with different interfaces and
+model scope, facing one repository that hosted both frontends and a shared API,
+we decided to keep this repository as the FYP project with its original UI and
+complete date and fruit backend, move the independent pitching frontend to a
+sibling project with its own backend copy, and create a dates-only exhibition
+copy. This makes the projects independently editable, accepting duplicated
+model artifacts and the need to update each backend separately.
+

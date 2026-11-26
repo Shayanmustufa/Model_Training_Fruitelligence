@@ -1,7 +1,11 @@
 # Database schema diagrams
 
-Created with Archify on 2026-11-08 from the committed Phase 7 schema at
+These are historical Phase 7 diagrams created with Archify on 2026-11-08 from
+the committed schema at
 `0e31e236c5aca8799c048a77ff50d28f7f0ea1fa`.
+They predate the workbench staging tables and the separate training status
+fields added in migration `0008`. For the current service relationships, see
+the [latest model workbench flow](../../.archify/architecture-current-20261121/workbench/workbench.html).
 
 | Interactive diagram | Contents |
 | --- | --- |
@@ -16,9 +20,10 @@ explained in the diagram's constraints cards. Relationship labels give deletion
 behavior; the composite scan/session relationship is labelled `same owner` and
 documented with its complete two-column FK.
 
-These diagrams describe physical tables, not an active application flow. The schema
-has been applied to Neon development. Production migration and application login,
-MFA screens, collection, retention, and dashboard integration remain later phases.
+These diagrams describe the Phase 7 physical tables, not the current active
+application flow. That schema was applied to Neon development at the time.
+Subsequent account, collection, admin, and workbench phases added runtime
+behavior and workbench staging tables. Production migration remains separate.
 The generated Auth timestamp types remain distinct from application `timestamptz`
 columns. No stored values, credentials, or health answers are included.
 
