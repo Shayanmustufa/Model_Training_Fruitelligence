@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2cbde1d6-952e-42ec-8d53-838da9925d73",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-current-20261121\\overview\\candidate.json",
+  "output": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-current-20261121\\overview\\overview.html",
+  "specification": {
+    "sha256": "c562e0b59ef2cf1fab1ba107cefdf2ec713c3326130cca8f6e90bf2c6c51b9f1",
+    "bytes": 3022
+  },
+  "artifact": {
+    "sha256": "c31512d8ab5b5f2af6b3c2c2be42298bef26a926f40b6e8b1c2c38d6df2c63bf",
+    "bytes": 838469
+  }
+}

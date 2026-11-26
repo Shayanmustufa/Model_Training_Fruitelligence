@@ -1,0 +1,204 @@
+{
+  "snapshot_revision": "d12d0b3d692164aebeb1b081aa8f2d03e7006c74",
+  "original_repositories": [
+    {
+      "label": "FYP and backend",
+      "origin": "https://github.com/decryptedsoul/FYP_Portfolio.git",
+      "original_head": "5fa6da3c076ba77c70c694903323ac7702ac3589",
+      "dirty": true
+    },
+    {
+      "label": "Pitching",
+      "origin": "https://github.com/decryptedsoul/demonstration-only.git",
+      "original_head": "0ac5f1b150dd79ab31ac98ca35966f0711167ce2",
+      "dirty": true
+    }
+  ],
+  "source_files": [
+    {
+      "path": "backend/api_server/main.py",
+      "sha256": "ecf13f04005cc27428151294c3f6da35bd799e44c61e0f18c3fd553e464cfb31"
+    },
+    {
+      "path": "backend/api_server/profile_store.py",
+      "sha256": "5b3bb78a9a4f3cffc5816301602961a1173e1de3e7f64c7acafb26bd5dd89072"
+    },
+    {
+      "path": "backend/api_server/render.yaml",
+      "sha256": "2efc051003baecf25486f3956cc34607935dc20ca4c7a12effa96865f48b743a"
+    },
+    {
+      "path": "backend/api_server/requirements.txt",
+      "sha256": "c505c1a605ab5139734860ac9990c4b2b4141bcf8e61dbb0e7f35d10e836a0fb"
+    },
+    {
+      "path": "dev.ps1",
+      "sha256": "ed987a8b2efa2bd32ef5cc7a0676a24c85dfdb1c94633f590db5b2b9c400f4e8"
+    },
+    {
+      "path": "stop-dev.ps1",
+      "sha256": "db299d0f5bb35f8cf39b37a0313cb2d445835ebfa188b5c5b618618b13e35976"
+    },
+    {
+      "path": "frontend/package.json",
+      "sha256": "9bd538e7f0737000c5f41567c5447666f776453ea17ded50c598d3de02b248c5"
+    },
+    {
+      "path": "frontend/src/app/page.tsx",
+      "sha256": "4ef8f1c89f807fc4e2202b5426b374bfb6b5d2eedaac323768365cab0d76996e"
+    },
+    {
+      "path": "frontend/src/app/layout.tsx",
+      "sha256": "886d047a00093c7d11e735aaccd051ba0e9e70007ad28418c2d582a93d6baf9e"
+    },
+    {
+      "path": "frontend/src/components/sections/AIClassifierDemo.tsx",
+      "sha256": "5769da8b2a3d2a677525f99b57e675ce3407f363244bb5661fbd9fb4ecee83b8"
+    },
+    {
+      "path": "frontend/src/components/sections/HealthProfileModal.tsx",
+      "sha256": "7b78d493d9040df381880de8904c7b8bde15d20bdd6621135ac5362facdeb451"
+    },
+    {
+      "path": "frontend/src/components/sections/LiveDemoPanel.tsx",
+      "sha256": "af5de378d7ac6c76cd08607210c307dff4b020bb93b02e7bac9dcc14f9cc283f"
+    },
+    {
+      "path": "frontend/src/hooks/useDateDetector.ts",
+      "sha256": "0705f2f3457cd38ae72cf9cb57c92955654965e9fbdd82b607abec3d990867cd"
+    },
+    {
+      "path": "frontend/src/lib/liveClassification.ts",
+      "sha256": "8231e7238b25b76e7a50ae449866b08db79e2e3ff1e1621aaac2ab1844024625"
+    },
+    {
+      "path": "frontend/src/lib/resizeForInference.ts",
+      "sha256": "3ff7d29f7351a390f20ae684a9fef275ac118af47b810281ccb0957fcc379cd0"
+    },
+    {
+      "path": "frontend/src/components/motion/useServerKeepAlive.ts",
+      "sha256": "f38547f6d8e974145e7f33d9798be2e9fdf06920035b0642b3eb1c2c7e20068b"
+    },
+    {
+      "path": "frontend/src/app/api/classify/route.ts",
+      "sha256": "499676946d1389d04285e85a8e95fdee57b96d666318e0fa00f7b2e1911d3b82"
+    },
+    {
+      "path": "frontend/src/app/api/keepalive/route.ts",
+      "sha256": "02a69c54897128a4eb566f7366416a0e036273059f9bf5c5318f2d51183a67ab"
+    },
+    {
+      "path": "frontend/src/app/api/profile/route.ts",
+      "sha256": "7926d03512cba2a9d64f549a3b0af5e83301a2f90c21ede8afa400eae180f7e0"
+    },
+    {
+      "path": "frontend/src/app/api/subscribe/route.ts",
+      "sha256": "7acee4b2bd9fce24353eca76b58047de58eb562b5db8f8bdadc27f46d6e3da2d"
+    },
+    {
+      "path": "frontend-local/package.json",
+      "sha256": "4048052ede9f08b8aab8a2bc4cf6dea0d7ac4375eb9fd32e9c38bb35fc29351a"
+    },
+    {
+      "path": "frontend-local/src/app/page.tsx",
+      "sha256": "7dc529cb1b67c7fa8c010b48a6362a95f528d9993e5249856f53bdc98432352d"
+    },
+    {
+      "path": "frontend-local/src/app/layout.tsx",
+      "sha256": "a5953267613a9bf9ca112406b57d77e3a250332c174073c68ab8539e109373d8"
+    },
+    {
+      "path": "frontend-local/src/components/sections/AIClassifierDemo.tsx",
+      "sha256": "3ff7f3118ea2d716d04664d7713653dc4bc0bef47b4ed6155c8b552c257ee52b"
+    },
+    {
+      "path": "frontend-local/src/components/sections/HealthProfileModal.tsx",
+      "sha256": "1f8ec8b14caa25dc7fd07d1a2172adfbac70c9f438bc22c4ad4a88cc7958445f"
+    },
+    {
+      "path": "frontend-local/src/components/sections/LiveDemoPanel.tsx",
+      "sha256": "ca94427b3fa2568d0159dd145bf4bb9486cd21d272e6ca98311b1efd56a77968"
+    },
+    {
+      "path": "frontend-local/src/hooks/useDateDetector.ts",
+      "sha256": "df111b3c2fbe7cea817df870188fa50be2d47ced3e3228540ca130754c190f8d"
+    },
+    {
+      "path": "frontend-local/src/lib/liveClassification.ts",
+      "sha256": "844514f6f096a5ee776ac7759a1f4c1e648ae4b9523f7c37fd02c2945fcfef1d"
+    },
+    {
+      "path": "frontend-local/src/lib/resizeForInference.ts",
+      "sha256": "3ff7d29f7351a390f20ae684a9fef275ac118af47b810281ccb0957fcc379cd0"
+    },
+    {
+      "path": "frontend-local/src/components/motion/useServerKeepAlive.ts",
+      "sha256": "f38547f6d8e974145e7f33d9798be2e9fdf06920035b0642b3eb1c2c7e20068b"
+    },
+    {
+      "path": "frontend-local/src/app/api/classify/route.ts",
+      "sha256": "9864842a8cffec5bb1a1536d0977f9bf868fb039fcb9b106c3b4d39531cecd98"
+    },
+    {
+      "path": "frontend-local/src/app/api/keepalive/route.ts",
+      "sha256": "d72ace080a8e89fac2b67ec90c21f13ea3b87c576302886586d7043a80139b9c"
+    },
+    {
+      "path": "frontend-local/src/app/api/profile/route.ts",
+      "sha256": "c768fa5c19eacee371a9bd3b00008da0ad2d140513684d9109cfa25f2b918806"
+    },
+    {
+      "path": "frontend-local/src/app/api/subscribe/route.ts",
+      "sha256": "ad0c865d25ea69712f9148e6634f15219373bfb892ee39e69e68970da07d6d98"
+    },
+    {
+      "path": "frontend-local/vercel.json",
+      "sha256": "9fd4ea9e9bbb01391e7e946e1b2d3e2af2dd003b27067dadcdcaf4f20b799fb1"
+    },
+    {
+      "path": "frontend-local/src/lib/classifyProxy.ts",
+      "sha256": "f089531b3bcfef4ac912119ee751912e0671abd35144239184700f411d2b8271"
+    },
+    {
+      "path": "frontend-local/src/lib/backend.ts",
+      "sha256": "27a5f7558b4c10966b4418f76943a01474b61ca5985e232d32ed28185a828b6b"
+    },
+    {
+      "path": "frontend-local/src/lib/uploadLimits.ts",
+      "sha256": "960d646a1e90303e3f24169f493fe1a1cdc8ef6f0c2ea3404ed1dfa6f5f4c0fd"
+    },
+    {
+      "path": "frontend-local/src/lib/healthProfileStorage.ts",
+      "sha256": "e055725d55826d59e405cd04047538e2928581d2fdd8f2afcce8b78ea2d0ba38"
+    },
+    {
+      "path": "frontend-local/src/app/api/classify/fruits/route.ts",
+      "sha256": "066461d7eaa807aabb6e1a4457d936027a3a1fad1869d50f85acdc4660c8d969"
+    },
+    {
+      "path": "frontend-local/src/app/ecosystem/page.tsx",
+      "sha256": "9224b47556c4b77f62827d7de5a115b6d5c4dc1cbb3da0759c37d38cc9c1741d"
+    },
+    {
+      "path": "frontend-local/src/app/showcase/page.tsx",
+      "sha256": "59fecaf53493626664646795b4286fa3f510e83f4e3a1581f9755cc5fba66ba4"
+    },
+    {
+      "path": "frontend-local/src/app/styleguide/page.tsx",
+      "sha256": "b981f86e3bd79e9f6c47cb491fb96c068d0b58f8172a5728131d3beb7c420543"
+    },
+    {
+      "path": "frontend-local/src/components/showcase/FarmerAssistant.tsx",
+      "sha256": "b27dc2bda265b10271bc9e4a26cb1df4b0796309bbf6eb0d158c6411feb5c991"
+    }
+  ],
+  "snapshot_local_path": "file:///D:/FYP%20workings/Agrovisoon/.archify/architecture-infrastructure-20261108-164246/evidence",
+  "snapshot_origin": "https://local-evidence.invalid/agrovisoon-runtime-snapshot.git",
+  "identity_note": "Reserved .invalid address is an offline fixture identity, not a remote service or hosted repository. All evidence links are local-only.",
+  "source_paths_with_worktree_edits": [
+    "dev.ps1",
+    "stop-dev.ps1",
+    "frontend/package.json"
+  ],
+  "worktree_comparison": "Compared with original project HEAD after normalizing CRLF/LF; exact byte checksums remain in source_files."
+}

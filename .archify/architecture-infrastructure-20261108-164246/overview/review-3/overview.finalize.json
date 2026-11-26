@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-08T11:51:33.104Z",
+  "specification": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\candidate.json",
+    "sha256": "3b85de7678bb79102defa988c75d79903ea829f87950ce78e4e7422079317bf2",
+    "bytes": 10668
+  },
+  "artifact": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+    "sha256": "1c700cf9ca34dcf51a9dd305d89ccda551b51733cd32b2f27b90bbd79c8c6d83",
+    "bytes": 852534
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\hp\\.codex\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\candidate.json",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\evidence",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "3b85de7678bb79102defa988c75d79903ea829f87950ce78e4e7422079317bf2",
+          "bytes": 10668
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1694,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\hp\\.codex\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\candidate.json",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\evidence",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "d03cd1b2-c959-44c4-9658-d5538dc15f6b",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\candidate.json",
+        "output": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+        "specification": {
+          "sha256": "3b85de7678bb79102defa988c75d79903ea829f87950ce78e4e7422079317bf2",
+          "bytes": 10668
+        },
+        "artifact": {
+          "sha256": "1c700cf9ca34dcf51a9dd305d89ccda551b51733cd32b2f27b90bbd79c8c6d83",
+          "bytes": 852534
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://local-evidence.invalid/agrovisoon-runtime-snapshot.git",
+          "revision": "d12d0b3d692164aebeb1b081aa8f2d03e7006c74",
+          "references": 22,
+          "linkMode": "local-only"
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1085,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\hp\\.codex\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+        "artifact": {
+          "sha256": "1c700cf9ca34dcf51a9dd305d89ccda551b51733cd32b2f27b90bbd79c8c6d83",
+          "bytes": 852534
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 80,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 6.413793103448276,
+            "maxBends": 2,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 75,
+            "minInteriorSegmentPx": 200.9,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 60,
+            "emptyTopRatio": 0.07,
+            "occupiedTop": 60,
+            "viewBoxTop": 0,
+            "canvasHeight": 852,
+            "typicalNodeHeight": 74,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": false,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": "fyp-browser-server",
+              "from": "fyp-browser",
+              "to": "fyp-next"
+            },
+            "minimumSourceTextPx": 8,
+            "minimumProjectedTextPx": 6.413793103448276,
+            "semanticTextCount": 30
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "d03cd1b2-c959-44c4-9658-d5538dc15f6b"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 10820,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\hp\\.codex\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\review-3"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "d03cd1b2-c959-44c4-9658-d5538dc15f6b",
+        "artifact": {
+          "path": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+          "sha256": "1c700cf9ca34dcf51a9dd305d89ccda551b51733cd32b2f27b90bbd79c8c6d83",
+          "bytes": 852534
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/temp-cleanup-incomplete",
+            "severity": "error",
+            "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+            "subject": {
+              "artifact": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html"
+            },
+            "evidence": {
+              "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\hp\\AppData\\Local\\Temp\\archify-visual-check-profile-oaYcad\".",
+              "retainedDirectory": "C:\\Users\\hp\\AppData\\Local\\Temp\\archify-visual-check-profile-oaYcad"
+            },
+            "supportedFixes": [
+              "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\review-3",
+          "receipt": "overview.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome did not exit; retained temporary profile \"C:\\Users\\hp\\AppData\\Local\\Temp\\archify-visual-check-profile-oaYcad\"."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/temp-cleanup-incomplete",
+      "severity": "error",
+      "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+      "subject": {
+        "artifact": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html"
+      },
+      "evidence": {
+        "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\hp\\AppData\\Local\\Temp\\archify-visual-check-profile-oaYcad\".",
+        "retainedDirectory": "C:\\Users\\hp\\AppData\\Local\\Temp\\archify-visual-check-profile-oaYcad"
+      },
+      "supportedFixes": [
+        "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\review-3\\overview.finalize.json",
+    "summaryReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\review-3\\overview.finalize-summary.json",
+    "browserCheckReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\review-3\\overview.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-08T11:51:48.434Z",
+  "durationMs": 15330,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-08T11:50:57.606Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

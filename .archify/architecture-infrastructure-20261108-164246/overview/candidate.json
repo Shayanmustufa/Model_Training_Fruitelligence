@@ -1,0 +1,409 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Agrovisoon: two frontends, one shared backend",
+    "output": ".archify/architecture-infrastructure-20261108-164246/overview/overview.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://local-evidence.invalid/agrovisoon-runtime-snapshot.git",
+      "revision": "d12d0b3d692164aebeb1b081aa8f2d03e7006c74",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "fyp-browser",
+      "type": "frontend",
+      "label": "FYP browser",
+      "sublabel": "Dates, camera, live demo",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/page.tsx",
+          "line": 17,
+          "end_line": 61
+        },
+        {
+          "path": "frontend/src/components/sections/AIClassifierDemo.tsx",
+          "line": 831,
+          "end_line": 846
+        }
+      ]
+    },
+    {
+      "id": "fyp-next",
+      "type": "backend",
+      "label": "FYP Next.js server",
+      "sublabel": "frontend / local port 3000",
+      "pos": [
+        440,
+        60
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/classify/route.ts",
+          "line": 18,
+          "end_line": 49
+        },
+        {
+          "path": "frontend/src/app/api/subscribe/route.ts",
+          "line": 34,
+          "end_line": 100
+        }
+      ]
+    },
+    {
+      "id": "browser-yolo",
+      "type": "frontend",
+      "label": "Browser date detector",
+      "sublabel": "YOLO ONNX / single-thread WASM",
+      "pos": [
+        40,
+        270
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/hooks/useDateDetector.ts",
+          "line": 358,
+          "end_line": 378
+        },
+        {
+          "path": "frontend-local/src/hooks/useDateDetector.ts",
+          "line": 361,
+          "end_line": 383
+        }
+      ]
+    },
+    {
+      "id": "fyp-files",
+      "type": "database",
+      "label": "FYP subscriber files",
+      "sublabel": "frontend/data/subscribers.*",
+      "pos": [
+        440,
+        270
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/subscribe/route.ts",
+          "line": 36,
+          "end_line": 69
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "type": "database",
+      "label": "Backend model files",
+      "sublabel": "Classifier / Gate / FruitModels",
+      "pos": [
+        850,
+        60
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 101,
+          "end_line": 110
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 190,
+          "end_line": 220
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 295,
+          "end_line": 323
+        }
+      ]
+    },
+    {
+      "id": "fastapi",
+      "type": "backend",
+      "label": "Shared FastAPI service",
+      "sublabel": "backend/api_server / port 8000",
+      "pos": [
+        850,
+        270
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 411,
+          "end_line": 450
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 461,
+          "end_line": 504
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 816,
+          "end_line": 846
+        }
+      ]
+    },
+    {
+      "id": "pitch-browser",
+      "type": "frontend",
+      "label": "Pitching browser",
+      "sublabel": "Dates, fruit quality, showcase",
+      "pos": [
+        40,
+        480
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/page.tsx",
+          "line": 13,
+          "end_line": 28
+        },
+        {
+          "path": "frontend-local/src/components/sections/AIClassifierDemo.tsx",
+          "line": 786,
+          "end_line": 812
+        },
+        {
+          "path": "frontend-local/src/app/showcase/page.tsx",
+          "line": 1,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "pitch-next",
+      "type": "backend",
+      "label": "Pitching Next.js server",
+      "sublabel": "frontend-local / local port 3000",
+      "pos": [
+        440,
+        480
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/api/classify/route.ts",
+          "line": 1,
+          "end_line": 9
+        },
+        {
+          "path": "frontend-local/src/app/api/classify/fruits/route.ts",
+          "line": 1,
+          "end_line": 9
+        },
+        {
+          "path": "frontend-local/src/lib/backend.ts",
+          "line": 10,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "backend-files",
+      "type": "database",
+      "label": "Shared subscriber files",
+      "sublabel": "backend/api_server/subscribers.*",
+      "pos": [
+        850,
+        480
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 816,
+          "end_line": 846
+        }
+      ]
+    },
+    {
+      "id": "browser-profile",
+      "type": "database",
+      "label": "Pitching browser storage",
+      "sublabel": "fruitelligence_health_profile",
+      "pos": [
+        40,
+        710
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/lib/healthProfileStorage.ts",
+          "line": 3,
+          "end_line": 14
+        },
+        {
+          "path": "frontend-local/src/lib/healthProfileStorage.ts",
+          "line": 50,
+          "end_line": 74
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "fyp-browser-server",
+      "from": "fyp-browser",
+      "to": "fyp-next",
+      "label": "same-origin HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fyp-backend",
+      "from": "fyp-next",
+      "to": "fastapi",
+      "label": "server HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pitch-browser-server",
+      "from": "pitch-browser",
+      "to": "pitch-next",
+      "label": "same-origin HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pitch-backend",
+      "from": "pitch-next",
+      "to": "fastapi",
+      "label": "server HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fyp-local-detector",
+      "from": "fyp-browser",
+      "to": "browser-yolo",
+      "label": "live frames",
+      "variant": "default"
+    },
+    {
+      "id": "pitch-local-detector",
+      "from": "pitch-browser",
+      "to": "browser-yolo",
+      "label": "live frames",
+      "variant": "default"
+    },
+    {
+      "id": "fyp-save-subscribers",
+      "from": "fyp-next",
+      "to": "fyp-files",
+      "label": "write JSON + TXT",
+      "variant": "default"
+    },
+    {
+      "id": "backend-load-models",
+      "from": "fastapi",
+      "to": "models",
+      "label": "load once / CPU",
+      "variant": "default"
+    },
+    {
+      "id": "backend-save-subscribers",
+      "from": "fastapi",
+      "to": "backend-files",
+      "label": "write JSON + TXT",
+      "variant": "default"
+    },
+    {
+      "id": "pitch-save-profile",
+      "from": "pitch-browser",
+      "to": "browser-profile",
+      "label": "read / write locally",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Classification stays behind server routes",
+      "items": [
+        "Browsers send multipart image files to their own /api routes. Next.js resolves CLASSIFY_API_URL server-side.",
+        "FYP: date classification only. Pitching: dates plus Apple/Banana/Guava identity and quality. Live detection is dates-only in both."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Browser execution",
+      "items": [
+        "Each app serves its own /models/date-detector.onnx and /ort/ assets. YOLO detection runs in the browser, not FastAPI.",
+        "Manual uploads normally become 224 x 224 JPEG through an OffscreenCanvas worker or main-thread canvas. Health and nutrition recommendations run locally."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "State and demonstrations",
+      "items": [
+        "FYP health profile: React memory; persistence code is disabled. Pitching: versioned browser localStorage; server profile persistence is disabled.",
+        "Pitching routes: /, /ecosystem, /showcase, /styleguide. Showcase orchard data, notifications, and farmer text/voice conversations are simulations, not external AI/IoT services."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Local and configured hosting",
+      "items": [
+        "Root dev.ps1 selects one frontend at a time, defaults to pitching, and supplies the backend URL. Both frontends default to port 3000; backend defaults to 8000.",
+        "Pitching includes Vercel build configuration. Backend includes Render configuration: one Uvicorn worker, CPU inference, /health check. Hosting accounts and live deployment state were not inspected."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Optional integrations",
+      "items": [
+        "Newsletter handlers can POST to GOOGLE_SHEET_WEBHOOK_URL when configured. Model resolution can download date/gate artifacts through configured Google Drive IDs.",
+        "No active SQL database, broker, model-training service, or real chatbot is in this runtime. research/ and archive/ are outside the active request path."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Current local runtime snapshot of FYP_Portfolio and demonstration-only; original Git histories are unchanged.",
+        "Snapshot provenance and original revisions are in evidence/source-manifest.json. Generated maps are documentation, not a live deployment monitor."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,628 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Shared backend: model pipelines and supporting APIs",
+    "output": ".archify/architecture-infrastructure-20261108-164246/backend/backend.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://local-evidence.invalid/agrovisoon-runtime-snapshot.git",
+      "revision": "d12d0b3d692164aebeb1b081aa8f2d03e7006c74",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "date-request",
+      "type": "backend",
+      "label": "POST /classify",
+      "sublabel": "multipart field: image",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        245,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 552,
+          "end_line": 580
+        }
+      ]
+    },
+    {
+      "id": "date-preprocess",
+      "type": "backend",
+      "label": "Date input validation",
+      "sublabel": "EXIF / RGB / configured resize",
+      "pos": [
+        430,
+        60
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 70,
+          "end_line": 88
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 572,
+          "end_line": 600
+        }
+      ]
+    },
+    {
+      "id": "date-gate",
+      "type": "backend",
+      "label": "MobileNetV4 date gate",
+      "sublabel": "ONNX / calibrated threshold",
+      "pos": [
+        835,
+        60
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 175,
+          "end_line": 187
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 603,
+          "end_line": 632
+        }
+      ]
+    },
+    {
+      "id": "date-classifier",
+      "type": "backend",
+      "label": "MobileViT-S classifier",
+      "sublabel": "PyTorch / eight date varieties",
+      "pos": [
+        835,
+        300
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 253,
+          "end_line": 292
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 634,
+          "end_line": 650
+        }
+      ]
+    },
+    {
+      "id": "date-json",
+      "type": "backend",
+      "label": "200: date result JSON",
+      "sublabel": "variety / confidence / is_date",
+      "pos": [
+        430,
+        300
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 620,
+          "end_line": 659
+        }
+      ]
+    },
+    {
+      "id": "date-caller",
+      "type": "external",
+      "label": "Date API caller",
+      "sublabel": "Either Next.js server",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        245,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/classify/route.ts",
+          "line": 43,
+          "end_line": 82
+        },
+        {
+          "path": "frontend-local/src/lib/classifyProxy.ts",
+          "line": 55,
+          "end_line": 88
+        }
+      ]
+    },
+    {
+      "id": "fruit-request",
+      "type": "backend",
+      "label": "POST /classify/fruits",
+      "sublabel": "multipart field: image",
+      "pos": [
+        40,
+        600
+      ],
+      "size": [
+        245,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 667,
+          "end_line": 706
+        }
+      ]
+    },
+    {
+      "id": "fruit-preprocess",
+      "type": "backend",
+      "label": "Fruit input validation",
+      "sublabel": "224 RGB / model-specific tensors",
+      "pos": [
+        430,
+        600
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 698,
+          "end_line": 724
+        }
+      ]
+    },
+    {
+      "id": "fruit-gate",
+      "type": "backend",
+      "label": "EfficientNet-B0 gate",
+      "sublabel": "PyTorch / P(fruit) >= 0.50",
+      "pos": [
+        835,
+        600
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 330,
+          "end_line": 356
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 726,
+          "end_line": 750
+        }
+      ]
+    },
+    {
+      "id": "fruit-classifier",
+      "type": "backend",
+      "label": "EfficientNetV2-B0",
+      "sublabel": "ONNX / nine joint classes",
+      "pos": [
+        835,
+        840
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 359,
+          "end_line": 399
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 753,
+          "end_line": 775
+        }
+      ]
+    },
+    {
+      "id": "fruit-json",
+      "type": "backend",
+      "label": "200: fruit + quality JSON",
+      "sublabel": "identity / A_grade, B_grade, Rotten",
+      "pos": [
+        430,
+        840
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 376,
+          "end_line": 399
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 736,
+          "end_line": 775
+        }
+      ]
+    },
+    {
+      "id": "fruit-caller",
+      "type": "external",
+      "label": "Fruit API caller",
+      "sublabel": "Pitching Next.js server",
+      "pos": [
+        40,
+        840
+      ],
+      "size": [
+        245,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/api/classify/fruits/route.ts",
+          "line": 1,
+          "end_line": 9
+        },
+        {
+          "path": "frontend-local/src/lib/classifyProxy.ts",
+          "line": 55,
+          "end_line": 88
+        }
+      ]
+    },
+    {
+      "id": "startup",
+      "type": "backend",
+      "label": "Startup model loading",
+      "sublabel": "CPU / one Torch thread",
+      "pos": [
+        40,
+        1110
+      ],
+      "size": [
+        245,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 411,
+          "end_line": 453
+        }
+      ]
+    },
+    {
+      "id": "weights",
+      "type": "database",
+      "label": "Local model artifacts",
+      "sublabel": "Classifier / Gate / FruitModels",
+      "pos": [
+        430,
+        1110
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 101,
+          "end_line": 110
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 190,
+          "end_line": 220
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 295,
+          "end_line": 323
+        }
+      ]
+    },
+    {
+      "id": "gdrive",
+      "type": "cloud",
+      "label": "Optional Drive download",
+      "sublabel": "Date checkpoint / date gate only",
+      "pos": [
+        40,
+        1350
+      ],
+      "size": [
+        245,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 114,
+          "end_line": 168
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 190,
+          "end_line": 225
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "type": "backend",
+      "label": "GET /docs + GET /redoc",
+      "sublabel": "FastAPI default documentation",
+      "pos": [
+        835,
+        1350
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 461,
+          "end_line": 466
+        }
+      ]
+    },
+    {
+      "id": "openapi",
+      "type": "backend",
+      "label": "GET /openapi.json",
+      "sublabel": "FastAPI default schema",
+      "pos": [
+        430,
+        1350
+      ],
+      "size": [
+        260,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 461,
+          "end_line": 466
+        }
+      ]
+    },
+    {
+      "id": "swagger-oauth-helper",
+      "type": "backend",
+      "label": "GET /docs/oauth2-redirect",
+      "sublabel": "Swagger helper; no app login",
+      "pos": [
+        835,
+        1110
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 461,
+          "end_line": 466
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "date-decode",
+      "from": "date-request",
+      "to": "date-preprocess",
+      "label": "read / decode",
+      "variant": "default"
+    },
+    {
+      "id": "date-tensor",
+      "from": "date-preprocess",
+      "to": "date-gate",
+      "label": "gate tensor",
+      "variant": "default"
+    },
+    {
+      "id": "date-pass",
+      "from": "date-gate",
+      "to": "date-classifier",
+      "label": "pass / gate absent",
+      "variant": "emphasis"
+    },
+    {
+      "id": "date-classified",
+      "from": "date-classifier",
+      "to": "date-json",
+      "label": "softmax",
+      "variant": "default"
+    },
+    {
+      "id": "date-return",
+      "from": "date-json",
+      "to": "date-caller",
+      "label": "JSON + timing",
+      "variant": "emphasis"
+    },
+    {
+      "id": "date-rejected",
+      "from": "date-gate",
+      "to": "date-json",
+      "label": "below T: reject",
+      "variant": "default"
+    },
+    {
+      "id": "date-invalid",
+      "from": "date-preprocess",
+      "to": "date-caller",
+      "label": "400 / 413",
+      "variant": "default"
+    },
+    {
+      "id": "fruit-decode",
+      "from": "fruit-request",
+      "to": "fruit-preprocess",
+      "label": "read / decode",
+      "variant": "default"
+    },
+    {
+      "id": "fruit-tensor",
+      "from": "fruit-preprocess",
+      "to": "fruit-gate",
+      "label": "gate tensor",
+      "variant": "default"
+    },
+    {
+      "id": "fruit-pass",
+      "from": "fruit-gate",
+      "to": "fruit-classifier",
+      "label": "pass / gate absent",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fruit-classified",
+      "from": "fruit-classifier",
+      "to": "fruit-json",
+      "label": "joint probabilities",
+      "variant": "default"
+    },
+    {
+      "id": "fruit-return",
+      "from": "fruit-json",
+      "to": "fruit-caller",
+      "label": "JSON",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fruit-rejected",
+      "from": "fruit-gate",
+      "to": "fruit-json",
+      "label": "below 0.50: reject",
+      "variant": "default"
+    },
+    {
+      "id": "fruit-invalid",
+      "from": "fruit-preprocess",
+      "to": "fruit-caller",
+      "label": "400 / 413",
+      "variant": "default"
+    },
+    {
+      "id": "startup-weights",
+      "from": "startup",
+      "to": "weights",
+      "label": "read artifacts",
+      "variant": "default"
+    },
+    {
+      "id": "startup-drive",
+      "from": "startup",
+      "to": "gdrive",
+      "label": "if local absent",
+      "variant": "default"
+    },
+    {
+      "id": "docs-schema",
+      "from": "api-reference",
+      "to": "openapi",
+      "label": "OpenAPI schema",
+      "variant": "default"
+    },
+    {
+      "id": "swagger-helper",
+      "from": "api-reference",
+      "to": "swagger-oauth-helper",
+      "label": "Swagger only",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Date model contract",
+      "items": [
+        "MobileViT-S checkpoint: backend/Classifier/mobilevit_fold4_stage2_best.pth. Class order: Ajwa, Amber, Kalmi, Mabroom, Mazafati, Rabbi, Sagai, Zahedi.",
+        "Date gate: backend/Gate/mobilenetv4_gate.onnx, with threshold read from gate_config.json. DATE_IMAGE_SIZE and DATE_NORMALIZATION configure only the date classifier transform."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Fruit model contract",
+      "items": [
+        "Gate: backend/FruitModels/ood_gate_best.pth. Quality: fruit_quality_efficientnetv2_b0.onnx plus ordered fruit_quality_class_names.json.",
+        "Nine joint outputs combine Apple/Banana/Guava with A_grade/B_grade/Rotten. Identity probabilities are aggregated and grade probabilities are conditional on the chosen identity. Rotten is not Grade C."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Errors, missing gates, and startup",
+      "items": [
+        "Both image endpoints reject empty/invalid bytes with 400 and images above 2 MiB with 413. Unavailable classifiers return 503; FastAPI request validation can return 422.",
+        "If a gate is absent its classifier path passes images through. Model load happens once in lifespan on CPU; exceptions can prevent startup. /classify includes preprocess/gate/classify Server-Timing."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Other backend APIs",
+      "items": [
+        "GET /health reports status, loaded models, gates, and class lists. GET /profile returns exists:false. POST /profile validates the questionnaire but returns persistence_disabled.",
+        "POST /subscribe validates/lowercases email, deduplicates and writes subscribers.json/.txt, then optionally POSTs to GOOGLE_SHEET_WEBHOOK_URL. GET /docs, /redoc, /openapi.json and /docs/oauth2-redirect are FastAPI defaults; the redirect is a Swagger helper, not app authentication."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Transport and deployment",
+      "items": [
+        "Next.js servers call this service via CLASSIFY_API_URL; browser requests remain same-origin to Next.js. CORS configuration allows listed localhost origins and Vercel origins.",
+        "Render config declares a Python service rooted at backend, one Uvicorn worker, /health check, and a model cache under /tmp. Local default is port 8000. No authentication or database layer is declared here."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Current local runtime snapshot of FYP_Portfolio and demonstration-only; original Git histories are unchanged.",
+        "Snapshot provenance and original revisions are in evidence/source-manifest.json. Generated maps are documentation, not a live deployment monitor."
+      ]
+    }
+  ]
+}

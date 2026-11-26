@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Academic FYP: every API and upstream",
+    "output": ".archify/architecture-infrastructure-20261108-164246/fyp-api/fyp-api.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://local-evidence.invalid/agrovisoon-runtime-snapshot.git",
+      "revision": "d12d0b3d692164aebeb1b081aa8f2d03e7006c74",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "fyp-date",
+      "type": "backend",
+      "label": "POST /api/classify",
+      "sublabel": "FYP Next.js route",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        300,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/classify/route.ts",
+          "line": 18,
+          "end_line": 82
+        }
+      ]
+    },
+    {
+      "id": "api-date",
+      "type": "backend",
+      "label": "POST /classify",
+      "sublabel": "Shared FastAPI endpoint",
+      "pos": [
+        760,
+        60
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 552,
+          "end_line": 660
+        }
+      ]
+    },
+    {
+      "id": "fyp-health",
+      "type": "backend",
+      "label": "GET /api/keepalive",
+      "sublabel": "FYP Next.js route",
+      "pos": [
+        40,
+        250
+      ],
+      "size": [
+        300,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/keepalive/route.ts",
+          "line": 19,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "api-health",
+      "type": "backend",
+      "label": "GET /health",
+      "sublabel": "Shared FastAPI endpoint",
+      "pos": [
+        760,
+        250
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 490,
+          "end_line": 504
+        }
+      ]
+    },
+    {
+      "id": "fyp-profile-get",
+      "type": "backend",
+      "label": "GET /api/profile",
+      "sublabel": "FYP Next.js route",
+      "pos": [
+        40,
+        440
+      ],
+      "size": [
+        300,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/profile/route.ts",
+          "line": 14,
+          "end_line": 21
+        }
+      ]
+    },
+    {
+      "id": "api-profile-get",
+      "type": "backend",
+      "label": "GET /profile",
+      "sublabel": "Shared FastAPI endpoint",
+      "pos": [
+        760,
+        440
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 801,
+          "end_line": 809
+        }
+      ]
+    },
+    {
+      "id": "fyp-subscribe",
+      "type": "backend",
+      "label": "POST /api/subscribe",
+      "sublabel": "FYP Next.js route",
+      "pos": [
+        40,
+        820
+      ],
+      "size": [
+        300,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/subscribe/route.ts",
+          "line": 12,
+          "end_line": 118
+        }
+      ]
+    },
+    {
+      "id": "api-subscribe",
+      "type": "backend",
+      "label": "POST /subscribe",
+      "sublabel": "Shared FastAPI endpoint",
+      "pos": [
+        760,
+        820
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 816,
+          "end_line": 870
+        }
+      ]
+    },
+    {
+      "id": "fyp-profile-post",
+      "type": "backend",
+      "label": "POST /api/profile",
+      "sublabel": "Registered; UI saving disabled",
+      "pos": [
+        40,
+        630
+      ],
+      "size": [
+        300,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/profile/route.ts",
+          "line": 29,
+          "end_line": 49
+        },
+        {
+          "path": "frontend/src/components/sections/HealthProfileModal.tsx",
+          "line": 145,
+          "end_line": 164
+        }
+      ]
+    },
+    {
+      "id": "profile-no-op",
+      "type": "backend",
+      "label": "200: persistence disabled",
+      "sublabel": "Local response; no upstream POST",
+      "pos": [
+        430,
+        630
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/profile/route.ts",
+          "line": 29,
+          "end_line": 49
+        }
+      ]
+    },
+    {
+      "id": "fyp-subscriber-files",
+      "type": "database",
+      "label": "FYP local subscriber files",
+      "sublabel": "data/subscribers.json + .txt",
+      "pos": [
+        40,
+        1080
+      ],
+      "size": [
+        300,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/subscribe/route.ts",
+          "line": 36,
+          "end_line": 69
+        }
+      ]
+    },
+    {
+      "id": "sheets",
+      "type": "cloud",
+      "label": "Optional Sheets webhook",
+      "sublabel": "GOOGLE_SHEET_WEBHOOK_URL",
+      "pos": [
+        415,
+        1080
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/app/api/subscribe/route.ts",
+          "line": 72,
+          "end_line": 90
+        },
+        {
+          "path": "backend/api_server/main.py",
+          "line": 848,
+          "end_line": 865
+        }
+      ]
+    },
+    {
+      "id": "api-subscriber-files",
+      "type": "database",
+      "label": "Backend subscriber files",
+      "sublabel": "api_server/subscribers.json + .txt",
+      "pos": [
+        760,
+        1080
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 823,
+          "end_line": 846
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "forward-date",
+      "from": "fyp-date",
+      "to": "api-date",
+      "label": "multipart image",
+      "variant": "emphasis"
+    },
+    {
+      "id": "forward-health",
+      "from": "fyp-health",
+      "to": "api-health",
+      "label": "GET / 10s timeout",
+      "variant": "default"
+    },
+    {
+      "id": "forward-profile-get",
+      "from": "fyp-profile-get",
+      "to": "api-profile-get",
+      "label": "GET / no-store",
+      "variant": "default"
+    },
+    {
+      "id": "forward-subscribe",
+      "from": "fyp-subscribe",
+      "to": "api-subscribe",
+      "label": "best effort / 3s",
+      "variant": "default"
+    },
+    {
+      "id": "local-no-op",
+      "from": "fyp-profile-post",
+      "to": "profile-no-op",
+      "label": "local response",
+      "variant": "default"
+    },
+    {
+      "id": "save-fyp",
+      "from": "fyp-subscribe",
+      "to": "fyp-subscriber-files",
+      "label": "save first",
+      "variant": "default"
+    },
+    {
+      "id": "fyp-webhook",
+      "from": "fyp-subscribe",
+      "to": "sheets",
+      "label": "if configured",
+      "variant": "default"
+    },
+    {
+      "id": "save-backend",
+      "from": "api-subscribe",
+      "to": "api-subscriber-files",
+      "label": "deduplicate email",
+      "variant": "default"
+    },
+    {
+      "id": "backend-webhook",
+      "from": "api-subscribe",
+      "to": "sheets",
+      "label": "if configured",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Image route",
+      "items": [
+        "POST /api/classify forwards multipart field image to POST /classify; forwards Server-Timing on success and error.",
+        "Malformed/missing upload: 400. Upstream HTTP errors retain their status. Unreachable backend: 503."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Health and profile",
+      "items": [
+        "GET /api/keepalive calls GET /health; returns HTTP 200 even if the backend is degraded/offline. A browser hook pings on mount and every 14 minutes; readiness polling also uses it.",
+        "GET /api/profile remains callable, but FYP profile-loading UI code is commented out. Backend GET /profile returns exists:false. POST /api/profile returns a local no-op acknowledgement."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Newsletter ownership",
+      "items": [
+        "POST /api/subscribe validates/lowercases email, writes frontend/data files first, optionally calls Sheets with a 15s timeout, then attempts backend sync with a 3s timeout.",
+        "Backend sync and webhook failures do not make the FYP newsletter request fail after local save. The backend has its own deduplicated file writes and optional webhook; both handlers may forward to Sheets."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Local persistence limits",
+      "items": [
+        "These are JSON/text files, not a database. Durability on a hosted deployment depends on its filesystem; no durable-volume guarantee is declared.",
+        "No FYP /api/classify/fruits route exists. Existing profile data stays in browser React state for the current session."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Current local runtime snapshot of FYP_Portfolio and demonstration-only; original Git histories are unchanged.",
+        "Snapshot provenance and original revisions are in evidence/source-manifest.json. Generated maps are documentation, not a live deployment monitor."
+      ]
+    }
+  ]
+}

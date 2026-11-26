@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\pitching-api\\candidate.json",
+    "sha256": "ceba0ad8af959f83d069bcc254d53f2125f476f30c7adbd3302a654d408282e4",
+    "bytes": 10413
+  },
+  "artifact": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\pitching-api\\pitching-api.html",
+    "sha256": "1fd2ff2ad3078b0922c398085062071319d8ab4bdb1156dc6fbcc973c8dba1f6",
+    "bytes": 853427
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\pitching-api\\pitching-api.html"
+      },
+      "evidence": {
+        "reason": "Temporary directory ancestor identity is unavailable: C:\\Users\\hp\\AppData\\Local\\Temp"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\pitching-api\\pitching-api.finalize.json",
+    "summaryReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\pitching-api\\pitching-api.finalize-summary.json",
+    "browserCheckReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\pitching-api\\pitching-api.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 11958,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

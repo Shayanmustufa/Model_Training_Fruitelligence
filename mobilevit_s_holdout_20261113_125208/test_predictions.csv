@@ -1,0 +1,4 @@
+image_key,true_label,predicted_label,probability_ajwa,probability_amber,probability_zahedi
+train/ajwa/Ajwa_003.png,ajwa,ajwa,0.517928957939148,0.20560424029827118,0.27646681666374207
+train/amber/Amber_002.png,amber,zahedi,0.2990027368068695,0.2829837501049042,0.4180135130882263
+train/zahedi/Zahedi_001.png,zahedi,zahedi,0.26957571506500244,0.3033660650253296,0.42705824971199036

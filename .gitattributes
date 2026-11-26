@@ -1,0 +1,2 @@
+mobilevit_s_holdout_20261113_125208/checkpoints/training/*.pt filter=lfs diff=lfs merge=lfs -text
+mobilevit_s_holdout_20261113_125208/mobilevit_s_candidate.pth filter=lfs diff=lfs merge=lfs -text

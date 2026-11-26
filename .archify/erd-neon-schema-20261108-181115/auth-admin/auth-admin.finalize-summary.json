@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\auth-admin\\candidate.json",
+    "sha256": "5aa6d6944656326402ca0b040d638314d5a0dde2b83febbdd064cc925022e1e4",
+    "bytes": 14191
+  },
+  "artifact": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\auth-admin\\auth-admin.html",
+    "sha256": "f4cc2aceecce16214f02e171ed3abbd8cce4fd969596df77bc6575601b078410",
+    "bytes": 883607
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\auth-admin\\auth-admin.html"
+      },
+      "evidence": {
+        "reason": "Temporary directory ancestor identity is unavailable: C:\\Users\\hp\\AppData\\Local\\Temp"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\auth-admin\\auth-admin.finalize.json",
+    "summaryReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\auth-admin\\auth-admin.finalize-summary.json",
+    "browserCheckReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\auth-admin\\auth-admin.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-08T11:50:57.606Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4821,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

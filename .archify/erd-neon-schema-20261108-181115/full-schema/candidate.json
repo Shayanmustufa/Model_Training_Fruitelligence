@@ -1,0 +1,1036 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "FYP database: full physical schema",
+    "locale": "en",
+    "quality_profile": "standard",
+    "output": ".archify/erd-neon-schema-20261108-181115/full-schema/full-schema.html",
+    "repository": {
+      "url": "https://github.com/decryptedsoul/FYP_Portfolio.git",
+      "revision": "0e31e236c5aca8799c048a77ff50d28f7f0ea1fa",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [
+      40,
+      48
+    ],
+    "gapX": 90,
+    "gapY": 64,
+    "entityW": 360,
+    "headerH": 46,
+    "rowH": 22
+  },
+  "entities": [
+    {
+      "id": "session",
+      "label": "session",
+      "sublabel": "Authentication sessions",
+      "tag": "Authentication",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "token",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "ip_address",
+          "type": "text"
+        },
+        {
+          "name": "user_agent",
+          "type": "text"
+        },
+        {
+          "name": "user_id",
+          "type": "text",
+          "key": "fk",
+          "references": "user.id"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 30,
+          "end_line": 40
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 183,
+          "end_line": 183
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "label": "account",
+      "sublabel": "Password hashes and provider credentials",
+      "tag": "Authentication",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "text"
+        },
+        {
+          "name": "provider_id",
+          "type": "text"
+        },
+        {
+          "name": "user_id",
+          "type": "text",
+          "key": "fk",
+          "references": "user.id"
+        },
+        {
+          "name": "access_token",
+          "type": "text"
+        },
+        {
+          "name": "refresh_token",
+          "type": "text"
+        },
+        {
+          "name": "id_token",
+          "type": "text"
+        },
+        {
+          "name": "access_token_expires_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "refresh_token_expires_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "scope",
+          "type": "text"
+        },
+        {
+          "name": "password",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 6,
+          "end_line": 20
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 182,
+          "end_line": 182
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "label": "verification",
+      "sublabel": "Verification and reset tokens",
+      "tag": "Authentication",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "identifier",
+          "type": "text"
+        },
+        {
+          "name": "value",
+          "type": "text"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 64,
+          "end_line": 71
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "label": "user",
+      "sublabel": "Account identity",
+      "tag": "Authentication",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "email_verified",
+          "type": "boolean"
+        },
+        {
+          "name": "image",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "two_factor_enabled",
+          "type": "boolean"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 52,
+          "end_line": 62
+        },
+        {
+          "path": "frontend/docs/database-foundation.md",
+          "line": 3,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "two_factor",
+      "label": "two_factor",
+      "sublabel": "MFA factors and recovery codes",
+      "tag": "Authentication",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "secret",
+          "type": "text"
+        },
+        {
+          "name": "backup_codes",
+          "type": "text"
+        },
+        {
+          "name": "user_id",
+          "type": "text",
+          "key": "fk",
+          "references": "user.id"
+        },
+        {
+          "name": "verified",
+          "type": "boolean"
+        },
+        {
+          "name": "failed_verification_count",
+          "type": "integer"
+        },
+        {
+          "name": "locked_until",
+          "type": "timestamp"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 42,
+          "end_line": 50
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 184,
+          "end_line": 184
+        }
+      ]
+    },
+    {
+      "id": "rate_limit",
+      "label": "rate_limit",
+      "sublabel": "Persistent authentication throttling",
+      "tag": "Authentication",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "key",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "count",
+          "type": "integer"
+        },
+        {
+          "name": "last_request",
+          "type": "bigint"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 22,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "id": "visitors",
+      "label": "visitors",
+      "sublabel": "Account OR guest identity",
+      "tag": "Visitor health",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "user_id",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "user.id"
+        },
+        {
+          "name": "guest_token_hash",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "first_seen_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "locale",
+          "type": "text"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 167,
+          "end_line": 180
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 193,
+          "end_line": 193
+        }
+      ]
+    },
+    {
+      "id": "health_profiles",
+      "label": "health_profiles",
+      "sublabel": "Original questionnaire answers",
+      "tag": "Visitor health",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "visitor_id",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "visitors.id"
+        },
+        {
+          "name": "country",
+          "type": "text"
+        },
+        {
+          "name": "diabetes",
+          "type": "health_answer"
+        },
+        {
+          "name": "hypertension",
+          "type": "health_answer"
+        },
+        {
+          "name": "anemia",
+          "type": "health_answer"
+        },
+        {
+          "name": "constipation",
+          "type": "health_answer"
+        },
+        {
+          "name": "weight_management",
+          "type": "health_answer"
+        },
+        {
+          "name": "questionnaire_version",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 111,
+          "end_line": 123
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 189,
+          "end_line": 189
+        }
+      ]
+    },
+    {
+      "id": "consents",
+      "label": "consents",
+      "sublabel": "Versioned storage grants",
+      "tag": "Visitor health",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "visitor_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "visitors.id"
+        },
+        {
+          "name": "purpose",
+          "type": "consent_purpose",
+          "key": "uk"
+        },
+        {
+          "name": "policy_version",
+          "type": "text"
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 100,
+          "end_line": 109
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 188,
+          "end_line": 188
+        },
+        {
+          "path": "frontend/src/lib/db/schema.ts",
+          "line": 74,
+          "end_line": 86
+        }
+      ]
+    },
+    {
+      "id": "visitor_sessions",
+      "label": "visitor_sessions",
+      "sublabel": "Site visits, separate from Auth sessions",
+      "tag": "Scan activity",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "uk"
+          ]
+        },
+        {
+          "name": "visitor_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "visitors.id"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "locale",
+          "type": "text"
+        },
+        {
+          "name": "environment",
+          "type": "text"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 154,
+          "end_line": 165
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 192,
+          "end_line": 192
+        }
+      ]
+    },
+    {
+      "id": "scans",
+      "label": "scans",
+      "sublabel": "Manual and explicit camera scan records",
+      "tag": "Scan activity",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "visitor_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "visitors.id"
+        },
+        {
+          "name": "visitor_session_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "visitor_sessions.id"
+        },
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "key": "uk"
+        },
+        {
+          "name": "capture_mode",
+          "type": "capture_mode"
+        },
+        {
+          "name": "fruit_type",
+          "type": "text"
+        },
+        {
+          "name": "variety",
+          "type": "text"
+        },
+        {
+          "name": "confidence",
+          "type": "double precision"
+        },
+        {
+          "name": "outcome",
+          "type": "scan_outcome"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 125,
+          "end_line": 139
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 190,
+          "end_line": 191
+        }
+      ]
+    },
+    {
+      "id": "subscribers",
+      "label": "subscribers",
+      "sublabel": "Independent newsletter subscriptions",
+      "tag": "Newsletter",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "subscribed_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "status",
+          "type": "subscriber_status"
+        },
+        {
+          "name": "consent_version",
+          "type": "text"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 141,
+          "end_line": 152
+        }
+      ]
+    },
+    {
+      "id": "admin_accounts",
+      "label": "admin_accounts",
+      "sublabel": "Enabled administrator membership",
+      "tag": "Administration",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "user_id",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "user.id"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 73,
+          "end_line": 77
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 185,
+          "end_line": 185
+        },
+        {
+          "path": "frontend/scripts/db-permissions.ts",
+          "line": 26,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "id": "app_settings",
+      "label": "app_settings",
+      "sublabel": "Single access-policy row",
+      "tag": "Administration",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "key": "pk"
+        },
+        {
+          "name": "require_visitor_login",
+          "type": "boolean"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_by",
+          "type": "text",
+          "key": "fk",
+          "references": "admin_accounts.user_id"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 92,
+          "end_line": 98
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 187,
+          "end_line": 187
+        },
+        {
+          "path": "frontend/scripts/db-permissions.ts",
+          "line": 26,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "id": "admin_audit_logs",
+      "label": "admin_audit_logs",
+      "sublabel": "Opaque action history",
+      "tag": "Administration",
+      "row": 3,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "actor_user_id",
+          "type": "text",
+          "key": "fk",
+          "references": "user.id"
+        },
+        {
+          "name": "action",
+          "type": "text"
+        },
+        {
+          "name": "target_type",
+          "type": "text"
+        },
+        {
+          "name": "target_id",
+          "type": "text"
+        },
+        {
+          "name": "outcome",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 79,
+          "end_line": 90
+        },
+        {
+          "path": "frontend/drizzle/0000_quiet_vargas.sql",
+          "line": 186,
+          "end_line": 186
+        },
+        {
+          "path": "frontend/scripts/db-permissions.ts",
+          "line": 26,
+          "end_line": 32
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "session_user_id_user_id_fk",
+      "from": "session",
+      "to": "user",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "cascade"
+    },
+    {
+      "id": "account_user_id_user_id_fk",
+      "from": "account",
+      "to": "user",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "cascade"
+    },
+    {
+      "id": "two_factor_user_id_user_id_fk",
+      "from": "two_factor",
+      "to": "user",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "cascade"
+    },
+    {
+      "id": "visitors_user_id_user_id_fk",
+      "from": "visitors",
+      "to": "user",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "cascade"
+    },
+    {
+      "id": "health_profiles_visitor_id_visitors_id_fk",
+      "from": "health_profiles",
+      "to": "visitors",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "identifying": true,
+      "label": "cascade"
+    },
+    {
+      "id": "consents_visitor_id_visitors_id_fk",
+      "from": "consents",
+      "to": "visitors",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "cascade"
+    },
+    {
+      "id": "visitor_sessions_visitor_id_visitors_id_fk",
+      "from": "visitor_sessions",
+      "to": "visitors",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "cascade"
+    },
+    {
+      "id": "scans_visitor_id_visitors_id_fk",
+      "from": "scans",
+      "to": "visitors",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "cascade"
+    },
+    {
+      "id": "scans_session_visitor_fk",
+      "from": "scans",
+      "to": "visitor_sessions",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "same owner"
+    },
+    {
+      "id": "admin_accounts_user_id_user_id_fk",
+      "from": "admin_accounts",
+      "to": "user",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "identifying": true,
+      "label": "cascade"
+    },
+    {
+      "id": "app_settings_updated_by_admin_accounts_user_id_fk",
+      "from": "app_settings",
+      "to": "admin_accounts",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "set null"
+    },
+    {
+      "id": "admin_audit_logs_actor_user_id_user_id_fk",
+      "from": "admin_audit_logs",
+      "to": "user",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed",
+      "label": "set null"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Phase 7 foundation",
+      "items": [
+        "Schema applied to Neon development; production migrations are deferred.",
+        "Account login, administrator MFA screens and collection handlers are later phases.",
+        "Source snapshot: 0e31e23. Physical columns are complete within each view."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Reading the keys",
+      "items": [
+        "PK = primary key; FK = foreign key; UK = a single or composite unique-key member.",
+        "A column can carry multiple key roles. Dashed links are non-identifying relationships.",
+        "Optional markers distinguish zero-or-one and zero-or-many. FK labels give ON DELETE behavior."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Visitor and scan constraints",
+      "items": [
+        "visitors requires exactly one of user_id or guest_token_hash; both are individually unique.",
+        "health_answer: yes / no / not_sure; SQL NULL remains unanswered.",
+        "consents has one current visitor/purpose grant, enforced by a partial unique index.",
+        "scans(visitor_session_id, visitor_id) references visitor_sessions(id, visitor_id), ON DELETE CASCADE.",
+        "request_id deduplicates scans; confidence is NULL or 0\u2013100. No image/frame/file columns exist."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Deliberately separate records",
+      "items": [
+        "subscribers has no visitor/user FK; an email subscription does not identify a health profile.",
+        "verification and rate_limit have no user FK in the generated Better Auth schema.",
+        "admin_audit_logs.target_id is an opaque text reference without a target FK."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Administrator records",
+      "items": [
+        "admin_accounts.user_id is both PK and FK: an Auth user has at most one admin membership.",
+        "app_settings.singleton must be true; require_visitor_login starts false.",
+        "Runtime can read administrator membership, read/update settings, and read/insert audit entries.",
+        "Deleting an actor clears the audit actor FK; deleting a visitor does not erase audit targets."
+      ]
+    }
+  ]
+}

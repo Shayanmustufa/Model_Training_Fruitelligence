@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-current-20261121\\overview\\candidate.json",
+    "sha256": "c562e0b59ef2cf1fab1ba107cefdf2ec713c3326130cca8f6e90bf2c6c51b9f1",
+    "bytes": 3022
+  },
+  "artifact": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-current-20261121\\overview\\overview.html",
+    "sha256": "c31512d8ab5b5f2af6b3c2c2be42298bef26a926f40b6e8b1c2c38d6df2c63bf",
+    "bytes": 838469
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-current-20261121\\overview\\overview.html"
+      },
+      "evidence": {
+        "reason": "Temporary directory ancestor identity is unavailable: C:\\Users\\HT\\AppData\\Local\\Temp\\vscode-agent-codex-sandbox-ajquAi"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-current-20261121\\overview\\overview.finalize.json",
+    "summaryReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-current-20261121\\overview\\overview.finalize-summary.json",
+    "browserCheckReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-current-20261121\\overview\\overview.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5236,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

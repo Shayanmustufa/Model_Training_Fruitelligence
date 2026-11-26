@@ -1,0 +1,140 @@
+{
+  "maps": [
+    {
+      "diagram": "overview",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "receipt": ".archify/architecture-infrastructure-20261108-164246/overview/review-4/overview.finalize-summary.json"
+    },
+    {
+      "diagram": "fyp-api",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "receipt": ".archify/architecture-infrastructure-20261108-164246/fyp-api/review-3/fyp-api.finalize-summary.json"
+    },
+    {
+      "diagram": "pitching-api",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "receipt": ".archify/architecture-infrastructure-20261108-164246/pitching-api/review-3/pitching-api.finalize-summary.json"
+    },
+    {
+      "diagram": "backend",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "receipt": ".archify/architecture-infrastructure-20261108-164246/backend/review-4/backend.finalize-summary.json"
+    }
+  ],
+  "frontend_api_inventory": {
+    "frontend": [
+      {
+        "method": "POST",
+        "path": "/api/classify"
+      },
+      {
+        "method": "GET",
+        "path": "/api/keepalive"
+      },
+      {
+        "method": "GET",
+        "path": "/api/profile"
+      },
+      {
+        "method": "POST",
+        "path": "/api/profile"
+      },
+      {
+        "method": "POST",
+        "path": "/api/subscribe"
+      }
+    ],
+    "frontend-local": [
+      {
+        "method": "POST",
+        "path": "/api/classify"
+      },
+      {
+        "method": "GET",
+        "path": "/api/keepalive"
+      },
+      {
+        "method": "GET",
+        "path": "/api/profile"
+      },
+      {
+        "method": "POST",
+        "path": "/api/profile"
+      },
+      {
+        "method": "POST",
+        "path": "/api/subscribe"
+      },
+      {
+        "method": "POST",
+        "path": "/api/classify/fruits"
+      }
+    ]
+  },
+  "runtime_source_files_unchanged": 44,
+  "original_project_heads_unchanged": true,
+  "review": "Automated browser checks; no perceptual screenshot review requested.",
+  "backend_api_inventory": [
+    {
+      "method": "GET",
+      "path": "/openapi.json"
+    },
+    {
+      "method": "GET",
+      "path": "/docs"
+    },
+    {
+      "method": "GET",
+      "path": "/docs/oauth2-redirect"
+    },
+    {
+      "method": "GET",
+      "path": "/redoc"
+    },
+    {
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "method": "POST",
+      "path": "/classify"
+    },
+    {
+      "method": "POST",
+      "path": "/classify/fruits"
+    },
+    {
+      "method": "POST",
+      "path": "/profile"
+    },
+    {
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "method": "POST",
+      "path": "/subscribe"
+    }
+  ],
+  "method_path_entries": 21
+}

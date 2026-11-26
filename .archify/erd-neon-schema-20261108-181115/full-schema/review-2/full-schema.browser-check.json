@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "browser-check",
+  "evidenceKind": "automated-browser",
+  "status": "fail",
+  "visualReview": "not-requested",
+  "provenance": "current",
+  "deliveryReceiptId": "7239c933-8fde-45bc-a4e6-fd6f12c4c770",
+  "artifact": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+    "sha256": "5abe4b2dc24bfd6dee13ab9163a442e0397d944e0e8e69879a9f2db477d662b4",
+    "bytes": 925034
+  },
+  "state": {
+    "detail": "read",
+    "motion": "still"
+  },
+  "chrome": {
+    "status": "available",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html"
+      },
+      "evidence": {
+        "reason": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n[16056:23660:1108/181443.535:ERROR:components\\os_crypt\\async\\browser\\os_crypt_win.cc:63] Failed to encrypt: The system cannot find the file specified. (0x2)\r\n[16056:23108:1108/181443.596:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:270] Failed opening key Software\\Google\\Update\\ClientStateMedium\\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5\r\n[16056:21636:1108/181443.710:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:20476:1108/181443.725:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:23660:1108/181443.879:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181443.880:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181443.935:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181443.996:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:8916:1108/181443.997:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.038:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.102:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181444.103:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.124:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.124:FATAL:content\\browser\\gpu\\gpu_data_manager_impl_private.cc:389] GPU process isn't usable. Goodbye.\nChrome transport: Node v24.15.0, libuv 1.51.0, win32; pid=16056, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=1328, messages=3, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=3, writtenBytes=255, bufferedBytes=0."
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "containment": {
+    "status": "fail",
+    "policy": "fit-or-reader-declared-readable-vertical-scroll",
+    "viewports": []
+  },
+  "themeStates": {
+    "status": "fail",
+    "viewports": []
+  },
+  "readability": {
+    "status": "fail",
+    "minimumProjectedNodeTextPx": 6,
+    "viewports": []
+  },
+  "viewerChrome": {
+    "status": "fail",
+    "viewports": []
+  },
+  "captures": {
+    "status": "not-requested",
+    "screenshots": [],
+    "contactSheet": null
+  },
+  "sidecars": {
+    "directory": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\review-2",
+    "receipt": "full-schema.browser-check.json",
+    "files": []
+  },
+  "error": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n[16056:23660:1108/181443.535:ERROR:components\\os_crypt\\async\\browser\\os_crypt_win.cc:63] Failed to encrypt: The system cannot find the file specified. (0x2)\r\n[16056:23108:1108/181443.596:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:270] Failed opening key Software\\Google\\Update\\ClientStateMedium\\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5\r\n[16056:21636:1108/181443.710:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:20476:1108/181443.725:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:23660:1108/181443.879:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181443.880:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181443.935:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181443.996:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:8916:1108/181443.997:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.038:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.102:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181444.103:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.124:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.124:FATAL:content\\browser\\gpu\\gpu_data_manager_impl_private.cc:389] GPU process isn't usable. Goodbye.\nChrome transport: Node v24.15.0, libuv 1.51.0, win32; pid=16056, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=1328, messages=3, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=3, writtenBytes=255, bufferedBytes=0."
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Latest work: model workbench flow",
+    "output": ".archify/architecture-current-20261121/workbench/workbench.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {"url": "https://github.com/decryptedsoul/FYP_Portfolio.git", "revision": "1f1da9bfe88904d568dd55f9f1a772ac6b4803a0", "link_mode": "local-only"}
+  },
+  "components": [
+    {"id":"admin","type":"external","label":"Administrator","sublabel":"Drafts, status, model demo","pos":[40,70],"size":[178,72],"sources":[{"path":"frontend/src/components/admin/WorkbenchModelDemo.tsx","line":9,"end_line":55}]},
+    {"id":"web","type":"backend","label":"Workbench Next.js API","sublabel":"Admin and connector endpoints","pos":[340,70],"size":[226,72],"sources":[{"path":"frontend/src/lib/model-workbench/http.ts","line":62,"end_line":85},{"path":"frontend/src/lib/model-workbench/candidate-http.ts","line":38,"end_line":59}]},
+    {"id":"staging","type":"database","label":"Neon staging","sublabel":"Submissions, images, chunks, leases","pos":[700,70],"size":[220,72],"sources":[{"path":"frontend/src/lib/db/workbench-schema.ts","line":11,"end_line":29},{"path":"frontend/src/lib/db/workbench-schema.ts","line":70,"end_line":79},{"path":"frontend/src/lib/db/workbench-schema.ts","line":103,"end_line":113}]},
+    {"id":"connector","type":"backend","label":"Local connector","sublabel":"Claims, verifies, acknowledges","pos":[700,280],"size":[220,72],"sources":[{"path":"backend/model_workbench/connector.py","line":220,"end_line":263}]},
+    {"id":"dataset","type":"database","label":"Local dataset","sublabel":"Verified ready originals","pos":[700,490],"size":[220,72],"sources":[{"path":"backend/model_workbench/connector.py","line":233,"end_line":263}]},
+    {"id":"pipeline","type":"backend","label":"Preparation and publishing CLI","sublabel":"Review, split, package, publish","pos":[340,490],"size":[226,72],"sources":[{"path":"backend/model_workbench/pipeline.py","line":80,"end_line":121},{"path":"backend/model_workbench/preparation/pipeline.py","line":285}]},
+    {"id":"receiver","type":"backend","label":"Candidate receiver","sublabel":"Validated per-submission model","pos":[40,490],"size":[210,72],"sources":[{"path":"backend/model_workbench/candidate_service.py","line":66,"end_line":93},{"path":"backend/model_workbench/candidate_receiver.py","line":350,"end_line":376}]}
+  ],
+  "connections": [
+    {"from":"admin","to":"web","label":"upload and status","variant":"emphasis"},
+    {"from":"web","to":"staging","label":"store and read"},
+    {"from":"connector","to":"web","label":"claim and receipt"},
+    {"from":"connector","to":"dataset","label":"verify and save"},
+    {"from":"dataset","to":"pipeline","label":"original images"},
+    {"from":"pipeline","to":"receiver","label":"publish weights"},
+    {"from":"web","to":"receiver","label":"admin model proxy"}
+  ],
+  "cards": [
+    {"dot":"emerald","title":"Latest shared status","items":["Neon records delivery status and administrator-reported training status separately.","The Model demo lists owner submissions across devices. Import still requires a verified received submission."]},
+    {"dot":"amber","title":"Current model scope","items":["Candidate activation is per submission; a single global active classifier is a proposed next phase.","The 45-minute readiness time is an estimate, not proof of training completion."]},
+    {"dot":"violet","title":"Preparation and inference","items":["Reviewed original groups are split before augmentation; training happens externally.","The candidate receiver stays separate from the public classifier on port 8000."]}
+  ]
+}

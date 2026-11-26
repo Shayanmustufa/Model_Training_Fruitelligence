@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Agrovisoon current application architecture",
+    "output": ".archify/architecture-current-20261121/overview/overview.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {"url": "https://github.com/decryptedsoul/FYP_Portfolio.git", "revision": "1f1da9bfe88904d568dd55f9f1a772ac6b4803a0", "link_mode": "local-only"}
+  },
+  "components": [
+    {"id":"fyp-user","type":"external","label":"FYP visitor","sublabel":"Classify, account, or guest","pos":[40,80],"size":[178,72],"sources":[{"path":"frontend/src/app/api/classify/route.ts","line":20,"end_line":47}]},
+    {"id":"fyp-app","type":"frontend","label":"FYP Next.js","sublabel":"Public pages and admin portal","pos":[340,80],"size":[210,72],"sources":[{"path":"frontend/src/components/admin/AdminPortal.tsx","line":1,"end_line":20},{"path":"frontend/src/app/api/classify/route.ts","line":20,"end_line":56}]},
+    {"id":"public-api","type":"backend","label":"Public FastAPI","sublabel":"Date and fruit inference","pos":[700,80],"size":[210,72],"sources":[{"path":"backend/api_server/main.py","line":552,"end_line":553},{"path":"backend/api_server/main.py","line":667,"end_line":668}]},
+    {"id":"neon","type":"database","label":"Neon Postgres","sublabel":"Accounts, visits, scans, workbench","pos":[340,300],"size":[210,72],"sources":[{"path":"frontend/src/lib/db/workbench-schema.ts","line":11,"end_line":29},{"path":"frontend/src/lib/collection/service.ts","line":1,"end_line":10}]},
+    {"id":"pitch-app","type":"frontend","label":"Pitching Next.js","sublabel":"Independent frontend-local repo","pos":[40,300],"size":[210,72],"sources":[{"path":"AGENTS.md","line":6,"end_line":18},{"path":"docs/INDEX.md","line":5,"end_line":11}]},
+    {"id":"candidate-api","type":"backend","label":"Candidate receiver","sublabel":"Separate FastAPI, local port 8001","pos":[700,300],"size":[210,72],"sources":[{"path":"backend/model_workbench/candidate_service.py","line":41,"end_line":58},{"path":"backend/model_workbench/candidate_service.py","line":66,"end_line":93}]}
+  ],
+  "connections": [
+    {"from":"fyp-user","to":"fyp-app","label":"browser requests","variant":"emphasis"},
+    {"from":"fyp-app","to":"public-api","label":"/classify proxy","variant":"emphasis"},
+    {"from":"fyp-app","to":"neon","label":"server SQL"},
+    {"from":"pitch-app","to":"public-api","label":"inference proxy"},
+    {"from":"fyp-app","to":"candidate-api","label":"admin model API"}
+  ],
+  "cards": [
+    {"dot":"cyan","title":"Two separate applications","items":["The root launcher selects one frontend at a time. Both use the shared public classifier.","The pitching app has its own Git repository and its own local documents."]},
+    {"dot":"amber","title":"Workbench boundary","items":["The candidate receiver is a separate service. It does not replace the public inference routes.","Dataset transfer and candidate publication are detailed in the separate workbench map."]}
+  ]
+}

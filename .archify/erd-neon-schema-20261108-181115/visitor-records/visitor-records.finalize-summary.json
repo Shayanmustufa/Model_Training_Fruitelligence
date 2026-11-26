@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\visitor-records\\candidate.json",
+    "sha256": "a089a281e38f563e25b4e14e22b75a72d34b3bd7064daa51c086962122a8f67e",
+    "bytes": 13030
+  },
+  "artifact": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\visitor-records\\visitor-records.html",
+    "sha256": "fe79b6596a309ce2dfa9d572c3c434d98cc923952d2e0de135f99cf949410d6d",
+    "bytes": 878324
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\visitor-records\\visitor-records.html"
+      },
+      "evidence": {
+        "reason": "Temporary directory ancestor identity is unavailable: C:\\Users\\hp\\AppData\\Local\\Temp"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\visitor-records\\visitor-records.finalize.json",
+    "summaryReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\visitor-records\\visitor-records.finalize-summary.json",
+    "browserCheckReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\visitor-records\\visitor-records.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-08T11:50:57.606Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4840,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-08T11:50:56.388Z",
+  "specification": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\candidate.json",
+    "sha256": "3b85de7678bb79102defa988c75d79903ea829f87950ce78e4e7422079317bf2",
+    "bytes": 10668
+  },
+  "artifact": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+    "sha256": "1c700cf9ca34dcf51a9dd305d89ccda551b51733cd32b2f27b90bbd79c8c6d83",
+    "bytes": 852534
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\hp\\.codex\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\candidate.json",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\evidence",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "a4089115-4610-4eac-8115-c5b0f6adc61c",
+        "stage": "render",
+        "type": "architecture",
+        "input": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\candidate.json",
+        "output": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\overview.html",
+        "error": "Evidence root \"D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\evidence\" is not a Git repository.",
+        "diagnostics": [
+          {
+            "code": "repository-evidence/git-command",
+            "severity": "error",
+            "message": "Evidence root \"D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\evidence\" is not a Git repository.",
+            "subject": {
+              "surface": "repository-evidence"
+            },
+            "evidence": {
+              "gitArgs": [
+                "rev-parse",
+                "--show-toplevel"
+              ],
+              "exitCode": 128
+            },
+            "supportedFixes": [
+              "use the intended local Git repository and verify its origin and revision"
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "repository-evidence/git-command",
+      "severity": "error",
+      "message": "Evidence root \"D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\evidence\" is not a Git repository.",
+      "subject": {
+        "surface": "repository-evidence"
+      },
+      "evidence": {
+        "gitArgs": [
+          "rev-parse",
+          "--show-toplevel"
+        ],
+        "exitCode": 128
+      },
+      "supportedFixes": [
+        "use the intended local Git repository and verify its origin and revision"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\review-2\\overview.finalize.json",
+    "summaryReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\architecture-infrastructure-20261108-164246\\overview\\review-2\\overview.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-11-08T11:50:59.699Z",
+  "durationMs": 3310,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-06T12:25:55.622Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

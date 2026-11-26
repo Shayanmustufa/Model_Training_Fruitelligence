@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\candidate.json",
+    "sha256": "be2012844d06dcd450136f241cb5b46f74ea4f7d9f525faf3f7b896f1001cb19",
+    "bytes": 25147
+  },
+  "artifact": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+    "sha256": "5b901f3992f175e502234837882c4fed8a8680105b3a82de98c1f81bbb20eaa7",
+    "bytes": 924836
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\review-5\\full-schema.finalize.json",
+    "summaryReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\review-5\\full-schema.finalize-summary.json",
+    "browserCheckReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\review-5\\full-schema.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-08T11:50:57.606Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 10360,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

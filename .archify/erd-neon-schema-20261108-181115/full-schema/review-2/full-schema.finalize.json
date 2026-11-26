@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "erd",
+  "quality": "standard",
+  "startedAt": "2026-11-08T13:14:39.471Z",
+  "specification": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\candidate.json",
+    "sha256": "c559ad6aa09c2594b6655d38857247b51c7a18b6ad0579ab4e7b4828839de9c3",
+    "bytes": 25148
+  },
+  "artifact": {
+    "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+    "sha256": "5abe4b2dc24bfd6dee13ab9163a442e0397d944e0e8e69879a9f2db477d662b4",
+    "bytes": 925034
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\hp\\.codex\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\candidate.json",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "D:\\FYP workings\\Agrovisoon",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "c559ad6aa09c2594b6655d38857247b51c7a18b6ad0579ab4e7b4828839de9c3",
+          "bytes": 25148
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 1,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "session",
+              "owner": {
+                "kind": "node",
+                "id": "session"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 1346,
+              "budgetBasis": "recognized-declared-wide",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": 7.5,
+              "requestedTargetMet": false,
+              "budgetLimit": "viewport-cap",
+              "viewBoxWidth": 2524,
+              "scale": 0.5332805071315373,
+              "text": "PK",
+              "detail": "context",
+              "sourceFontPx": 9,
+              "projectedFontPx": 4.7995245641838356,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1395,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\hp\\.codex\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\candidate.json",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "D:\\FYP workings\\Agrovisoon",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "7239c933-8fde-45bc-a4e6-fd6f12c4c770",
+        "ok": true,
+        "command": "deliver",
+        "type": "erd",
+        "input": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\candidate.json",
+        "output": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+        "specification": {
+          "sha256": "c559ad6aa09c2594b6655d38857247b51c7a18b6ad0579ab4e7b4828839de9c3",
+          "bytes": 25148
+        },
+        "artifact": {
+          "sha256": "5abe4b2dc24bfd6dee13ab9163a442e0397d944e0e8e69879a9f2db477d662b4",
+          "bytes": 925034
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 1,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "session",
+              "owner": {
+                "kind": "node",
+                "id": "session"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 1346,
+              "budgetBasis": "recognized-declared-wide",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": 7.5,
+              "requestedTargetMet": false,
+              "budgetLimit": "viewport-cap",
+              "viewBoxWidth": 2524,
+              "scale": 0.5332805071315373,
+              "text": "PK",
+              "detail": "context",
+              "sourceFontPx": 9,
+              "projectedFontPx": 4.7995245641838356,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://github.com/decryptedsoul/FYP_Portfolio",
+          "revision": "0e31e236c5aca8799c048a77ff50d28f7f0ea1fa",
+          "references": 31,
+          "linkMode": "local-only"
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 418,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\hp\\.codex\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+        "artifact": {
+          "sha256": "5abe4b2dc24bfd6dee13ab9163a442e0397d944e0e8e69879a9f2db477d662b4",
+          "bytes": 925034
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "standard",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 1
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 4,
+            "desktopReadabilityIssues": 1,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 4.7995245641838356,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 2,
+            "maxStretch": 1.123,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 16,
+            "minInteriorSegmentPx": 72,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "admin_accounts_user_id_user_id_fk",
+                  "from": "admin_accounts",
+                  "to": "user",
+                  "label": "cascade",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "bends": 4,
+                "stretch": 1.123
+              },
+              {
+                "relationship": {
+                  "id": "admin_audit_logs_actor_user_id_user_id_fk",
+                  "from": "admin_audit_logs",
+                  "to": "user",
+                  "label": "set null",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "bends": 4,
+                "stretch": 1.105
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 1346,
+            "actualBudgetPx": 1346,
+            "actualReaderWidth": 1376,
+            "desiredReaderWidth": 2133.3333333333335,
+            "viewportCap": 1376,
+            "limit": "viewport-cap",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": false,
+            "hardFloorPx": 6,
+            "hardFloorMet": false,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "session"
+            },
+            "minimumSourceTextPx": 9,
+            "minimumProjectedTextPx": 4.7995245641838356,
+            "semanticTextCount": 273
+          },
+          "issues": [
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "session",
+              "owner": {
+                "kind": "node",
+                "id": "session"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 1346,
+              "budgetBasis": "recognized-declared-wide",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": 7.5,
+              "requestedTargetMet": false,
+              "budgetLimit": "viewport-cap",
+              "viewBoxWidth": 2524,
+              "scale": 0.5332805071315373,
+              "text": "PK",
+              "detail": "context",
+              "sourceFontPx": 9,
+              "projectedFontPx": 4.7995245641838356,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "7239c933-8fde-45bc-a4e6-fd6f12c4c770"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 2286,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\hp\\.codex\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\review-2"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "7239c933-8fde-45bc-a4e6-fd6f12c4c770",
+        "artifact": {
+          "path": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html",
+          "sha256": "5abe4b2dc24bfd6dee13ab9163a442e0397d944e0e8e69879a9f2db477d662b4",
+          "bytes": 925034
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/browser-check-runtime",
+            "severity": "error",
+            "message": "browser-check could not complete its Chrome inspection.",
+            "subject": {
+              "artifact": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html"
+            },
+            "evidence": {
+              "reason": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n[16056:23660:1108/181443.535:ERROR:components\\os_crypt\\async\\browser\\os_crypt_win.cc:63] Failed to encrypt: The system cannot find the file specified. (0x2)\r\n[16056:23108:1108/181443.596:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:270] Failed opening key Software\\Google\\Update\\ClientStateMedium\\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5\r\n[16056:21636:1108/181443.710:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:20476:1108/181443.725:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:23660:1108/181443.879:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181443.880:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181443.935:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181443.996:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:8916:1108/181443.997:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.038:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.102:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181444.103:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.124:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.124:FATAL:content\\browser\\gpu\\gpu_data_manager_impl_private.cc:389] GPU process isn't usable. Goodbye.\nChrome transport: Node v24.15.0, libuv 1.51.0, win32; pid=16056, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=1328, messages=3, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=3, writtenBytes=255, bufferedBytes=0."
+            },
+            "supportedFixes": [
+              "resolve the reported Chrome inspection error, then rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\review-2",
+          "receipt": "full-schema.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n[16056:23660:1108/181443.535:ERROR:components\\os_crypt\\async\\browser\\os_crypt_win.cc:63] Failed to encrypt: The system cannot find the file specified. (0x2)\r\n[16056:23108:1108/181443.596:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:270] Failed opening key Software\\Google\\Update\\ClientStateMedium\\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5\r\n[16056:21636:1108/181443.710:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:20476:1108/181443.725:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:23660:1108/181443.879:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181443.880:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181443.935:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181443.996:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:8916:1108/181443.997:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.038:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.102:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181444.103:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.124:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.124:FATAL:content\\browser\\gpu\\gpu_data_manager_impl_private.cc:389] GPU process isn't usable. Goodbye.\nChrome transport: Node v24.15.0, libuv 1.51.0, win32; pid=16056, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=1328, messages=3, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=3, writtenBytes=255, bufferedBytes=0."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\full-schema.html"
+      },
+      "evidence": {
+        "reason": "Chrome DevTools read pipe failed: stream ended\nChrome process: still running.\nChrome stderr:\n[16056:23660:1108/181443.535:ERROR:components\\os_crypt\\async\\browser\\os_crypt_win.cc:63] Failed to encrypt: The system cannot find the file specified. (0x2)\r\n[16056:23108:1108/181443.596:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:270] Failed opening key Software\\Google\\Update\\ClientStateMedium\\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5\r\n[16056:21636:1108/181443.710:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:20476:1108/181443.725:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[16056:23660:1108/181443.879:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181443.880:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181443.935:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181443.996:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:8916:1108/181443.997:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.038:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.102:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:22016:1108/181444.103:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory \"D:\\FYP workings\\Agrovisoon\\.dev-runtime\\archify-tmp\\archify-visual-check-profile-ftaSNL\\GPUPersistentCache\\DawnGraphiteCache\\VUIMOGEQSLQ64H7PBD4SBP3YY7MWDE7S\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[16056:23660:1108/181444.124:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=-1073741790\r\n[16056:23660:1108/181444.124:FATAL:content\\browser\\gpu\\gpu_data_manager_impl_private.cc:389] GPU process isn't usable. Goodbye.\nChrome transport: Node v24.15.0, libuv 1.51.0, win32; pid=16056, exitCode=null, signalCode=null.\nChrome read pipe: readable=false, ended=true, destroyed=false, receivedBytes=1328, messages=3, bufferedBytes=0.\nChrome write pipe: writable=true, ended=false, destroyed=false, completedWrites=3, writtenBytes=255, bufferedBytes=0."
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\review-2\\full-schema.finalize.json",
+    "summaryReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\review-2\\full-schema.finalize-summary.json",
+    "browserCheckReceipt": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\full-schema\\review-2\\full-schema.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-08T13:14:44.839Z",
+  "durationMs": 5368,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-08T11:50:57.606Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

@@ -323,3 +323,15 @@ sibling project with its own backend copy, and create a dates-only exhibition
 copy. This makes the projects independently editable, accepting duplicated
 model artifacts and the need to update each backend separately.
 
+## Publish the date training run with Git LFS
+
+**Date:** 2026-11-26
+**Status:** Accepted
+**Files:** .gitattributes, .gitignore, mobilevit_s_holdout_20261113_125208/
+
+In the context of publishing the FYP's supporting training material, facing
+checkpoints larger than ordinary source files and a duplicate ZIP archive, we
+decided to track the extracted checkpoints with Git LFS and keep their reports
+in Git. We leave the byte-identical ZIP local, accepting LFS storage and download
+requirements to avoid storing the same training run twice.
+

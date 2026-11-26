@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "eb0cc807-1815-4e62-9f94-8bfb03143a39",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\auth-admin\\candidate.json",
+  "output": "D:\\FYP workings\\Agrovisoon\\.archify\\erd-neon-schema-20261108-181115\\auth-admin\\auth-admin.html",
+  "specification": {
+    "sha256": "774757367006cfedbf8382dd44e280422c09abc00f17360b0141abda8723f1e5",
+    "bytes": 14707
+  },
+  "artifact": {
+    "sha256": "9cc2a246eee704e983ed7dc5611cf87d3d0cf1ab1a04a6d1c8467a2225be4b58",
+    "bytes": 883873
+  }
+}

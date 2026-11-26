@@ -61,3 +61,6 @@ backend/.workbench-runtime/
 backend/model_workbench/.connector.local.json
 backend/model_workbench/.candidate.local.json
 *.safetensors
+
+# The extracted training run is published; this ZIP is its byte-identical copy.
+/mobilevit_s_holdout_20261113_125208-20261113T132350Z-1-001.zip

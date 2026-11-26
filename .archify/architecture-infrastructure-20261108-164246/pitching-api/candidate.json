@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Pitching frontend: every API and upstream",
+    "output": ".archify/architecture-infrastructure-20261108-164246/pitching-api/pitching-api.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://local-evidence.invalid/agrovisoon-runtime-snapshot.git",
+      "revision": "d12d0b3d692164aebeb1b081aa8f2d03e7006c74",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "pitch-date",
+      "type": "backend",
+      "label": "POST /api/classify",
+      "sublabel": "Pitching Next.js route",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        315,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/api/classify/route.ts",
+          "line": 1,
+          "end_line": 9
+        },
+        {
+          "path": "frontend-local/src/lib/classifyProxy.ts",
+          "line": 35,
+          "end_line": 90
+        }
+      ]
+    },
+    {
+      "id": "api-date",
+      "type": "backend",
+      "label": "POST /classify",
+      "sublabel": "Shared FastAPI endpoint",
+      "pos": [
+        760,
+        60
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 552,
+          "end_line": 660
+        }
+      ]
+    },
+    {
+      "id": "pitch-fruit",
+      "type": "backend",
+      "label": "POST /api/classify/fruits",
+      "sublabel": "Pitching Next.js route",
+      "pos": [
+        40,
+        250
+      ],
+      "size": [
+        315,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/api/classify/fruits/route.ts",
+          "line": 1,
+          "end_line": 9
+        },
+        {
+          "path": "frontend-local/src/lib/classifyProxy.ts",
+          "line": 35,
+          "end_line": 90
+        }
+      ]
+    },
+    {
+      "id": "api-fruit",
+      "type": "backend",
+      "label": "POST /classify/fruits",
+      "sublabel": "Shared FastAPI endpoint",
+      "pos": [
+        760,
+        250
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 667,
+          "end_line": 776
+        }
+      ]
+    },
+    {
+      "id": "pitch-health",
+      "type": "backend",
+      "label": "GET /api/keepalive",
+      "sublabel": "Pitching Next.js route",
+      "pos": [
+        40,
+        440
+      ],
+      "size": [
+        315,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/api/keepalive/route.ts",
+          "line": 8,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "api-health",
+      "type": "backend",
+      "label": "GET /health",
+      "sublabel": "Shared FastAPI endpoint",
+      "pos": [
+        760,
+        440
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 490,
+          "end_line": 504
+        }
+      ]
+    },
+    {
+      "id": "pitch-profile-get",
+      "type": "backend",
+      "label": "GET /api/profile",
+      "sublabel": "Pitching Next.js route",
+      "pos": [
+        40,
+        630
+      ],
+      "size": [
+        315,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/api/profile/route.ts",
+          "line": 8,
+          "end_line": 20
+        }
+      ]
+    },
+    {
+      "id": "api-profile-get",
+      "type": "backend",
+      "label": "GET /profile",
+      "sublabel": "Shared FastAPI endpoint",
+      "pos": [
+        760,
+        630
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 801,
+          "end_line": 809
+        }
+      ]
+    },
+    {
+      "id": "pitch-subscribe",
+      "type": "backend",
+      "label": "POST /api/subscribe",
+      "sublabel": "Pitching Next.js route",
+      "pos": [
+        40,
+        1010
+      ],
+      "size": [
+        315,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/api/subscribe/route.ts",
+          "line": 8,
+          "end_line": 42
+        }
+      ]
+    },
+    {
+      "id": "api-subscribe",
+      "type": "backend",
+      "label": "POST /subscribe",
+      "sublabel": "Shared FastAPI endpoint",
+      "pos": [
+        760,
+        1010
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 816,
+          "end_line": 870
+        }
+      ]
+    },
+    {
+      "id": "pitch-profile-post",
+      "type": "backend",
+      "label": "POST /api/profile",
+      "sublabel": "Compatibility route; no save",
+      "pos": [
+        40,
+        820
+      ],
+      "size": [
+        315,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/api/profile/route.ts",
+          "line": 23,
+          "end_line": 26
+        }
+      ]
+    },
+    {
+      "id": "profile-no-op",
+      "type": "backend",
+      "label": "200: persistence disabled",
+      "sublabel": "Local response; no upstream POST",
+      "pos": [
+        435,
+        820
+      ],
+      "size": [
+        270,
+        74
+      ],
+      "sources": [
+        {
+          "path": "frontend-local/src/app/api/profile/route.ts",
+          "line": 23,
+          "end_line": 26
+        }
+      ]
+    },
+    {
+      "id": "backend-files",
+      "type": "database",
+      "label": "Backend subscriber files",
+      "sublabel": "api_server/subscribers.json + .txt",
+      "pos": [
+        760,
+        1250
+      ],
+      "size": [
+        290,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 823,
+          "end_line": 846
+        }
+      ]
+    },
+    {
+      "id": "sheets",
+      "type": "cloud",
+      "label": "Optional Sheets webhook",
+      "sublabel": "Backend-owned forwarding only",
+      "pos": [
+        40,
+        1250
+      ],
+      "size": [
+        315,
+        74
+      ],
+      "sources": [
+        {
+          "path": "backend/api_server/main.py",
+          "line": 848,
+          "end_line": 865
+        },
+        {
+          "path": "frontend-local/src/app/api/subscribe/route.ts",
+          "line": 18,
+          "end_line": 40
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "forward-date",
+      "from": "pitch-date",
+      "to": "api-date",
+      "label": "multipart image",
+      "variant": "emphasis"
+    },
+    {
+      "id": "forward-fruit",
+      "from": "pitch-fruit",
+      "to": "api-fruit",
+      "label": "multipart image",
+      "variant": "emphasis"
+    },
+    {
+      "id": "forward-health",
+      "from": "pitch-health",
+      "to": "api-health",
+      "label": "GET / 10s timeout",
+      "variant": "default"
+    },
+    {
+      "id": "forward-profile-get",
+      "from": "pitch-profile-get",
+      "to": "api-profile-get",
+      "label": "GET / 10s timeout",
+      "variant": "default"
+    },
+    {
+      "id": "forward-subscribe",
+      "from": "pitch-subscribe",
+      "to": "api-subscribe",
+      "label": "JSON / 15s timeout",
+      "variant": "default"
+    },
+    {
+      "id": "local-no-op",
+      "from": "pitch-profile-post",
+      "to": "profile-no-op",
+      "label": "local response",
+      "variant": "default"
+    },
+    {
+      "id": "backend-save",
+      "from": "api-subscribe",
+      "to": "backend-files",
+      "label": "deduplicate email",
+      "variant": "default"
+    },
+    {
+      "id": "backend-webhook",
+      "from": "api-subscribe",
+      "to": "sheets",
+      "label": "if configured",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Bounded inference proxy",
+      "items": [
+        "Date and fruit proxies share classifyProxy.ts: validate image field, bound image at 4 MiB and multipart request at 4,400,000 bytes, then POST upstream with a 55s timeout.",
+        "Malformed input: 400; size violation: 413; invalid upstream JSON: 502; timeout: 504; unavailable/misconfigured backend: 503. Upstream JSON errors and Server-Timing are forwarded safely."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Configuration and hosting",
+      "items": [
+        "getBackendBaseUrl validates CLASSIFY_API_URL. Local fallback is localhost:8000. VERCEL=1 requires a configured non-loopback URL without credentials or query/fragment.",
+        "vercel.json configures npm ci and npm run build. These are deployment settings; no hosted account or domain was inspected."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Health profile stays on the device",
+      "items": [
+        "The questionnaire reads/writes versioned localStorage under fruitelligence_health_profile. Its UI does not depend on server-side profile persistence.",
+        "GET /api/profile is a compatibility proxy. POST /api/profile is a local no-op. Backend GET returns exists:false; backend POST is also disabled."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Newsletter and health behavior",
+      "items": [
+        "POST /api/subscribe writes no local frontend subscriber files and calls no Sheets webhook directly. It requires the backend acknowledgement; upstream failures reach the caller.",
+        "GET /api/keepalive reports backend health; offline/degraded usually remains HTTP 200, while invalid hosting configuration yields 503."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Current local runtime snapshot of FYP_Portfolio and demonstration-only; original Git histories are unchanged.",
+        "Snapshot provenance and original revisions are in evidence/source-manifest.json. Generated maps are documentation, not a live deployment monitor."
+      ]
+    }
+  ]
+}
