@@ -29,6 +29,10 @@ yarn-error.log*
 # Scratch & Personal Test Data
 user_profile.json
 **/user_profile.json
+frontend/data/subscribers.json
+frontend/data/subscribers.txt
+backend/api_server/subscribers.json
+backend/api_server/subscribers.txt
 .agents/
 __pycache__/
 *.pyc
