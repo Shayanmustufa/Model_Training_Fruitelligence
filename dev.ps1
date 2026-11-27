@@ -74,7 +74,8 @@ function Start-ServiceTree($Service) {
     } else {
         $quotedExe = "'" + $npmPath.Replace("'", "''") + "'"
         $command = "& $quotedExe run dev -- --hostname 127.0.0.1 --port $FrontendPort"
-        $environment = "`$env:CLASSIFY_API_URL = 'http://127.0.0.1:$BackendPort'; "
+        $nodeDir = Split-Path $npmPath -Parent
+        $environment = "`$env:PATH = '$($nodeDir.Replace("'", "''"));' + `$env:PATH; `$env:CLASSIFY_API_URL = 'http://127.0.0.1:$BackendPort'; "
     }
     $childScript = "`$ErrorActionPreference = 'Stop'; Set-Location -LiteralPath $quotedDir; $environment$command; exit `$LASTEXITCODE"
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($childScript))
@@ -122,8 +123,12 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $services[1].directory 'node_modules\next\package.json'))) {
         throw "Install dependencies first: cd '$($services[1].directory)'; npm.cmd install"
     }
-    $pythonPath = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-    $npmPath = (Get-Command npm.cmd -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    $workspaceTools = Join-Path (Split-Path $root -Parent) '.tools'
+    $venvPython = Join-Path $services[0].directory '.venv\Scripts\python.exe'
+    $localPython = Join-Path $workspaceTools 'Python313\python.exe'
+    $localNpm = Join-Path $workspaceTools 'node-v26.13.1-win-x64\npm.cmd'
+    $pythonPath = if (Test-Path $venvPython) { $venvPython } elseif (Test-Path $localPython) { $localPython } else { (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source }
+    $npmPath = if (Test-Path $localNpm) { $localNpm } else { (Get-Command npm.cmd -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source }
     New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
     if (Test-Path -LiteralPath $statePath) {
         $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json

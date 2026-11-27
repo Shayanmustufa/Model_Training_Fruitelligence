@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 .next/
+.swc-native-cache/
 out/
 dist/
 build/
@@ -36,6 +37,7 @@ backend/api_server/subscribers.txt
 .agents/
 __pycache__/
 *.pyc
+**/.venv/
 
 # Model checkpoints: keep the deployed date model and fruit OOD gate in Git;
 # exclude other training weights.
