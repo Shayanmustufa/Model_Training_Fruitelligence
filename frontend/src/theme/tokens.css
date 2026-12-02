@@ -1,0 +1,176 @@
+/* ============================================================
+   Fruitelligence — Design Tokens
+   ------------------------------------------------------------
+   Single source of truth for every color, font, radius and
+   shadow in the app. Tailwind utilities are mapped to these
+   variables via `@theme inline`, so retheming only requires
+   editing the values below.
+
+   Themes (switch with `data-theme` on <html>):
+     - "orchard"       — warm cream light theme
+     - "orchard-dark"  — deep forest dark theme (default)
+   ============================================================ */
+
+/* next/font font stacks — defined at :root so plain-CSS var()
+   references (e.g. `font-family: var(--font-body)`) always resolve.
+   The @theme inline block below maps them onto `font-display` /
+   `font-body` utilities. */
+:root {
+  --orchard-font-display: var(--font-playfair-display, "Georgia"), serif;
+  --orchard-font-body: var(--font-plus-jakarta-sans, "Segoe UI"), sans-serif;
+}
+
+/* ── orchard (light, default) ─────────────────────────────── */
+:root,
+:root[data-theme="orchard"] {
+  --orchard-background: #faf7f0;
+  --orchard-surface: #ffffff;
+  --orchard-surface-muted: #f1ede2;
+  --orchard-foreground: #1f2a1f;
+  --orchard-muted-foreground: #5f6b5c;
+  --orchard-primary: #2f7d4f;
+  --orchard-primary-hover: #276840;
+  --orchard-primary-light: #5cb97f;
+  --orchard-secondary: #e4efd9;
+  --orchard-secondary-alt: #f2ddab;
+  --orchard-accent: #f29f3d;
+  --orchard-accent-deep: #9a5b12;
+  --orchard-border: #e3ddcb;
+  --orchard-border-light: #efeadb;
+  --orchard-destructive: #b5443a;
+  --orchard-success: #3f9b5b;
+  --orchard-ring: #2f7d4f;
+  --orchard-on-primary: #ffffff;
+  --orchard-danger-on-dark: #f09a90;
+
+  /* Dark surface sections (e.g. footer) */
+  --orchard-background-dark: #16241b;
+  --orchard-background-dark-alt: #1e3325;
+  --orchard-surface-dark: #223a2b;
+  --orchard-foreground-dark: #eef3e8;
+  --orchard-foreground-dark-muted: #a9b8a4;
+  --orchard-border-dark: #2e4636;
+  --orchard-primary-dark: #5cb97f;
+  --orchard-secondary-dark: #e8c98a;
+  --orchard-accent-dark: #f29f3d;
+
+  /* Freshness states (future ripeness/spoilage classes) */
+  --orchard-fresh: #3f9b5b;
+  --orchard-ripening: #e9b824;
+  --orchard-near-spoilage: #e9803a;
+  --orchard-rotten: #b5443a;
+}
+
+/* ── orchard-dark ─────────────────────────────────────────── */
+:root[data-theme="orchard-dark"] {
+  --orchard-background: #121a14;
+  --orchard-surface: #1a251d;
+  --orchard-surface-muted: #223026;
+  --orchard-foreground: #eef3e8;
+  --orchard-muted-foreground: #a9b8a4;
+  --orchard-primary: #5cb97f;
+  --orchard-primary-hover: #6fc98e;
+  --orchard-primary-light: #8ad8a5;
+  --orchard-secondary: #24352a;
+  --orchard-secondary-alt: #3a3226;
+  --orchard-accent: #f5ae5a;
+  --orchard-accent-deep: #f5ae5a;
+  --orchard-border: #2c3b2f;
+  --orchard-border-light: #35453a;
+  --orchard-destructive: #e07a6e;
+  --orchard-success: #5cb97f;
+  --orchard-ring: #5cb97f;
+  --orchard-on-primary: #0f1712;
+  --orchard-danger-on-dark: #f09a90;
+
+  --orchard-background-dark: #0f1712;
+  --orchard-background-dark-alt: #1a251d;
+  --orchard-surface-dark: #223026;
+  --orchard-foreground-dark: #eef3e8;
+  --orchard-foreground-dark-muted: #a9b8a4;
+  --orchard-border-dark: #2c3b2f;
+  --orchard-primary-dark: #5cb97f;
+  --orchard-secondary-dark: #e8c98a;
+  --orchard-accent-dark: #f5ae5a;
+
+  --orchard-fresh: #5cb97f;
+  --orchard-ripening: #e9b824;
+  --orchard-near-spoilage: #e9803a;
+  --orchard-rotten: #e07a6e;
+}
+
+/* ── Map tokens onto Tailwind utility names ─────────────────
+   `inline` makes utilities reference the runtime variables
+   directly so `data-theme` switching works without a rebuild. */
+@theme inline {
+  /* Core palette */
+  --color-background-light: var(--orchard-background);
+  --color-surface: var(--orchard-surface);
+  --color-background-alt: var(--orchard-surface-muted);
+  --color-foreground: var(--orchard-foreground);
+  --color-foreground-muted: var(--orchard-muted-foreground);
+  --color-muted: var(--orchard-surface-muted);
+  --color-primary: var(--orchard-primary);
+  --color-primary-hover: var(--orchard-primary-hover);
+  --color-primary-light: var(--orchard-primary-light);
+  --color-secondary: var(--orchard-secondary);
+  --color-secondary-alt: var(--orchard-secondary-alt);
+  --color-accent: var(--orchard-accent);
+  --color-accent-deep: var(--orchard-accent-deep);
+  --color-border: var(--orchard-border);
+  --color-border-light: var(--orchard-border-light);
+  --color-destructive: var(--orchard-destructive);
+  --color-success: var(--orchard-success);
+  --color-ring: var(--orchard-ring);
+  --color-on-primary: var(--orchard-on-primary);
+
+  /* Dark surface sections */
+  --color-background-dark: var(--orchard-background-dark);
+  --color-background-dark-alt: var(--orchard-background-dark-alt);
+  --color-surface-dark: var(--orchard-surface-dark);
+  --color-foreground-dark: var(--orchard-foreground-dark);
+  --color-foreground-dark-muted: var(--orchard-foreground-dark-muted);
+  --color-border-dark: var(--orchard-border-dark);
+  --color-primary-dark: var(--orchard-primary-dark);
+  --color-secondary-dark: var(--orchard-secondary-dark);
+  --color-accent-dark: var(--orchard-accent-dark);
+
+  /* Freshness states */
+  --color-fresh: var(--orchard-fresh);
+  --color-ripening: var(--orchard-ripening);
+  --color-near-spoilage: var(--orchard-near-spoilage);
+  --color-rotten: var(--orchard-rotten);
+
+  /* Typography (next/font CSS variables, resolved at runtime) */
+  --font-display: var(--orchard-font-display);
+  --font-body: var(--orchard-font-body);
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(31, 42, 31, 0.05);
+  --shadow-sm: 0 1px 3px rgba(31, 42, 31, 0.06);
+  --shadow-md: 0 4px 12px rgba(31, 42, 31, 0.08);
+  --shadow-lg: 0 12px 24px rgba(31, 42, 31, 0.1);
+  --shadow-xl: 0 24px 48px rgba(31, 42, 31, 0.12);
+  --shadow-glow-primary: 0 0 24px rgba(94, 185, 127, 0.3);
+  --shadow-glow-accent: 0 0 24px rgba(242, 159, 61, 0.3);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+
+  /* Asset image filter — suppresses light-edge halos in dark theme */
+  --asset-drop-shadow: drop-shadow(0 4px 16px rgba(31, 42, 31, 0.0));
+}
+
+/* Locale-aware stacks apply to headings, controls, and body copy alike. */
+:root[lang="ur"] {
+  --orchard-font-body: var(--font-noto-nastaliq-urdu), serif;
+  --orchard-font-display: var(--font-noto-nastaliq-urdu), serif;
+}
+:root[lang="ar"] {
+  --orchard-font-body: var(--font-noto-naskh-arabic), serif;
+  --orchard-font-display: var(--font-noto-naskh-arabic), serif;
+}

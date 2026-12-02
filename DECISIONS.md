@@ -1,5 +1,17 @@
 # Project decisions
 
+## Make FYP the combined NIC and administration application
+
+**Date:** 2026-12-02
+**Status:** Accepted
+**Files:** frontend/src/app/, frontend/src/components/, frontend/src/theme/, frontend/messages/, PRODUCT.md, DESIGN.md
+
+In the context of combining the NIC visit experience with the completed FYP administration features,
+facing two independently evolved Next.js applications with shared classifier foundations,
+we decided to keep the FYP backend, models, database, authentication, administration, and live demo as the functional source of truth and migrate the NIC theme and public routes into its frontend,
+to preserve operational behavior while presenting one coherent Fruitelligence product,
+accepting a curated component and translation merge instead of copying either application wholesale.
+
 ## Organize the workspace by use case
 
 **Date:** 2026-11-08

@@ -29,6 +29,7 @@ import {
   type SingleConditionRecommendation,
 } from "@/lib/healthRecommendations";
 import { resizeImageForInference } from "@/lib/resizeForInference";
+import { useStageStatus, type StageStatus } from "@/hooks/useStageStatus";
 
 type InputMode = "upload" | "camera";
 
@@ -617,7 +618,7 @@ async function classifyWithRetry(
 // Main Component
 // ─────────────────────────────────────────────────────────────────────────────
 
-export default function AIClassifierDemo() {
+export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: (status: StageStatus) => void } = {}) {
   const tClass = useTranslations("classifier");
   const tVar = useTranslations("varieties");
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -647,6 +648,18 @@ export default function AIClassifierDemo() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const { isLiveDemo, setIsLiveDemo, capturedImage, setCapturedImage, liveResult, isLiveRetrying } = useLiveDemo();
+
+  const { dataStatus } = useStageStatus({
+    isDragOver,
+    hasImage: !!uploadedImage,
+    scanning: scanning || isLiveDemo,
+    scanCompleted,
+    hasError: !!(error || (isNonDate && validationError)),
+  });
+
+  useEffect(() => {
+    onStatusChange?.(dataStatus);
+  }, [dataStatus, onStatusChange]);
 
   const handleLiveToggle = () => {
     if (isLiveDemo) { setIsLiveDemo(false); return; }

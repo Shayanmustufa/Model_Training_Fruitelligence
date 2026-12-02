@@ -1,65 +1,49 @@
 "use client";
 
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { Globe } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useState, useRef, useEffect } from "react";
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+  const locale = useLocale();
+  const t = useTranslations("language");
   const router = useRouter();
-  const t = useTranslations("navbar");
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const switchLanguage = (locale: string) => {
-    document.cookie = `locale=${locale}; path=/; max-age=31536000`;
-    router.refresh();
-    setIsOpen(false);
-  };
-
+  const [pending, startTransition] = useTransition();
+  if (compact) return (
+    <label title={t("label")} className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-foreground focus-within:ring-2 focus-within:ring-ring">
+      <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
+      <span className="sr-only">{t("label")}</span>
+      <select value={locale} disabled={pending} aria-label={t("label")} aria-busy={pending}
+        className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-wait"
+        onChange={(event) => {
+          const next = event.target.value;
+          if (!["en", "ur", "ar"].includes(next)) return;
+          document.cookie = `locale=${next}; path=/; max-age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+          startTransition(() => router.refresh());
+        }}>
+        <option value="en" lang="en">{t("english")}</option>
+        <option value="ur" lang="ur">{t("urdu")}</option>
+        <option value="ar" lang="ar">{t("arabic")}</option>
+      </select>
+    </label>
+  );
   return (
-    <div className="relative" ref={dropdownRef}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 font-body font-medium text-sm md:text-[15px] px-3.5 py-2 rounded-lg text-primary hover:bg-primary/6 hover:text-primary-hover transition-all duration-200 cursor-pointer focus-ring-custom"
-        aria-label={t("langSwitcherLabel")}
-      >
-        <Globe className="h-5 w-5" />
-      </button>
-
-      {isOpen && (
-        <div className="absolute end-0 mt-2 w-36 bg-surface border border-border/10 rounded-xl shadow-lg py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-          <button
-            onClick={() => switchLanguage("en")}
-            className="w-full text-start px-4 py-2 text-sm text-foreground hover:bg-primary/5 hover:text-primary transition-colors cursor-pointer"
-          >
-            {t("langEnglish")}
-          </button>
-          <button
-            onClick={() => switchLanguage("ur")}
-            className="w-full text-start px-4 py-2 text-sm text-foreground hover:bg-primary/5 hover:text-primary transition-colors cursor-pointer font-urdu"
-          >
-            {t("langUrdu")}
-          </button>
-          <button
-            onClick={() => switchLanguage("ar")}
-            className="w-full text-start px-4 py-2 text-sm text-foreground hover:bg-primary/5 hover:text-primary transition-colors cursor-pointer font-arabic"
-          >
-            {t("langArabic")}
-          </button>
-        </div>
-      )}
-    </div>
+    <label className="flex h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-2 text-foreground">
+      <Globe className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+      <span className="sr-only">{t("label")}</span>
+      <select value={locale} disabled={pending} aria-label={t("label")} aria-busy={pending}
+        className="max-w-24 min-w-0 cursor-pointer bg-surface text-sm text-foreground focus-ring-custom rounded disabled:opacity-60"
+        onChange={(event) => {
+          const next = event.target.value;
+          if (!["en", "ur", "ar"].includes(next)) return;
+          document.cookie = `locale=${next}; path=/; max-age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+          startTransition(() => router.refresh());
+        }}>
+        <option value="en" lang="en">{t("english")}</option>
+        <option value="ur" lang="ur">{t("urdu")}</option>
+        <option value="ar" lang="ar">{t("arabic")}</option>
+      </select>
+    </label>
   );
 }

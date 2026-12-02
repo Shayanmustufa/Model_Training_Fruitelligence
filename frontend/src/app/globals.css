@@ -1,53 +1,5 @@
 @import "tailwindcss";
-
-@theme {
-  --color-primary: #1B4332;
-  --color-primary-hover: #2D6A4F;
-  --color-primary-light: #40916C;
-  --color-secondary: #D4A373;
-  --color-secondary-alt: #E9C46A;
-  --color-accent: #BC6C25;
-  --color-accent-deep: #7F4F24;
-  --color-background-light: #FEFAE0;
-  --color-background-alt: #FAEDCD;
-  --color-surface: #FFFFFF;
-  --color-foreground: #1B1B1B;
-  --color-foreground-muted: #5C5C5C;
-  --color-muted: #F5F0E8;
-  --color-border: #DDA15E;
-  --color-border-light: #E8D5B7;
-  --color-destructive: #DC2626;
-  --color-success: #16A34A;
-  --color-ring: #2D6A4F;
-  --color-on-primary: #FFFFFF;
-
-  /* Dark mode variants for dark sections */
-  --color-background-dark: #0D1F17;
-  --color-background-dark-alt: #132E20;
-  --color-surface-dark: #1A3A29;
-  --color-foreground-dark: #E8E0D4;
-  --color-foreground-dark-muted: #A89B8C;
-  --color-border-dark: #2D5A3F;
-  --color-primary-dark: #40916C;
-  --color-secondary-dark: #E9C46A;
-  --color-accent-dark: #DDA15E;
-
-  --font-display: var(--font-playfair-display), serif;
-  --font-body: var(--font-plus-jakarta-sans), sans-serif;
-  
-  --shadow-sm: 0 1px 3px rgba(27, 67, 50, 0.06);
-  --shadow-md: 0 4px 12px rgba(27, 67, 50, 0.08);
-  --shadow-lg: 0 12px 24px rgba(27, 67, 50, 0.1);
-  --shadow-xl: 0 24px 48px rgba(27, 67, 50, 0.12);
-  --shadow-glow-primary: 0 0 24px rgba(45, 106, 79, 0.3);
-  --shadow-glow-accent: 0 0 24px rgba(188, 108, 37, 0.3);
-
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
-}
+@import "../theme/tokens.css";
 
 /* Custom Base Styles */
 :root {
@@ -59,38 +11,38 @@ html {
 }
 
 body {
-  background-color: var(--color-background-light);
-  color: var(--color-foreground);
-  font-family: var(--font-body);
+  background-color: var(--orchard-background);
+  color: var(--orchard-foreground);
+  font-family: var(--orchard-font-body);
   overflow-x: hidden;
 }
 
 
 /* Glassmorphism Utilities */
 .glass-light {
-  background: rgba(255, 255, 255, 0.7);
+  background: color-mix(in srgb, var(--orchard-surface) 85%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--orchard-border);
 }
 
 .glass-dark {
-  background: rgba(13, 31, 23, 0.85);
+  background: rgba(22, 36, 27, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(45, 106, 79, 0.25);
+  border: 1px solid rgba(92, 185, 127, 0.25);
 }
 
 .glass-card {
-  background: rgba(254, 250, 224, 0.65);
+  background: color-mix(in srgb, var(--orchard-background) 80%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(221, 161, 94, 0.18);
+  border: 1px solid var(--orchard-border);
 }
 
 /* Subtle Organic Grid Pattern Background */
 .organic-pattern {
-  background-image: radial-gradient(rgba(45, 106, 79, 0.1) 1px, transparent 1px);
+  background-image: radial-gradient(color-mix(in srgb, var(--orchard-primary) 10%, transparent) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -107,7 +59,7 @@ body {
 
 /* Smooth active focus outline custom style */
 .focus-ring-custom:focus-visible {
-  outline: 2px solid var(--color-ring);
+  outline: 2px solid var(--orchard-ring);
   outline-offset: 2px;
 }
 
@@ -128,21 +80,21 @@ body {
 
 /* Buttons */
 .btn-primary {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font-family: var(--font-body);
+  background-color: var(--orchard-primary);
+  color: var(--orchard-on-primary);
+  font-family: var(--orchard-font-body);
   font-weight: 600;
   font-size: 0.875rem;
   padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   border: none;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 1px 3px rgba(31, 42, 31, 0.06);
 }
 .btn-primary:hover {
-  background-color: var(--color-primary-hover);
-  box-shadow: var(--shadow-md);
+  background-color: var(--orchard-primary-hover);
+  box-shadow: 0 4px 12px rgba(31, 42, 31, 0.08);
 }
 .btn-primary:active {
   transform: scale(0.98);
@@ -150,18 +102,18 @@ body {
 
 .btn-secondary {
   background-color: transparent;
-  color: var(--color-primary);
-  font-family: var(--font-body);
+  color: var(--orchard-primary);
+  font-family: var(--orchard-font-body);
   font-weight: 600;
   font-size: 0.875rem;
   padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--color-primary);
+  border-radius: 12px;
+  border: 1.5px solid var(--orchard-primary);
   cursor: pointer;
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 .btn-secondary:hover {
-  background-color: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  background-color: color-mix(in srgb, var(--orchard-primary) 6%, transparent);
 }
 
 /* Badge: Origin labels */
@@ -169,7 +121,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-family: var(--font-body);
+  font-family: var(--orchard-font-body);
   font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -180,27 +132,27 @@ body {
   -webkit-backdrop-filter: blur(8px);
 }
 .badge-origin--local {
-  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
-  color: var(--color-primary);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+  background-color: color-mix(in srgb, var(--orchard-primary) 15%, transparent);
+  color: var(--orchard-primary);
+  border: 1px solid color-mix(in srgb, var(--orchard-primary) 25%, transparent);
 }
 .badge-origin--imported {
-  background-color: color-mix(in srgb, var(--color-accent) 15%, transparent);
-  color: var(--color-accent-deep);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  background-color: color-mix(in srgb, var(--orchard-accent) 15%, transparent);
+  color: var(--orchard-accent-deep);
+  border: 1px solid color-mix(in srgb, var(--orchard-accent) 30%, transparent);
 }
 
 /* Variety Card */
 .card-variety {
-  background: var(--color-surface);
-  border-radius: var(--radius-xl);
-  border: 1px solid color-mix(in srgb, var(--color-border) 15%, transparent);
-  box-shadow: var(--shadow-sm);
+  background: var(--orchard-surface);
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--orchard-border) 15%, transparent);
+  box-shadow: 0 1px 3px rgba(31, 42, 31, 0.06);
   overflow: hidden;
   transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 .card-variety:hover {
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 12px 24px rgba(31, 42, 31, 0.1);
   transform: translateY(-2px);
 }
 
@@ -227,5 +179,27 @@ body {
 
 /* Glow shadow utility */
 .shadow-glow-accent {
-  box-shadow: var(--shadow-glow-accent);
+  box-shadow: 0 0 24px rgba(242, 159, 61, 0.3);
 }
+
+/* ========================================
+   ASSET IMAGE UTILITIES
+   ======================================== */
+
+/* Token-driven drop-shadow for WebP assets.
+   Light theme: essentially no filter (opacity 0 shadow).
+   Dark theme override below makes it visible to suppress light halos. */
+.asset-shadow {
+  filter: var(--asset-drop-shadow);
+}
+
+/* Dark theme: add a visible primary-tinted drop-shadow to kill white halos */
+:root[data-theme="orchard-dark"] {
+  --asset-drop-shadow: drop-shadow(0 0 12px color-mix(in srgb, var(--orchard-background) 60%, transparent));
+}
+
+/* Nastaliq needs space for its vertical letterforms. */
+html[lang="ur"] :is(h1, h2, h3, h4, p, button, label, a) { line-height: 2; }
+html[lang="ar"] body { line-height: 1.8; }
+html[dir="rtl"] .tracking-widest,
+html[dir="rtl"] .tracking-wider { letter-spacing: normal; }

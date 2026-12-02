@@ -1,62 +1,28 @@
 import Navbar from "@/components/layout/Navbar";
-import Hero from "@/components/sections/Hero";
-import BentoFeatures from "@/components/sections/BentoFeatures";
-import VarietiesGallery from "@/components/sections/VarietiesGallery";
-import EconomicImpact from "@/components/sections/EconomicImpact";
-import HealthUses from "@/components/sections/HealthUses";
+import HeroSection from "@/components/sections/HeroSection";
+import ProblemStatement from "@/components/sections/ProblemStatement";
+import StakeholderBenefits from "@/components/sections/StakeholderBenefits";
+import ClassifierStage from "@/components/stage/ClassifierStage";
+import FutureScope from "@/components/sections/FutureScope";
+import ImpactSection from "@/components/sections/ImpactSection";
 import AboutUs from "@/components/sections/AboutUs";
-import ClassifierSwitcher from "@/components/sections/ClassifierSwitcher";
-import DatasetVideo from "@/components/sections/DatasetVideo";
-import MarketplaceDemoGate from "@/components/sections/MarketplaceDemoGate";
-import TreeDigitization from "@/components/sections/TreeDigitization";
-import Roadmap from "@/components/sections/Roadmap";
 import Footer from "@/components/layout/Footer";
 import LiveDemoLayout from "@/components/layout/LiveDemoLayout";
 import LiveDemoPanel from "@/components/sections/LiveDemoPanel";
-export const dynamic = "force-dynamic";
-export default async function Home() {
+
+export default function Home() {
   return (
     <LiveDemoLayout rightPanel={<LiveDemoPanel />}>
-      {/* Navigation Header */}
       <Navbar />
-
-      {/* Main Page Layout */}
       <main className="flex-grow">
-        {/* Hero Banner Area */}
-        <Hero />
-
-        {/* AI Classifier Scanner Demo */}
-        <ClassifierSwitcher />
-
-        {/* Dataset Collection Video */}
-        <DatasetVideo />
-
-        {/* Core Pillars Bento Grid */}
-        <BentoFeatures />
-
-        {/* Global/Local Variety Database */}
-        <VarietiesGallery />
-
-        {/* Regional GDP Statistics (Dark section) */}
-        <EconomicImpact />
-
-        {/* Health, Nutritional & Industrial Benefits */}
-        <HealthUses />
-
-        {/* Orchard GIS Traceability Demonstration */}
-        <TreeDigitization />
-
-        {/* Farm-to-Buyer Marketplace Comparison Demo */}
-        <MarketplaceDemoGate />
-
-        {/* Project Creators & Team Bios */}
+        <HeroSection />
+        <ProblemStatement />
+        <StakeholderBenefits />
+        <ClassifierStage />
+        <FutureScope />
+        <ImpactSection />
         <AboutUs />
-
-        {/* Project Timeline Milestones */}
-        <Roadmap />
       </main>
-
-      {/* Footer Branding Area */}
       <Footer />
     </LiveDemoLayout>
   );
