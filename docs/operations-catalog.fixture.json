@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "importId": "demo-reference-v1",
+  "entries": [
+    { "id": "sample-ajwa", "kind": "variety", "name": "Ajwa", "aliases": [], "source": "Rehearsal catalog" },
+    { "id": "sample-kilogram", "kind": "unit", "name": "Kilogram", "aliases": ["kg"], "source": "Rehearsal catalog" },
+    { "id": "sample-premium", "kind": "grade", "name": "Premium sample grade", "aliases": [], "source": "Rehearsal catalog" },
+    { "id": "sample-carton", "kind": "packaging", "name": "Rehearsal carton", "aliases": [], "source": "Rehearsal catalog" },
+    {
+      "id": "sample-sop-v1",
+      "kind": "processing-template",
+      "name": "Sample packing run v1",
+      "aliases": [],
+      "source": "Rehearsal SOP",
+      "steps": [
+        { "code": "intake", "name": "Inspect incoming lot", "optional": false },
+        { "code": "sort", "name": "Grade and sort", "optional": false },
+        { "code": "conditioning", "name": "Condition if needed", "optional": true }
+      ]
+    }
+  ]
+}

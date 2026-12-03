@@ -1,0 +1,32 @@
+{
+  "scripts": {
+    "test:operations": "tsx scripts/test-operations-preview.ts",
+    "test:operations-db": "tsx scripts/test-operations-db.ts",
+    "operations:provision": "tsx scripts/operations-provision.ts",
+    "operations:publish-rules": "tsx scripts/operations-publish-rules.ts",
+    "operations:import-catalog": "tsx scripts/operations-import-catalog.ts",
+    "operations:inventory-outbox": "tsx scripts/operations-inventory-outbox.ts",
+    "operations:map-inventory": "tsx scripts/operations-map-inventory.ts",
+    "db:migrate": "tsx scripts/db-migrate.ts",
+    "db:permissions": "tsx scripts/db-permissions.ts",
+    "db:check": "tsx scripts/db-check.ts",
+    "db:preflight": "tsx scripts/db-preflight.ts"
+  },
+  "dependencies": {
+    "@geoman-io/leaflet-geoman-free": "^2.20.8",
+    "leaflet": "^1.9.4",
+    "qrcode": "1.5.4",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "server-only": "0.0.1",
+    "@next/env": "16.2.11",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.15",
+    "@types/leaflet": "^1.9.23",
+    "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
+    "tsx": "4.23.15"
+  }
+}

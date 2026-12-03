@@ -1,4 +1,5 @@
 import "server-only";
+import { getSessionCookie } from "better-auth/cookies";
 import { getDb } from "../db";
 import { getAuth } from "./server";
 import { createAccessGuards } from "./access-core";
@@ -10,7 +11,10 @@ function guards() {
 }
 
 export function getCurrentAccount(headers: Headers) { return guards().getCurrentAccount(headers); }
-export function getAdminAccess(headers: Headers) { return guards().getAdminAccess(headers); }
+export function getAdminAccess(headers: Headers) {
+  if (!getSessionCookie(headers)) throw new AccessError("UNAUTHENTICATED");
+  return guards().getAdminAccess(headers);
+}
 export async function requirePublicAccess(headers: Headers) {
   void headers;
   return { allowed: true as const };

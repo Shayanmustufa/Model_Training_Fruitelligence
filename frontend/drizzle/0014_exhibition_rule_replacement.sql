@@ -1,0 +1,3 @@
+ALTER TABLE "exhibition_operation_rule_sets" ADD COLUMN "superseded_by" text;--> statement-breakpoint
+ALTER TABLE "exhibition_operation_rule_sets" ADD CONSTRAINT "operation_rule_replacement_fk" FOREIGN KEY ("superseded_by") REFERENCES "public"."exhibition_operation_rule_sets"("version") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "exhibition_operation_rule_sets" ADD CONSTRAINT "operation_rule_replacement_state" CHECK ("exhibition_operation_rule_sets"."superseded_by" is null or ("exhibition_operation_rule_sets"."retired_at" is not null and "exhibition_operation_rule_sets"."superseded_by" <> "exhibition_operation_rule_sets"."version"));

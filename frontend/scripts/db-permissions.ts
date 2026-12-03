@@ -1,4 +1,5 @@
 import { Client, escapeLiteral } from "pg";
+import { operationsRuntimeGrants } from "./operations-grants";
 import { databaseUrl, requireDevelopmentDatabaseUrl, requireProductionDatabaseUrl, requireProductionRuntimeUrl, requireRuntimeUrl, reportDatabaseError } from "./db-common";
 
 async function main() {
@@ -35,6 +36,7 @@ async function main() {
       GRANT SELECT, UPDATE ON TABLE app_settings TO fyp_runtime;
       GRANT SELECT, INSERT ON TABLE admin_audit_logs TO fyp_runtime;
     `);
+    await client.query(operationsRuntimeGrants);
     await client.query("COMMIT");
     console.log("Restricted runtime grants applied; administrator membership and DDL remain owner-only.");
   } catch (error) {

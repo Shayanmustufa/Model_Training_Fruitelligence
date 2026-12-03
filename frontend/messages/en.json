@@ -916,6 +916,8 @@
       "tracking": "Location-based batch tracking"
     },
     "closing": {
+      "preview": "Try the local operations demo",
+      "workspace": "Grower workspace",
       "title": "Explore the beginning of the ecosystem.",
       "description": "Try today's fruit identification experience and see the grower workflow showcase behind our vision.",
       "classifier": "Try fruit identification",

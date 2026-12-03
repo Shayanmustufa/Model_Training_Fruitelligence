@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "mappingId": "inventory-rehearsal-v1",
+  "sourceSiteId": "farm-a",
+  "receiverSiteId": "sample-warehouse-system-site",
+  "lots": {
+    "field-ajwa-01": "RAW-0001"
+  },
+  "locations": {
+    "origin": "VIRTUAL-ORIGIN",
+    "field": "FIELD-A",
+    "transit": "VIRTUAL-TRANSIT",
+    "warehouse": "WAREHOUSE-A"
+  }
+}

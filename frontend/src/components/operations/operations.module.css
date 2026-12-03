@@ -1,0 +1,47 @@
+.workspace {
+  width: min(100% - 2rem, 78rem);
+  margin: 2rem auto 5rem;
+  color: var(--color-foreground);
+}
+
+.hero {
+  padding: clamp(1.5rem, 5vw, 3rem);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: 1.25rem;
+}
+
+.hero h1 { font: 700 clamp(2.5rem, 6vw, 4.5rem)/1.05 var(--font-display), Georgia, serif; margin: .5rem 0 1rem; }
+.hero p { max-width: 50rem; }
+.kicker { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; font-size: .85rem; color: currentColor; }
+.role { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.role select { background: var(--color-surface); color: var(--color-foreground); border-radius: .45rem; padding: .55rem; min-height: 2.75rem; }
+.nav, .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.workspace button { border: 1px solid var(--color-border); padding: .55rem .85rem; min-height: 2.75rem; border-radius: .6rem; background: var(--color-surface); color: var(--color-foreground); cursor: pointer; font-weight: 650; }
+.workspace button:hover:not(:disabled), .nav button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.hero button:hover:not(:disabled) { background: var(--color-surface); color: var(--color-foreground); box-shadow: 0 0 0 2px var(--color-on-primary); }
+.workspace button:disabled { opacity: .5; cursor: default; }
+.workspace :is(button, input, textarea, select, a):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.card { min-width: 0; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); padding: clamp(1rem, 3vw, 1.65rem); display: grid; gap: .85rem; }
+.card h2 { font-size: 1.3rem; font-weight: 750; }
+.card form, .card label { display: grid; gap: .55rem; }
+.card label { font-weight: 650; }
+.card input:not([type="checkbox"]), .card textarea, .card select { width: 100%; min-height: 2.75rem; padding: .55rem .7rem; border: 1px solid var(--color-border); border-radius: .45rem; font-weight: 400; background: var(--color-surface); }
+.card form > button { justify-self: start; }
+.card .check { display: flex; align-items: center; padding-block: .35rem; }
+.evidenceGroup { display: grid; gap: .6rem; border: 1px solid var(--color-border); padding: .75rem; border-radius: .45rem; }
+.evidenceGroup legend { padding-inline: .35rem; font-weight: 700; }
+.card dt { font-weight: 700; }
+.card dd { overflow-wrap: anywhere; margin-bottom: .5rem; }
+.card a { color: var(--color-primary); text-decoration: underline; }
+.card figure img { image-rendering: pixelated; }
+.table { overflow: auto; }
+.table th, .table td { padding: .55rem; border-bottom: 1px solid var(--color-border); text-align: start; white-space: nowrap; }
+.list { display: grid; gap: .55rem; max-height: 20rem; overflow: auto; }
+.stages { display: flex; flex-wrap: wrap; gap: .45rem; text-transform: capitalize; }
+.stages li { border: 1px solid var(--color-border); padding: .35rem .6rem; border-radius: 2rem; }
+.stages [aria-current] { background: var(--color-background-alt); font-weight: 750; }
+.notice, .error { padding: .75rem 1rem; border-radius: .6rem; margin: .75rem 0; background: var(--color-background-alt); }
+.error { background: #fae3dc; color: #6c271e; }
+@media (max-width: 46rem) { .grid { grid-template-columns: 1fr; } }

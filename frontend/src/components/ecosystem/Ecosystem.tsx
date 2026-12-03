@@ -23,7 +23,7 @@ const heading = "font-display text-3xl font-bold leading-tight text-foreground s
 const eyebrow = "mb-4 text-sm font-semibold tracking-wide text-primary";
 const body = "text-base leading-relaxed text-foreground-muted";
 
-export default function Ecosystem() {
+export default function Ecosystem({ growerAccess, growerPreview }: { growerAccess: boolean; growerPreview: boolean }) {
   const t = useTranslations("ecosystemPage");
   const locale = useLocale();
   const number = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 });
@@ -132,7 +132,7 @@ export default function Ecosystem() {
         </section>
 
         <section aria-labelledby="closing-heading" className="border-t border-border bg-primary/10 py-14 sm:py-16">
-          <Container className="text-center"><h2 id="closing-heading" className={heading}>{t("closing.title")}</h2><p className={`mx-auto mt-5 max-w-2xl ${body}`}>{t("closing.description")}</p><div className="mt-8 flex flex-wrap justify-center gap-3"><Link href="/#classifier" className="btn-primary inline-flex min-h-11 items-center gap-2 focus-ring-custom">{t("closing.classifier")}<ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /></Link><Link href="/showcase#dashboard" className="btn-secondary inline-flex min-h-11 items-center gap-2 focus-ring-custom">{t("closing.showcase")}<ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /></Link></div></Container>
+          <Container className="text-center"><h2 id="closing-heading" className={heading}>{t("closing.title")}</h2><p className={`mx-auto mt-5 max-w-2xl ${body}`}>{t("closing.description")}</p><div className="mt-8 flex flex-wrap justify-center gap-3"><Link href="/#classifier" className="btn-primary inline-flex min-h-11 items-center gap-2 focus-ring-custom">{t("closing.classifier")}<ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /></Link><Link href="/showcase#dashboard" className="btn-secondary inline-flex min-h-11 items-center gap-2 focus-ring-custom">{t("closing.showcase")}<ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /></Link>{growerPreview && <Link href="/operations-preview" className="btn-secondary inline-flex min-h-11 items-center gap-2 focus-ring-custom">{t("closing.preview")}</Link>}{growerAccess && <Link href="/operations" className="btn-secondary inline-flex min-h-11 items-center gap-2 focus-ring-custom">{t("closing.workspace")}</Link>}</div></Container>
         </section>
       </main>
       <footer className="border-t border-border bg-surface py-6"><Container className="flex flex-wrap items-center justify-between gap-3 text-sm text-foreground-muted"><p>{t("footerNote")}</p><Link href="/" className="inline-flex min-h-11 items-center rounded-lg font-semibold text-primary focus-ring-custom">{t("backHome")}</Link></Container></footer>

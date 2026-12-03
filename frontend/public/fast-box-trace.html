@@ -1,0 +1,51 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ajwa dates | Fruitelligence package trace</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f5ed;--card:#fffefa;--text:#17281d;--muted:#536359;--line:#d8e1d5;--hero:#12382a;--mint:#c8f0c4;--accent:#246742}
+@media(prefers-color-scheme:dark){:root{--bg:#111a14;--card:#19251d;--text:#eef4e9;--muted:#b4c4b5;--line:#36493b;--accent:#a4deb0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:53rem;margin:auto;padding:clamp(1rem,5vw,2.5rem)}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+header strong{font-family:Georgia,serif;font-size:1.35rem}header span,.meta{color:var(--muted);font-size:.875rem}
+.hero{background:var(--hero);color:#fff;padding:clamp(1.4rem,6vw,3rem);border-radius:1.5rem}
+.hero p{margin:0;color:#d9e9dc}.status{display:inline-block;background:var(--mint);color:#153a27;padding:.3rem .8rem;border-radius:2rem;font-weight:750}
+h1{font:700 clamp(2.7rem,8vw,4.5rem)/1 Georgia,serif;margin:.85rem 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.7rem;margin:1rem 0}
+.stats div,.journey{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem}
+dt{font-size:.85rem;color:var(--muted)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+h2{margin:.2rem 0 1rem;font-size:1.35rem}.journey{padding:clamp(1rem,4vw,1.6rem)}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;min-height:3rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-weight:700}
+summary::after{content:"+";color:var(--accent);font-size:1.25rem}details[open]>summary::after{content:"−"}
+details p{margin:0 0 1rem;color:var(--muted)}summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+footer{margin-top:1rem;color:var(--muted);font-size:.875rem}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Fruitelligence</strong><span>Sample trace</span></header>
+<section class="hero" aria-labelledby="package">
+<span class="status">Delivered</span>
+<h1 id="package">Ajwa dates</h1>
+<p>Package fast-box</p>
+</section>
+<dl class="stats">
+<div><dt>Net weight</dt><dd>2 kg</dd></div>
+<div><dt>Harvested</dt><dd><time datetime="2026-12-02">2 Dec 2026</time></dd></div>
+<div><dt>Packed</dt><dd><time datetime="2026-12-03">3 Dec 2026</time></dd></div>
+</dl>
+<section class="journey" aria-labelledby="journey">
+<h2 id="journey">Package journey</h2>
+<details open><summary>Harvested at FAST Test Block</summary><p>10 kg of Ajwa dates were recorded in harvest lot <strong>fast-lot</strong> during cycle <strong>fast-cycle</strong>.</p></details>
+<details><summary>Received and processed</summary><p>The warehouse received 10 kg. Run <strong>fast-run</strong> produced 9 kg of Premium dates in lot <strong>fast-output</strong> and recorded 1 kg of sorting loss.</p></details>
+<details><summary>Inspected and packed</summary><p>The lot passed inspection under reference <strong>FAST-QA</strong>. The team packed 2 kg and recorded the handling instruction <strong>Keep dry</strong>.</p></details>
+<details><summary>Dispatched and delivered</summary><p>Consignment <strong>fast-shipment</strong> passed the sample clearance check and was delivered to <strong>test-market</strong>.</p></details>
+</section>
+<footer>Synthetic FAST walkthrough data.</footer>
+</main>
+</body>
+</html>

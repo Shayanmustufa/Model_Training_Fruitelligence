@@ -8,5 +8,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function EcosystemPage() {
-  return <Ecosystem />;
+  return <Ecosystem growerAccess={process.env.OPERATIONS_LIVE === "1"}
+    growerPreview={process.env.NODE_ENV === "development" && process.env.OPERATIONS_PREVIEW === "1"} />;
 }

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "purpose": "Synthetic acceptance scenario only",
+  "quantityUnit": "kg",
+  "farm": {
+    "id": "farm-demo",
+    "name": "Demo Date Farm",
+    "boundary": {
+      "type": "Polygon",
+      "coordinates": [[[67.10, 25.10], [67.12, 25.10], [67.12, 25.12], [67.10, 25.12], [67.10, 25.10]]]
+    }
+  },
+  "plot": {
+    "id": "plot-demo",
+    "farmId": "farm-demo",
+    "boundaryRevision": 1,
+    "boundary": {
+      "type": "Polygon",
+      "coordinates": [[[67.105, 25.105], [67.11, 25.105], [67.11, 25.11], [67.105, 25.11], [67.105, 25.105]]]
+    }
+  },
+  "cycle": {
+    "id": "cycle-ajwa-demo",
+    "plotId": "plot-demo",
+    "variety": "Ajwa",
+    "season": 2026,
+    "reportStatus": "approved",
+    "treatmentDeclaration": "none_declared"
+  },
+  "harvestLots": [
+    { "id": "field-ajwa-01", "harvestDate": "2026-11-18", "weight": "50.000" },
+    { "id": "field-ajwa-02", "harvestDate": "2026-11-19", "weight": "10.000" }
+  ],
+  "receipts": [
+    { "id": "receipt-01", "lotId": "field-ajwa-01", "accepted": "40.000", "rejected": "0.000" },
+    { "id": "receipt-02", "lotId": "field-ajwa-01", "accepted": "8.000", "rejected": "2.000" },
+    { "id": "receipt-03", "lotId": "field-ajwa-02", "accepted": "10.000", "rejected": "0.000" }
+  ],
+  "processingRun": {
+    "id": "run-01",
+    "inputs": [
+      { "lotId": "field-ajwa-01", "weight": "48.000" },
+      { "lotId": "field-ajwa-02", "weight": "10.000" }
+    ],
+    "outputs": [
+      { "lotId": "packed-ajwa-01", "weight": "52.000" },
+      { "lotId": "downgraded-ajwa-01", "weight": "4.000" }
+    ],
+    "documentedLoss": "2.000"
+  },
+  "packages": [
+    { "serial": "demo-box-01", "lotId": "packed-ajwa-01", "weight": "2.000" },
+    { "serial": "demo-box-02", "lotId": "packed-ajwa-01", "weight": "2.000" }
+  ],
+  "expected": {
+    "outstandingAfterFirstReceipt": "10.000",
+    "warehouseAcceptedAfterAllReceipts": "58.000",
+    "warehouseRejectedAfterAllReceipts": "2.000",
+    "packedLotUnallocatedAfterPacking": "48.000",
+    "replayedReceiptAddsStock": false,
+    "destinations": [
+      { "scenario": "synthetic_reviewed_complete", "decision": "pass" },
+      { "scenario": "missing_applicable_evidence", "decision": "hold" }
+    ],
+    "recallFromLot": "field-ajwa-02",
+    "affectedPackageSerials": ["demo-box-01", "demo-box-02"]
+  }
+}
