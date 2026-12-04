@@ -1,5 +1,7 @@
 # Fruitelligence FYP directory guide
 
+[Final v4 setup and geofencing walkthrough](final-v4-setup.md)
+
 ## Active applications
 
 | Folder | Purpose | Repository/runtime |

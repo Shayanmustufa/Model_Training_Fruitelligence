@@ -96,3 +96,27 @@ unique index to the existing auth user table without replacing any tables or
 legacy accounts. See [basic accounts](./basic-accounts-plan.md), [setup](./phase-8-accounts.md),
 and [current policy](./public-access.md). SMTP/OAuth/application MFA are excluded.
 Production migration/release is separate; never copy development data there.
+
+## Geofencing preview
+
+The local preview defaults to `GEOFENCING_PREVIEW_STORAGE=file`. To switch to
+Neon, configure the development `DATABASE_URL`, `DIRECT_DATABASE_URL` and
+`APP_DATABASE_ENV=development` described above. In `frontend`, run
+`npm.cmd run db:migrate` and `npm.cmd run db:permissions`, then set
+`GEOFENCING_PREVIEW_STORAGE=neon` and restart the development services.
+
+Open the preview on the machine with the local records first. If the Neon
+workspace does not exist, initialization imports the snapshot in
+`.dev-runtime/geofencing-v1.json`, including any issued trace tokens. A populated
+Neon workspace takes precedence on subsequent boots. Switching back to file
+mode reads the original local snapshot. The preview uses simulated roles and stays
+limited to a development server on loopback.
+
+Destination screening uses the European Commission active-substance identifiers,
+the cited EU food-residue rules, and the December 2024 PAN International reported
+restriction workbook. A PAN match triggers a preview review hold. Reported
+pesticide-use and chemical-import restrictions cannot establish whether a food
+shipment meets the destination's residue or import requirements. The country
+picker covers ISO 3166-1 destinations. A missing registry entry is displayed
+explicitly. To rebuild the PAN lookup, pass the reviewed workbook and the EU
+active-substance NDJSON export to `scripts/import-geofencing-restrictions.py`.

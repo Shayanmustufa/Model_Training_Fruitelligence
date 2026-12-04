@@ -20,6 +20,7 @@ async function main() {
     const expected = ["user", "session", "account", "verification", "two_factor", "rate_limit", "admin_accounts", "visitors", "visitor_sessions", "health_profiles", "consents", "scans", "subscribers", "app_settings", "admin_audit_logs", "workbench_submissions", "workbench_images", "workbench_image_chunks", "workbench_pull_leases"];
     const postgisTables = new Set(["spatial_ref_sys", "geometry_columns", "geography_columns"]);
     const operationPrivileges: Record<string, boolean[]> = {
+      geofencing_preview_workspaces: [true, true, false, false],
       exhibition_operation_sites: [true, false, false, false],
       exhibition_operation_assignments: [true, false, false, false],
       exhibition_operation_events: [true, true, false, false],
@@ -51,6 +52,8 @@ async function main() {
       else assert.deepEqual([p.insert, p.update, p.delete], [true, true, true]);
     }
     for (const [table, column, privilege] of [
+      ["geofencing_preview_workspaces", "revision", "UPDATE"],
+      ["geofencing_preview_workspaces", "snapshot", "UPDATE"],
       ["exhibition_operation_sites", "revision", "UPDATE"],
       ["exhibition_operation_sites", "snapshot", "UPDATE"],
       ...["exhibition_operation_trace_tokens", "exhibition_operation_consignment_tokens"].flatMap(table =>

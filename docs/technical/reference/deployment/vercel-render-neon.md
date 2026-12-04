@@ -6,8 +6,8 @@ deployment notes are historical evidence and may describe retired auth flows.
 
 ## 1. Choose one release branch
 
-The updated application baseline is `620ae76` on
-`Shayanmustufa/Model_Training_Fruitelligence`, branch `version-3`.
+The updated application baseline is `c9a4787` on
+`Shayanmustufa/Model_Training_Fruitelligence`, branch `final_v4_fyp`.
 The release destination is `decryptedsoul/FYP_Fruitelligence`, branch `main`,
 including this baseline and the deployment configuration changes.
 Point BOTH hosting services to that same repository and branch. The training
@@ -35,14 +35,19 @@ development Neon branch and separate auth secrets.
 (`round-bonus-75735588`), `neondb` database, owner `neondb_owner`, and separate
 production/development endpoints. The old `agrovisoon-fyp` project is untouched.
 Use connection URLs from this new project; do not substitute old-project URLs.
-Both branches have the 15 application migrations and the PostGIS spatial
-companion. The production `fyp_runtime` password was rotated to a 64-character
+Production has all 16 application migrations (including geofencing preview
+storage in 0015) and the PostGIS spatial companion. The production `fyp_runtime` password was rotated to a 64-character
 random secret, restricted grants were applied, and `db-check --production`
 passed. Its pooled URL is stored only in the ignored local operator file
 `frontend/.env.production.local`; move it to Vercel Production `DATABASE_URL`
 through the provider's secret settings. The Neon CLI may still display its
 previous generated password; do not use that stale URL or commit the local file.
 Keep `OPERATIONS_LIVE=0` until real site assignments and rules are ready.
+The final-v4 geofencing preview remains development-only and loopback-only;
+the new table and its scoped grants are deployed, but `OPERATIONS_PREVIEW` and
+`GEOFENCING_PREVIEW_STORAGE` are not enabled on Vercel. The development Neon
+branch can receive migration 0015 separately when shared preview storage is
+needed.
 
 On a trusted local operator shell, set these process environment values without
 putting secrets in command history or source control (a password manager or
@@ -134,7 +139,7 @@ Vercel project to it), and configure:
 - Framework: Next.js; Root Directory: `frontend`.
 - Node.js: 22.x; install command: `npm ci`; build command: `npm run build`.
 - Production Branch: `main` in `decryptedsoul/FYP_Fruitelligence`, containing
-  `version-3` (`620ae76`) and these deployment changes.
+  `final_v4_fyp` (`c9a4787`) and these deployment changes.
 - Keep `frontend/vercel.json`: its daily retention cron is part of the app.
 
 Configure the following **Production** variables before deployment. A safe
@@ -176,10 +181,10 @@ loaded and both gates active. Vercel Production `CLASSIFY_API_URL` points to
 this service; the public `/api/keepalive` proxy confirmed the complete health
 payload. The older portfolio classifier service remains unchanged.
 
-## 5. Activate version-3 operations
+## 5. Activate protected operations
 
 Run the preflight before migration and stop on a migration history mismatch or
-untracked tables. The normal migration runner now includes migrations 0009-0014;
+untracked tables. The normal migration runner includes migrations 0009-0015;
 do not execute individual migration files by hand or reset existing history.
 Reapply runtime permissions after migration, then run the database check.
 

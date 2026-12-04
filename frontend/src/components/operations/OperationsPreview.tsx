@@ -2,12 +2,13 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { completedAjwaDemo, demoBoundaries, exampleOperations, replayOperations, type OperationInput } from "@/lib/operations/demo";
 import { canOperate, operationRoles, type OperationRole } from "@/lib/operations/permissions";
-import { catalogKinds, indexCatalog, searchIndexedCatalog, type CatalogKind } from "@/lib/operations/catalog";
+import type { CatalogKind } from "@/lib/operations/catalog";
 import ClearanceForm from "./ClearanceForm";
 import OperationsOverview from "./OperationsOverview";
 import OperationsAudit from "./OperationsAudit";
@@ -21,7 +22,7 @@ import styles from "./operations.module.css";
 const BoundaryMap = dynamic(() => import("./BoundaryMap"), { ssr: false, loading: () => <p>Loading boundary editor…</p> });
 const storageKey = "fruitelligence.operations-preview.v1";
 const demoSite = "ajwa-demo-site";
-const modules = ["Overview", "Farms", "Catalog", "Stock", "Processing", "Shipments", "Trace and recall", "Audit"] as const;
+const modules = ["Overview", "Farms", "Stock", "Processing", "Shipments", "Trace and recall", "Audit"] as const;
 type Module = typeof modules[number];
 const kg = (grams: number) => `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(grams / 1000)} kg`;
 const field = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -68,6 +69,7 @@ type TraceLabel = { serial: string; token: string; scope?: "consignment" };
 type LiveWorkspace = { id: string; name: string; revision: number; workflow: Workflow; labels: TraceLabel[]; roles: OperationRole[]; inventoryHandoff: InventoryHandoff };
 
 export default function OperationsPreview({ live, workforce = false }: { live?: LiveWorkspace; workforce?: boolean }) {
+  const plantingText = useTranslations("operationsPlanting");
   const [state, setState] = useState(() => live?.workflow ?? initialWorkflow());
   const [loaded, setLoaded] = useState(!!live);
   const [revision, setRevision] = useState(live?.revision ?? 0);
@@ -106,11 +108,7 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
   const [qr, setQr] = useState("");
   const [traceLink, setTraceLink] = useState("");
   const [role, setRole] = useState<OperationRole | "all">("all");
-  const [catalogTerm, setCatalogTerm] = useState("");
-  const [catalogKind, setCatalogKind] = useState<CatalogKind | "all">("all");
-  const [newCatalogKind, setNewCatalogKind] = useState<CatalogKind>("commodity");
-  const [catalogPage, setCatalogPage] = useState(0);
-  const [includeInactive, setIncludeInactive] = useState(false);
+  const [newPlantingEntry, setNewPlantingEntry] = useState<{ id: string; kind: "commodity" | "variety" } | null>(null);
 
   useEffect(() => {
     if (live) return;
@@ -267,10 +265,6 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
   const storage = storageLocations(state);
   const stockColumns = ["field", "transit", ...storage, "rejected", "quality-hold", "packed", "dispatched", "return-quarantine", "return-rework", "return-discarded", "count-loss", "transit-shortage"];
   const activeCatalog = (state.catalog ?? []).filter(item => !item.retired);
-  const catalogIndex = useMemo(() => indexCatalog(state.catalog ?? []), [state.catalog]);
-  const filteredCatalog = searchIndexedCatalog(catalogIndex, catalogTerm, catalogKind, includeInactive);
-  const lastCatalogPage = Math.max(0, Math.ceil(filteredCatalog.length / 10) - 1);
-  const currentCatalogPage = Math.min(catalogPage, lastCatalogPage);
   const runs = state.runs ?? [];
   const reversibleMoves = state.movements.filter(move => move.reversible && !state.movements.some(item => item.reverses === move.id));
   const cycle = state.cycles?.find(item => item.id === selectedCycle);
@@ -294,7 +288,7 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
     userId: "operator", assignments: currentRoles.map(value => ({ siteId: demoSite, role: value })),
   }, type, [demoSite]);
   const canEditCatalog = allowed("catalog-add");
-  function inlineCatalog(label: string, kind: CatalogKind, onSaved: (id: string) => void, commodityId?: string) {
+  function inlineCatalog(label: string, kind: CatalogKind, onSaved: (id: string) => void) {
     if (!canEditCatalog) return null;
     return <details><summary>Add {label}</summary>
       <form onSubmit={event => {
@@ -303,7 +297,6 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
         const id = field(data, "id");
         attempt(() => run({ type: "catalog-add", entry: {
           id, kind, name: field(data, "name"), source: field(data, "source"), aliases: [],
-          ...(commodityId ? { commodityId } : {}),
           ...(kind === "processing-template" ? { steps: [{ code: "sort", name: "Inspect, sort and weigh", optional: false }] } : {}),
         } }, () => onSaved(id)));
       }}>
@@ -347,10 +340,9 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
       </>}
     </header>
     <nav className={styles.nav} aria-label="Operations workflows">
-      {modules.filter(name => !["Catalog", "Trace and recall", "Audit"].includes(name)).map(name => <button type="button" key={name} aria-pressed={module === name} onClick={() => setModule(name)}>{name}</button>)}
-      {(canEditCatalog || showAudit) && <details><summary>Settings</summary>
-        {canEditCatalog && <button type="button" onClick={() => setModule("Catalog")}>Catalog</button>}
-        {showAudit && <button type="button" onClick={() => setModule("Audit")}>Audit</button>}
+      {modules.filter(name => !["Trace and recall", "Audit"].includes(name)).map(name => <button type="button" key={name} aria-pressed={module === name} onClick={() => setModule(name)}>{name}</button>)}
+      {showAudit && <details><summary>Settings</summary>
+        <button type="button" onClick={() => setModule("Audit")}>Audit</button>
       </details>}
     </nav>
     {error && <p className={styles.error} role="alert">{error}</p>}
@@ -400,28 +392,59 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
               <p>{plantings.length ? `${plantings.map(item => `${name(item.commodityId)} · ${name(item.varietyId)} (${item.trees})`).join(", ")} · ${plantings.reduce((sum, item) => sum + item.trees, 0)} trees` : "Tree count unknown"}</p>
               <div className={styles.actions}>
                 <button type="button" onClick={() => setFocusedBlock(block.id)}>Show on map</button>
-                {allowed("add-planting") && <button type="button" onClick={() => { setPlantingBlock(block.id); setPlantingFruit(""); setPlantingVariety(""); }}>Add planting</button>}
+                {allowed("add-planting") && <button type="button" onClick={() => { setPlantingBlock(block.id); setPlantingFruit(""); setPlantingVariety(""); setNewPlantingEntry(null); }}>Add planting</button>}
                 {allowed("start-cycle") && <button type="button" disabled={!plantings.length} onClick={() => setRegisterBlock(block.id)}>Register cycle</button>}
               </div>
               {plantingBlock === block.id && <>
-                {inlineCatalog("fruit type", "commodity", id => { setPlantingFruit(id); setPlantingVariety(""); })}
-                {plantingFruit && inlineCatalog("variety", "variety", setPlantingVariety, plantingFruit)}
                 <form onSubmit={event => submit(event, data => ({
-                type: "add-planting", plotId: block.id, planting: { id: crypto.randomUUID(), commodityId: plantingFruit,
-                  varietyId: field(data, "variety"), trees: Number(field(data, "trees")) },
-              }))}>
-                <label>Fruit type<select required value={plantingFruit} onChange={event => { setPlantingFruit(event.target.value); setPlantingVariety(""); }}>
-                  <option value="">Choose a fruit</option>
-                  {activeCatalog.filter(item => item.kind === "commodity").map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
-                </select></label>
-                <label>Variety<select required name="variety" value={plantingVariety} onChange={event => setPlantingVariety(event.target.value)}>
-                  <option value="">Choose a variety</option>
-                  {activeCatalog.filter(item => item.kind === "variety" && item.commodityId === plantingFruit)
-                    .map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
-                </select></label>
-                <label>Number of trees<input name="trees" type="number" required min="1" step="1" /></label>
-                <button>Save planting</button>
-              </form></>}
+                  type: "add-planting", plotId: block.id, planting: { id: crypto.randomUUID(), commodityId: plantingFruit,
+                    varietyId: field(data, "variety"), trees: Number(field(data, "trees")) },
+                }))}>
+                  <label>{plantingText("fruitType")}<select required value={plantingFruit} disabled={saving} onChange={event => {
+                    setPlantingFruit(event.target.value);
+                    setPlantingVariety("");
+                    setNewPlantingEntry(null);
+                  }}>
+                    <option value="">{plantingText("chooseFruit")}</option>
+                    {activeCatalog.filter(item => item.kind === "commodity").map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
+                  </select></label>
+                  {canEditCatalog && <button type="button" disabled={saving} aria-expanded={newPlantingEntry?.kind === "commodity"}
+                    onClick={() => setNewPlantingEntry({ id: crypto.randomUUID(), kind: "commodity" })}>{plantingText("addFruit")}</button>}
+                  <label>{plantingText("variety")}<select required name="variety" value={plantingVariety}
+                    disabled={!plantingFruit || saving} onChange={event => setPlantingVariety(event.target.value)}>
+                    <option value="">{plantingText("chooseVariety")}</option>
+                    {activeCatalog.filter(item => item.kind === "variety" && item.commodityId === plantingFruit)
+                      .map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
+                  </select></label>
+                  {canEditCatalog && plantingFruit && <button type="button" disabled={saving} aria-expanded={newPlantingEntry?.kind === "variety"}
+                    onClick={() => setNewPlantingEntry({ id: crypto.randomUUID(), kind: "variety" })}>{plantingText("addVariety")}</button>}
+                  <label>{plantingText("treeCount")}<input name="trees" type="number" required min="1" step="1" /></label>
+                  <button disabled={saving || !plantingVariety}>{plantingText("savePlanting")}</button>
+                </form>
+                {canEditCatalog && newPlantingEntry && <form key={newPlantingEntry.id} onSubmit={event => submit(event, data => ({
+                  type: "catalog-add",
+                  entry: {
+                    ...newPlantingEntry, name: field(data, "name"), aliases: [], source: "Orchard planting form",
+                    ...(newPlantingEntry.kind === "variety" ? { commodityId: plantingFruit } : {}),
+                  },
+                }), () => {
+                  if (newPlantingEntry.kind === "commodity") {
+                    setPlantingFruit(newPlantingEntry.id);
+                    setPlantingVariety("");
+                  } else {
+                    setPlantingVariety(newPlantingEntry.id);
+                  }
+                  setNewPlantingEntry(null);
+                })}>
+                  <label>{plantingText(newPlantingEntry.kind === "commodity" ? "fruitName" : "varietyName")}
+                    <input name="name" required maxLength={160} disabled={saving} />
+                  </label>
+                  <div className={styles.actions}>
+                    <button disabled={saving}>{plantingText(newPlantingEntry.kind === "commodity" ? "saveFruit" : "saveVariety")}</button>
+                    <button type="button" disabled={saving} onClick={() => setNewPlantingEntry(null)}>{plantingText("cancel")}</button>
+                  </div>
+                </form>}
+              </>}
               {registerBlock === block.id && <form onSubmit={event => submit(event, data => {
                 const planting = plantings.find(item => item.id === field(data, "planting"));
                 if (!planting) throw new Error("Choose a planting in this orchard block.");
@@ -542,75 +565,6 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
               <Choice name="lot" label="Harvest with an older report" choices={amendableHarvests.map(lot => lot.id)} />
               <Input name="reason" label="Evidence amendment reason" /><button>Link latest approved report</button>
             </form>}
-        </Section>
-      </>}
-      {module === "Catalog" && <>
-        <Section title="Catalog imports">
-          <p>Use the site catalog import command to validate a manifest before applying it with an authorized supervisor.</p>
-          <code>npm run operations:import-catalog -- path/to/catalog.json</code>
-        </Section>
-        <Section title="Find reference records">
-          <label>Search by name, alias or code<input value={catalogTerm} onChange={event => { setCatalogTerm(event.target.value); setCatalogPage(0); }} /></label>
-          <label>Record type<select value={catalogKind} onChange={event => { setCatalogKind(event.target.value as CatalogKind | "all"); setCatalogPage(0); }}>
-            <option value="all">All types</option>{catalogKinds.map(kind => <option key={kind}>{kind}</option>)}
-          </select></label>
-          <label className={styles.check}><input type="checkbox" checked={includeInactive} onChange={event => { setIncludeInactive(event.target.checked); setCatalogPage(0); }} />Show retired records</label>
-          {filteredCatalog.length ? <ul className={styles.list}>{filteredCatalog.slice(currentCatalogPage * 10, currentCatalogPage * 10 + 10).map(item =>
-            <li key={item.id}><strong>{item.name}</strong> ({item.id}) · {item.kind} · {item.source}
-              {item.retired && (item.mergedInto ? ` · Merged into ${item.mergedInto}` : " · Retired")}
-              {item.aliases.length > 0 && <p>Aliases {item.aliases.join(", ")}</p>}</li>)}</ul> : <p>No matching records.</p>}
-          {lastCatalogPage > 0 && <div className={styles.actions}>
-            <button type="button" disabled={currentCatalogPage === 0} onClick={() => setCatalogPage(currentCatalogPage - 1)}>Previous</button>
-            <span>Page {currentCatalogPage + 1} of {lastCatalogPage + 1}</span>
-            <button type="button" disabled={currentCatalogPage === lastCatalogPage} onClick={() => setCatalogPage(currentCatalogPage + 1)}>Next</button>
-          </div>}
-        </Section>
-        <Section title="Add catalog record">
-          <form onSubmit={event => submit(event, data => ({
-            type: "catalog-add",
-            entry: {
-              id: field(data, "id"), kind: newCatalogKind, name: field(data, "name"), source: field(data, "source"),
-              aliases: field(data, "aliases").split(",").map(item => item.trim()).filter(Boolean),
-              ...(newCatalogKind === "processing-template" ? { steps: field(data, "steps").split(/\r?\n/).filter(line => line.trim()).map(line => {
-                const [code, name, optional, extra] = line.split("|").map(item => item.trim());
-                if (!code || !name || !["required", "optional"].includes(optional) || extra !== undefined)
-                  throw new Error("Enter each step as code | name | required or optional.");
-                return { code, name, optional: optional === "optional" };
-              }) } : {}),
-            },
-          }))}>
-            <label>Type<select value={newCatalogKind} onChange={event => setNewCatalogKind(event.target.value as CatalogKind)}>
-              {catalogKinds.map(kind => <option key={kind}>{kind}</option>)}
-            </select></label>
-            <Input name="id" label="Stable code" /><Input name="name" label="Display name" /><Input name="source" label="Provenance or SOP version reference" />
-            <Input name="aliases" label="Aliases (comma separated, optional)" optional />
-            {newCatalogKind === "processing-template" && <label>Ordered processing steps<textarea name="steps" required rows={5}
-              placeholder="intake | Intake inspection | required" /></label>}
-            <button>Add record</button>
-          </form>
-        </Section>
-        {allowed("catalog-link-variety") && activeCatalog.some(item => item.kind === "variety" && !item.commodityId) &&
-          <Section title="Link existing varieties">
-            <form onSubmit={event => submit(event, data => ({
-              type: "catalog-link-variety", entryId: field(data, "variety"), commodityId: field(data, "fruit"),
-            }))}>
-              <Choice name="variety" label="Unlinked variety" choices={activeCatalog.filter(item => item.kind === "variety" && !item.commodityId).map(item => item.id)} />
-              <Choice name="fruit" label="Fruit type" choices={activeCatalog.filter(item => item.kind === "commodity").map(item => item.id)} />
-              <button>Link variety</button>
-            </form>
-          </Section>}
-        <Section title="Retire or merge a record">
-          <form onSubmit={event => submit(event, data => {
-            const target = field(data, "target");
-            const common = { entryId: field(data, "entry"), reason: field(data, "reason") };
-            return target ? { type: "catalog-merge", targetId: target, ...common } : { type: "catalog-retire", ...common };
-          })}>
-            <Choice name="entry" label="Active record code" choices={activeCatalog.map(item => item.id)} />
-            <label>Merge target<select name="target"><option value="">Retire without merging</option>
-              {activeCatalog.filter(item => item.kind !== "processing-template").map(item => <option key={item.id} value={item.id}>{item.name} ({item.id})</option>)}
-            </select></label>
-            <Input name="reason" label="Reason" /><button>Save catalog change</button>
-          </form>
         </Section>
       </>}
       {module === "Stock" && <>

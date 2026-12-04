@@ -387,3 +387,15 @@ production runtime role was rotated to a 64-character random password and
 verified with restricted grants; provider deployment and site activation remain
 separate steps.
 
+## Integrate final-v4 behind the existing production gates
+
+**Date:** 2026-12-04
+**Status:** Accepted
+**Files:** frontend/scripts/db-check.ts, frontend/drizzle/0015_geofencing_preview_storage.sql, docs/technical/reference/deployment/vercel-render-neon.md
+
+In the context of integrating `final_v4_fyp` into the deployed FYP application,
+facing a new preview table and existing protected operations, we decided to
+apply migration 0015 and its column-scoped runtime grants while leaving
+`OPERATIONS_LIVE=0` and the loopback geofencing preview disabled on Vercel,
+accepting a separate operator activation step for real site assignments.
+

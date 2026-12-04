@@ -173,15 +173,18 @@ build/commit/review rule. Setup and current phase status are documented in
 
 ## Version-3 hosted operations
 
-The release baseline includes `model-training/version-3` (`620ae76`). Follow
+The release baseline includes `model-training/final_v4_fyp` (`c9a4787`). Follow
 [current deployment settings](docs/technical/reference/deployment/vercel-render-neon.md).
 Neon project metadata now targets the separate `Fruitelligence DB` project in
 `aws-us-east-2`; the previous `agrovisoon-fyp` project remains untouched.
-Keep `OPERATIONS_LIVE=0` until preflight, migrations 0009-0014, runtime grants
+Keep `OPERATIONS_LIVE=0` until preflight, migrations 0009-0015, runtime grants
 and real site assignments are verified; then set it to `1` on Vercel and redeploy.
 `OPERATIONS_PREVIEW` is loopback development-only. Owner credentials and
 `OPERATIONS_SITE_*` provisioning values are local operator settings, never
 Vercel runtime secrets. Render still hosts only the existing classifiers.
+The final-v4 geofencing preview adds migration 0015 and remains disabled on
+production Vercel; its shared storage mode requires a separate development
+database configuration.
 
 ## Optional FYP dataset connector
 
@@ -232,6 +235,13 @@ EfficientNetV2-S Safetensors, then `publish --package DIRECTORY` to activate the
 validated candidate through the separate receiver on port 8001. The script reuses
 the existing connector/candidate configurations; it adds no credentials or ports.
 Training is not executed. See [pipeline operations](frontend/docs/model-workbench-pipeline.md).
+
+## Geofencing preview storage
+
+The development geofencing preview defaults to the local state file under
+`.dev-runtime/`. Set `GEOFENCING_PREVIEW_STORAGE=neon` after completing the
+development migration and grants to share the preview through the configured Neon
+branch. See [database setup](frontend/docs/database-foundation.md#geofencing-preview).
 
 ## Port Summary
 

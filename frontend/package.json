@@ -38,6 +38,7 @@
     "test:workbench-candidate-http": "node scripts/test-workbench-candidate-http.cjs",
     "test:workbench-candidate-ui": "node scripts/test-workbench-candidate-ui.cjs",
     "test:operations": "tsx scripts/test-operations-preview.ts",
+    "test:geofencing": "tsx scripts/test-geofencing-preview.ts",
     "test:operations-db": "tsx scripts/test-operations-db.ts",
     "operations:provision": "tsx scripts/operations-provision.ts",
     "operations:publish-rules": "tsx scripts/operations-publish-rules.ts",
