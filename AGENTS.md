@@ -182,6 +182,8 @@ and real site assignments are verified; then set it to `1` on Vercel and redeplo
 `OPERATIONS_PREVIEW` is loopback development-only. Owner credentials and
 `OPERATIONS_SITE_*` provisioning values are local operator settings, never
 Vercel runtime secrets. Render still hosts only the existing classifiers.
+The public synthetic geofencing preview is separately enabled with
+`GEOFENCING_PUBLIC_PREVIEW=1`; it stores state per visitor in browser storage.
 The final-v4 public geofencing demo uses browser-local synthetic data and is
 enabled with `GEOFENCING_PUBLIC_PREVIEW=1`. It never writes the protected
 operations database. Its development shared-storage mode remains separate and

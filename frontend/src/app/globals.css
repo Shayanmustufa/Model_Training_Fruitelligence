@@ -63,6 +63,11 @@ body {
   outline-offset: 2px;
 }
 
+/* Authentication/account cards use the theme's semantic surface in both modes. */
+[data-ui] .bg-white {
+  background-color: var(--orchard-surface);
+}
+
 /* Accessibility: respect user prefers-reduced-motion settings */
 @media (prefers-reduced-motion: reduce) {
   * {

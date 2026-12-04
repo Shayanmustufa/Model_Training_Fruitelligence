@@ -3,8 +3,8 @@
 import { useTranslations } from "next-intl";
 import { LoaderCircle } from "lucide-react";
 
-export const inputClass = "mt-2 block min-h-12 w-full rounded-lg border border-primary/25 bg-white px-3 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60";
-export const buttonClass = "focus-ring-custom inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60";
+export const inputClass = "mt-2 block min-h-12 w-full rounded-lg border border-primary/25 bg-surface px-3 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60";
+export const buttonClass = "focus-ring-custom inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60";
 export const secondaryClass = "focus-ring-custom inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary/7 px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary/12 disabled:opacity-60";
 
 export function FormStatus({ error, success }: { error?: string; success?: string }) {

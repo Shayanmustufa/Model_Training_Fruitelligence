@@ -78,7 +78,8 @@ export default function GeofencingTrace({ trace }: { trace: ShipmentTrace }) {
     <div className={styles.mapLayout} style={{ marginTop: "1rem" }}>
       <section className={styles.mapPanel}>
         <div className={styles.mapHeader}><h2>{t("journeyMap")}</h2></div>
-        <Map zones={zones} simulationPath={path} playPoint={active.point} playTrack={track} focused={active.zone} label={t("journeyMap")} />
+        <Map zones={zones} simulationPath={path} playPoint={active.point} playTrack={track} focused={active.zone} label={t("journeyMap")}
+          tileFallbackLabel={t("mapTilesFallback")} tileUnavailableLabel={t("mapTilesUnavailable")} retryTilesLabel={t("retryMapTiles")} />
         <p className={styles.legend}>{t(trace.simulation ? "recordedSimulation" : "sampleSimulation")}</p>
       </section>
       <section className={styles.panel}>

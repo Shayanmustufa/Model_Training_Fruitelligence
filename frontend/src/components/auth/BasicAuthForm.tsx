@@ -37,7 +37,7 @@ export default function BasicAuthForm({ register = false, initialError, returnTo
   return <section>
     <h1 className="font-display text-3xl leading-tight font-semibold text-primary sm:text-4xl">{t(register ? "register.title" : "login.title")}</h1>
     <p className="mt-4 text-base leading-relaxed text-foreground-muted">{t(register ? "basic.registerDescription" : "basic.loginDescription")}</p>
-    <form onSubmit={submit} className="mt-8 space-y-5 rounded-xl bg-white p-6 sm:p-8" aria-busy={busy}>
+    <form onSubmit={submit} className="mt-8 space-y-5 rounded-xl border border-border bg-surface p-6 text-foreground sm:p-8" aria-busy={busy}>
       <FormStatus error={error} />
       <label className="block text-sm font-medium">{t("username")}<input name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={30} pattern="[A-Za-z0-9_]{3,30}" disabled={busy} dir="ltr" aria-describedby="username-help" className={inputClass} /></label>
       <p id="username-help" className="text-sm text-foreground-muted">{t("basic.usernameHelp")}</p>

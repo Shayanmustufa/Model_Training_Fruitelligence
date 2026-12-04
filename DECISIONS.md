@@ -411,3 +411,17 @@ browser-local synthetic state with the production preview API closed, to keep
 visitors isolated from each other and real farm data, accepting that practice
 traces are available only in the creating browser and do not issue public QR.
 
+## Resolve public UX audit issues without changing the orchard system
+
+**Date:** 2026-12-04
+**Status:** Accepted
+**Files:** frontend/src/components/auth/, frontend/src/components/operations/GeofenceDrawing.tsx, frontend/src/components/operations/GeofenceMap.tsx, frontend/messages/
+
+In the context of addressing the public UX audit as one pass, facing dark-mode
+contrast failures, pointer-only boundary creation and unreliable third-party
+tiles, we decided to reuse semantic orchard tokens, add coordinate-based drawing,
+and fall back between attributed tile sources with a visible recovery state.
+The Ecosystem claim now distinguishes planned commerce from available features,
+accepting that map images remain a network dependency while map features remain
+usable from the coordinate overlay if both sources are unavailable.
+

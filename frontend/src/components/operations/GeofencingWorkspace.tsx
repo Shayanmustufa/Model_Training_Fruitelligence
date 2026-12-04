@@ -413,26 +413,29 @@ export default function GeofencingWorkspace({ publicDemo = false }: { publicDemo
       <section className={styles.mapPanel}>
         <div className={styles.mapHeader}>
           <h2 ref={mapHeading}>{t("map")}</h2>
-          <div className={styles.actions}>
+          <div className={styles.mapPrimaryActions}>
             <button type="button" className={styles.secondary} onClick={() => { setFocus(""); setFit(n => n + 1); }}><LocateFixed size={16} />{t("fitMap")}</button>
-            <button type="button" className={styles.secondary} aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>{t("readyFilter", { count: readyCount })}</button>
             {actor.role === "supervisor" && <button type="button" className={styles.secondary} aria-pressed={Boolean(trail)} onClick={() => {
               if (trail) setTrail(null);
               else { setSimulationLot(""); startSimulation(); }
             }}><Route size={16} />{t(trail ? "exitSimulation" : "startSimulation")}</button>}
-            <button type="button" className={styles.secondary} aria-expanded={panelOpen} onClick={() => setPanelOpen(!panelOpen)}>
-              <PanelRight size={16} />{t(panelOpen ? "hidePanel" : "showPanel")}
-            </button>
-            <button type="button" className={styles.secondary} aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>
-              {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}{t(expanded ? "exitExpanded" : "expandMap")}
-            </button>
+            <details className={styles.mapOptions}><summary>{t("mapOptions")}</summary><div className={styles.actions}>
+              <button type="button" className={styles.secondary} aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>{t("readyFilter", { count: readyCount })}</button>
+              <button type="button" className={styles.secondary} aria-expanded={panelOpen} onClick={() => setPanelOpen(!panelOpen)}>
+                <PanelRight size={16} />{t(panelOpen ? "hidePanel" : "showPanel")}
+              </button>
+              <button type="button" className={styles.secondary} aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>
+                {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}{t(expanded ? "exitExpanded" : "expandMap")}
+              </button>
+            </div></details>
           </div>
         </div>
         {statusMessage}
         <Map zones={state.zones} focused={focus} focusRevision={focusRevision} onSelect={focusZone} describe={describe}
           fit={fit} expanded={expanded} blockStatuses={statuses} readyOnly={readyOnly}
           drawing={draw && editKind ? { ...draw, kind: editKind, farmId: parentFarm } : undefined}
-          onDraw={setBoundary} label={t("map")}
+          onDraw={setBoundary} label={t("map")} tileFallbackLabel={t("mapTilesFallback")}
+          tileUnavailableLabel={t("mapTilesUnavailable")} retryTilesLabel={t("retryMapTiles")}
           simulationPath={trail ?? undefined} onTrail={trail ? addTrail : undefined} markerLabel={t("simulationMarker")} />
         <div className={styles.legend}>
           {kinds.filter(kind => kind !== "block").map(kind => <span className={styles[kind]} key={kind}><i />{t(kind)}</span>)}

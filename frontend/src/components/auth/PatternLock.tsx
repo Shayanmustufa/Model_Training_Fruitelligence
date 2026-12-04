@@ -48,9 +48,9 @@ export default function PatternLock({ value, onChange, disabled, label, hint, se
         {points.map((_, index) => {
           const dot = index + 1; const order = value.indexOf(dot); const selected = order >= 0;
           return <button key={dot} type="button" data-pattern-dot={dot} onClick={() => add(dot)} aria-label={`${selectedLabel} ${dot}${selected ? `, ${order + 1}` : ""}`} aria-pressed={selected}
-            className={`focus-ring-custom relative grid size-14 place-items-center rounded-full border-2 transition-colors sm:size-16 ${selected ? "border-primary bg-primary text-white" : "border-primary/45 bg-white text-primary hover:border-primary"}`}>
-            <span className={`size-3 rounded-full ${selected ? "bg-white" : "bg-primary"}`} aria-hidden="true" />
-            {selected && <span className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full border-2 border-white bg-secondary text-xs font-bold text-primary">{order + 1}</span>}
+            className={`focus-ring-custom relative grid size-14 place-items-center rounded-full border-2 transition-colors sm:size-16 ${selected ? "border-primary bg-primary text-on-primary" : "border-primary/45 bg-surface text-primary hover:border-primary"}`}>
+            <span className={`size-3 rounded-full ${selected ? "bg-on-primary" : "bg-primary"}`} aria-hidden="true" />
+            {selected && <span className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full border-2 border-surface bg-secondary text-xs font-bold text-primary">{order + 1}</span>}
           </button>;
         })}
       </div>
