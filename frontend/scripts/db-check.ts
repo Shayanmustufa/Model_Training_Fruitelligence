@@ -18,6 +18,7 @@ async function main() {
     assert.equal(memberships.rowCount, 0);
     const tables = await client.query(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`);
     const expected = ["user", "session", "account", "verification", "two_factor", "rate_limit", "admin_accounts", "visitors", "visitor_sessions", "health_profiles", "consents", "scans", "subscribers", "app_settings", "admin_audit_logs", "workbench_submissions", "workbench_images", "workbench_image_chunks", "workbench_pull_leases"];
+    const postgisTables = new Set(["spatial_ref_sys", "geometry_columns", "geography_columns"]);
     const operationPrivileges: Record<string, boolean[]> = {
       exhibition_operation_sites: [true, false, false, false],
       exhibition_operation_assignments: [true, false, false, false],
@@ -28,8 +29,9 @@ async function main() {
       exhibition_operation_inventory_outbox: [false, true, false, false],
       exhibition_operation_attachments: [true, true, false, false],
     };
-    assert.deepEqual(tables.rows.map((row: { table_name: string }) => row.table_name).sort(), [...expected, ...Object.keys(operationPrivileges)].sort());
+    assert.deepEqual(tables.rows.map((row: { table_name: string }) => row.table_name).filter((name: string) => !postgisTables.has(name)).sort(), [...expected, ...Object.keys(operationPrivileges)].sort());
     for (const { table_name: name } of tables.rows as { table_name: string }[]) {
+      if (postgisTables.has(name)) continue; // Extension-owned metadata has its own ACL policy.
       const privileges = await client.query(`SELECT
         has_table_privilege(current_user, $1, 'SELECT') AS read,
         has_table_privilege(current_user, $1, 'INSERT') AS insert,
@@ -64,7 +66,8 @@ async function main() {
     assert.equal(databasePrivilege.rows[0].allowed, false);
     const publicGrants = await client.query(`SELECT c.relname FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace,
-      LATERAL aclexplode(c.relacl) acl WHERE n.nspname = 'public' AND acl.grantee = 0`);
+      LATERAL aclexplode(c.relacl) acl WHERE n.nspname = 'public' AND acl.grantee = 0
+      AND c.relname NOT IN ('spatial_ref_sys', 'geometry_columns', 'geography_columns')`);
     assert.equal(publicGrants.rowCount, 0);
     const migrationAccess = await client.query(`SELECT has_schema_privilege(current_user, 'drizzle', 'USAGE') AS allowed`);
     assert.equal(migrationAccess.rows[0].allowed, false);

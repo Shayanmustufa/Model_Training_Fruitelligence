@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readNeonProject, requireDevelopmentDatabaseUrl, requireProductionDatabaseUrl, requireProductionRuntimeUrl } from "./db-common";
 
 const project = readNeonProject();
-const owner = `postgresql://agrovisoon_owner:owner-password@${project.production.host}/${project.database}?sslmode=require`;
+const owner = `postgresql://${project.ownerRole}:owner-password@${project.production.host}/${project.database}?sslmode=require`;
 const runtimePassword = "r".repeat(40);
 const runtime = `postgresql://fyp_runtime:${runtimePassword}@${project.production.host.replace(/^([^.]+)\./, "$1-pooler.")}/${project.database}?sslmode=require`;
 const original = {
@@ -26,7 +26,7 @@ try {
   assert.throws(requireProductionDatabaseUrl);
   process.env.PRODUCTION_DIRECT_DATABASE_URL = owner.replace(`/${project.database}?`, "/wrong_database?");
   assert.throws(requireProductionDatabaseUrl);
-  process.env.PRODUCTION_DIRECT_DATABASE_URL = owner.replace("agrovisoon_owner", "fyp_runtime");
+  process.env.PRODUCTION_DIRECT_DATABASE_URL = owner.replace(project.ownerRole, "fyp_runtime");
   assert.throws(requireProductionDatabaseUrl);
   process.env.PRODUCTION_DIRECT_DATABASE_URL = owner.replace(`${project.production.host}/`, `${project.production.host.replace(/^([^.]+)\./, "$1-pooler.")}/`);
   assert.throws(requireProductionDatabaseUrl);

@@ -175,6 +175,8 @@ build/commit/review rule. Setup and current phase status are documented in
 
 The release baseline includes `model-training/version-3` (`620ae76`). Follow
 [current deployment settings](docs/technical/reference/deployment/vercel-render-neon.md).
+Neon project metadata now targets the separate `Fruitelligence DB` project in
+`aws-us-east-2`; the previous `agrovisoon-fyp` project remains untouched.
 Keep `OPERATIONS_LIVE=0` until preflight, migrations 0009-0014, runtime grants
 and real site assignments are verified; then set it to `1` on Vercel and redeploy.
 `OPERATIONS_PREVIEW` is loopback development-only. Owner credentials and

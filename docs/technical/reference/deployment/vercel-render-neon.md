@@ -31,12 +31,18 @@ branch/backup before applying migrations to existing data. Do not run fictional
 development seeds against production. Preview deployments should use a separate
 development Neon branch and separate auth secrets.
 
-`frontend/neon.project.json` records the allowed database name and distinct
-production/development direct endpoint hosts. The production setup scripts
-currently require the owner role `agrovisoon_owner`. When using this existing
-project, keep that owner. A different Neon project/default `neondb_owner` needs
-an intentional update to `scripts/db-common.ts`, its guard tests and the metadata;
-do not bypass the endpoint guards or merely substitute a new URL.
+`frontend/neon.project.json` records the new `Fruitelligence DB` project
+(`round-bonus-75735588`), `neondb` database, owner `neondb_owner`, and separate
+production/development endpoints. The old `agrovisoon-fyp` project is untouched.
+Use connection URLs from this new project; do not substitute old-project URLs.
+Both branches have the 15 application migrations and the PostGIS spatial
+companion. The production `fyp_runtime` password was rotated to a 64-character
+random secret, restricted grants were applied, and `db-check --production`
+passed. Its pooled URL is stored only in the ignored local operator file
+`frontend/.env.production.local`; move it to Vercel Production `DATABASE_URL`
+through the provider's secret settings. The Neon CLI may still display its
+previous generated password; do not use that stale URL or commit the local file.
+Keep `OPERATIONS_LIVE=0` until real site assignments and rules are ready.
 
 On a trusted local operator shell, set these process environment values without
 putting secrets in command history or source control (a password manager or
@@ -152,10 +158,22 @@ uses `GOOGLE_SHEET_WEBHOOK_URL` on Vercel. No Google/SMTP credentials are needed
 for login. Redeploy after environment changes. If the final domain changes,
 update auth origins and redeploy again.
 
-If reusing `demonstration-only`, retain the desired domain but check its Git
-connection, root directory, production branch and all variables: its previous
-`CLASSIFY_API_URL` alone is insufficient for accounts/admin. Only one Vercel
+The reused `distilled11/demonstration-only` project is connected to
+`decryptedsoul/FYP_Fruitelligence/main`, with `frontend` as root, `npm ci` and
+`npm run build`. Its current canonical origin is
+`https://fruitelligenceforpitch.vercel.app`; the default project domain is an
+additional trusted origin. Production has the new pooled `DATABASE_URL`, auth,
+cron and recovery secrets, and `OPERATIONS_LIVE=0`. Its pre-existing
+`CLASSIFY_API_URL` is retained but its value could not be inspected via CLI.
+Only one Vercel
 project should run the retention cron against a given production database.
+
+Render's only accessible workspace had no services when checked on 2026-12-04.
+Creating `fruitelligence-fyp-api` was rejected with HTTP 402 until payment
+information is supplied in Render billing. The frontend can be deployed with
+its existing classifier URL, but date/fruit inference must be verified against
+that endpoint; do not claim a new Render backend is live until creation and
+model-health checks pass.
 
 ## 5. Activate version-3 operations
 
@@ -164,10 +182,11 @@ untracked tables. The normal migration runner now includes migrations 0009-0014;
 do not execute individual migration files by hand or reset existing history.
 Reapply runtime permissions after migration, then run the database check.
 
-The spatial companion is separate from Drizzle: install PostGIS in `public`
-using the database owner, run [spatial rehearsal](../../../neon-postgis-rehearsal.sql),
-then apply [spatial companion](../../../neon-postgis-install.sql) and repeat the
-rehearsal. Never pass owner credentials to the website or Render.
+The spatial companion is separate from Drizzle. It has been installed on both
+new branches; run [spatial rehearsal](../../../neon-postgis-rehearsal.sql)
+before enabling farm operations. Its source is
+[spatial companion](../../../neon-postgis-install.sql). Never pass owner
+credentials to the website or Render.
 
 Provision actual sites and existing accounts from the trusted operator shell:
 set `OPERATIONS_SITE_ID`, `OPERATIONS_SITE_NAME`, and `OPERATIONS_SITE_ROLES`

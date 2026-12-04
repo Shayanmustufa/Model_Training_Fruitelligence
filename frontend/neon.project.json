@@ -1,13 +1,14 @@
 {
-    "projectId":  "withered-butterfly-18139331",
-    "region":  "aws-us-east-1",
-    "database":  "agrovisoon_fyp",
+    "projectId":  "round-bonus-75735588",
+    "region":  "aws-us-east-2",
+    "database":  "neondb",
+    "ownerRole": "neondb_owner",
     "production":  {
-                       "branchId":  "br-snowy-hill-bb1wya7b",
-                       "host":  "ep-shy-band-bbykdyk5.c-15.us-east-1.aws.neon.tech"
+                       "branchId":  "br-proud-breeze-bd2k3xbh",
+                       "host":  "ep-divine-cake-bdee80es.c-8.us-east-2.aws.neon.tech"
                    },
     "development":  {
-                        "branchId":  "br-patient-violet-bb0b52fg",
-                        "host":  "ep-wild-butterfly-bb1im745.c-15.us-east-1.aws.neon.tech"
+                        "branchId":  "br-tiny-band-bdao3mfh",
+                        "host":  "ep-dawn-hill-bdlv1asx.c-8.us-east-2.aws.neon.tech"
                     }
 }

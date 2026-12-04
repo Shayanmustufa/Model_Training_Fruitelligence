@@ -371,3 +371,19 @@ Vercel/Render/Neon split, check the expanded permission contract, and enable
 `OPERATIONS_LIVE` only after migrations and assignment provisioning, accepting
 a staged activation step to preserve the existing accounts and classifier.
 
+## Isolate the FYP database in Fruitelligence DB
+
+**Date:** 2026-12-04
+**Status:** Accepted
+**Files:** frontend/neon.project.json, frontend/scripts/db-common.ts, frontend/scripts/test-deployment-guards.ts
+
+In the context of connecting the merged FYP app to a new Neon project, facing
+an existing production database and endpoint-specific migration guards, we
+decided to record the confirmed Fruitelligence DB project with separate
+production/development branches and a metadata-driven owner role, preserving
+the old project and the 32-character runtime password requirement. Both new
+branches received the existing 15 migrations and the PostGIS companion. The
+production runtime role was rotated to a 64-character random password and
+verified with restricted grants; provider deployment and site activation remain
+separate steps.
+

@@ -8,6 +8,7 @@ export interface NeonProject {
   projectId: string;
   region: string;
   database: string;
+  ownerRole: string;
   production: { branchId: string; host: string };
   development: { branchId: string; host: string };
 }
@@ -59,7 +60,7 @@ function validateRuntimePair(runtime: URL, direct: URL): void {
 
 export function readNeonProject(): NeonProject {
   const project = JSON.parse(readFileSync(resolve(process.cwd(), "neon.project.json"), "utf8")) as NeonProject;
-  if (!project.projectId || !project.database || !project.production?.host || !project.development?.host ||
+  if (!project.projectId || !project.database || !project.ownerRole || !project.production?.host || !project.development?.host ||
       project.production.host === project.development.host || project.production.branchId === project.development.branchId) {
     throw new Error("Record distinct Neon production and development endpoints in neon.project.json.");
   }
@@ -82,7 +83,7 @@ export function requireProductionDatabaseUrl(): string {
   const project = readNeonProject();
   if (process.env.APP_DATABASE_ENV !== "production" || url.hostname !== project.production.host ||
       decodeURIComponent(url.pathname.slice(1)) !== project.database || url.hostname.includes("-pooler.") ||
-      decodeURIComponent(url.username) !== "agrovisoon_owner") {
+      decodeURIComponent(url.username) !== project.ownerRole) {
     throw new Error("Production setup requires the recorded direct production endpoint and APP_DATABASE_ENV=production.");
   }
   return url.toString();
