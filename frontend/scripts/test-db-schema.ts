@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { operationsRuntimeGrants } from "./operations-grants";
 
 const visitor1 = "80000000-0000-4000-8000-000000000001";
 const visitor2 = "80000000-0000-4000-8000-000000000002";
@@ -25,6 +26,23 @@ async function main() {
   try {
     await migrate(db, { migrationsFolder: "./drizzle" });
     await migrate(db, { migrationsFolder: "./drizzle" });
+    await client.exec("CREATE ROLE fyp_runtime");
+    await client.exec(operationsRuntimeGrants);
+    await client.exec("SET ROLE fyp_runtime");
+    await client.exec(`
+      INSERT INTO geofencing_preview_workspaces (id, revision, snapshot) VALUES ('preview', 3, '{"revision":3,"zones":[],"plantings":[],"crops":[]}');
+      INSERT INTO geofencing_preview_workspaces (id, revision, snapshot) VALUES ('preview', 0, '{"revision":0}') ON CONFLICT (id) DO NOTHING;
+      BEGIN;
+      SELECT revision FROM geofencing_preview_workspaces WHERE id = 'preview' FOR UPDATE;
+      UPDATE geofencing_preview_workspaces SET revision = 4, snapshot = jsonb_set(snapshot, '{revision}', '4') WHERE id = 'preview' AND revision = 3;
+      COMMIT;
+    `);
+    const geofencing = await client.query("SELECT revision, snapshot FROM geofencing_preview_workspaces");
+    assert.deepEqual(geofencing.rows, [{ revision: 4, snapshot: { revision: 4, zones: [], plantings: [], crops: [] } }]);
+    await rejectsSql("UPDATE geofencing_preview_workspaces SET revision = 5", "23514");
+    await rejectsSql("UPDATE geofencing_preview_workspaces SET id = 'elsewhere'", "42501");
+    await rejectsSql("DELETE FROM geofencing_preview_workspaces", "42501");
+    await client.exec("RESET ROLE");
     const settings = await client.query("SELECT singleton, require_visitor_login FROM app_settings");
     assert.deepEqual(settings.rows, [{ singleton: true, require_visitor_login: false }]);
     await rejectsSql("INSERT INTO app_settings (singleton) VALUES (false)", "23514");

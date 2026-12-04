@@ -1,11 +1,15 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import OperationsPreview from "@/components/operations/OperationsPreview";
+import GeofencingWorkspace from "@/components/operations/GeofencingWorkspace";
+import { isGeofencingPreview } from "@/lib/operations/geofencing-store";
 
-export default async function OperationsPreviewPage({ searchParams }: { searchParams: Promise<{ box?: string }> }) {
-  if (process.env.NODE_ENV !== "development" || process.env.OPERATIONS_PREVIEW !== "1") notFound();
-  const request = await headers();
-  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(request.get("host") ?? "")) notFound();
-  if ((await searchParams).box === "fast-box") redirect("/fast-box-trace.html");
-  return <OperationsPreview />;
+export default async function OperationsPreviewPage({ searchParams }: {
+  searchParams: Promise<{ box?: string; consignment?: string }>;
+}) {
+  if (!isGeofencingPreview((await headers()).get("host"))) notFound();
+  const { box, consignment } = await searchParams;
+  if (box === "fast-box") redirect("/fast-box-trace.html");
+  if (box || consignment !== undefined) return <OperationsPreview />;
+  return <GeofencingWorkspace />;
 }

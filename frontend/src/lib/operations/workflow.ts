@@ -217,7 +217,7 @@ function crosses(a: Position, b: Position, c: Position, d: Position) {
   return orientation(a, b, c) * orientation(a, b, d) < 0 && orientation(c, d, a) * orientation(c, d, b) < 0;
 }
 
-function contains(boundary: Boundary, point: Position) {
+export function contains(boundary: Boundary, point: Position) {
   const ring = boundary.coordinates[0];
   return ring.slice(0, -1).reduce((inside, a, i) => {
     const b = ring[i + 1];
@@ -226,17 +226,21 @@ function contains(boundary: Boundary, point: Position) {
   }, false) || ring.slice(0, -1).some((a, i) => onSegment(a, ring[i + 1], point));
 }
 
-function covers(farm: Boundary, plot: Boundary) {
-  return plot.coordinates[0].slice(0, -1).every((a, i) => {
-    const b = plot.coordinates[0][i + 1];
-    const edges = farm.coordinates[0].slice(0, -1);
-    if (!contains(farm, a) || edges.some((c, j) => crosses(a, b, c, farm.coordinates[0][j + 1]))) return false;
-    // Farm vertices on the plot edge divide it into intervals with constant containment.
-    const along = [a, b, ...edges.filter(p => onSegment(a, b, p))].sort((p, q) =>
-      Math.abs(a[0] - b[0]) >= Math.abs(a[1] - b[1]) ? p[0] - q[0] : p[1] - q[1]);
-    return along.slice(1).every((p, j) =>
-      contains(farm, [(p[0] + along[j][0]) / 2, (p[1] + along[j][1]) / 2]));
-  });
+export function coversEdge(boundary: Boundary, a: Position, b: Position) {
+  const ring = boundary.coordinates[0];
+  const edges = ring.slice(0, -1);
+  if (!contains(boundary, a) || !contains(boundary, b) ||
+    edges.some((c, j) => crosses(a, b, c, ring[j + 1]))) return false;
+  // Boundary vertices on the edge divide it into intervals with constant containment.
+  const along = [a, b, ...edges.filter(p => onSegment(a, b, p))].sort((p, q) =>
+    Math.abs(a[0] - b[0]) >= Math.abs(a[1] - b[1]) ? p[0] - q[0] : p[1] - q[1]);
+  return along.slice(1).every((p, j) =>
+    contains(boundary, [(p[0] + along[j][0]) / 2, (p[1] + along[j][1]) / 2]));
+}
+
+export function covers(farm: Boundary, plot: Boundary) {
+  const ring = plot.coordinates[0];
+  return ring.slice(0, -1).every((a, i) => coversEdge(farm, a, ring[i + 1]));
 }
 
 export function overlappingPlots(plots: Pick<CultivationPlot, "id" | "name" | "boundaries">[]) {

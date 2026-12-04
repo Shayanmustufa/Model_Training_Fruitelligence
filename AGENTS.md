@@ -221,6 +221,13 @@ validated candidate through the separate receiver on port 8001. The script reuse
 the existing connector/candidate configurations; it adds no credentials or ports.
 Training is not executed. See [pipeline operations](frontend/docs/model-workbench-pipeline.md).
 
+## Geofencing preview storage
+
+The development geofencing preview defaults to the local state file under
+`.dev-runtime/`. Set `GEOFENCING_PREVIEW_STORAGE=neon` after completing the
+development migration and grants to share the preview through the configured Neon
+branch. See [database setup](frontend/docs/database-foundation.md#geofencing-preview).
+
 ## Port Summary
 
 | Service | Port | Process |

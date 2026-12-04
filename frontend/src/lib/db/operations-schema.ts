@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, customType, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
+import type { FenceState } from "../operations/geofencing";
 import type { OperationRole } from "../operations/permissions";
 import type { Command, Workflow } from "../operations/workflow";
 import type { ReviewedRules } from "../operations/assurance-contract";
@@ -94,4 +95,13 @@ export const operationAttachments = pgTable("exhibition_operation_attachments", 
   foreignKey({ name: "operation_attachment_event_fk", columns: [table.siteId, table.revision], foreignColumns: [operationEvents.siteId, operationEvents.revision] }),
   check("operation_attachment_size", sql`octet_length(${table.bytes}) BETWEEN 1 AND 2097152`),
   check("operation_attachment_type", sql`${table.mediaType} IN ('application/pdf','image/jpeg','image/png')`),
+]);
+
+export const geofencingWorkspaces = pgTable("geofencing_preview_workspaces", {
+  id: text("id").primaryKey(),
+  revision: integer("revision").notNull(),
+  snapshot: jsonb("snapshot").$type<FenceState>().notNull(),
+}, table => [
+  check("geofencing_preview_workspace_id", sql`${table.id} = 'preview'`),
+  check("geofencing_preview_workspace_revision", sql`${table.revision} >= 0 and (${table.snapshot}->>'revision')::integer is not distinct from ${table.revision}`),
 ]);

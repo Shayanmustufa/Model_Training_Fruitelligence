@@ -1,4 +1,6 @@
 export const operationsRuntimeGrants = `
+  GRANT SELECT, INSERT ON TABLE geofencing_preview_workspaces TO fyp_runtime;
+  GRANT UPDATE (revision, snapshot) ON TABLE geofencing_preview_workspaces TO fyp_runtime;
   GRANT SELECT ON TABLE exhibition_operation_sites, exhibition_operation_assignments TO fyp_runtime;
   GRANT UPDATE (revision, snapshot) ON TABLE exhibition_operation_sites TO fyp_runtime;
   GRANT SELECT, INSERT ON TABLE exhibition_operation_events TO fyp_runtime;
