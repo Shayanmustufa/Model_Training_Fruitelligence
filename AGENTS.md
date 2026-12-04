@@ -171,6 +171,16 @@ build/commit/review rule. Setup and current phase status are documented in
 
 ---
 
+## Version-3 hosted operations
+
+The release baseline includes `model-training/version-3` (`620ae76`). Follow
+[current deployment settings](docs/technical/reference/deployment/vercel-render-neon.md).
+Keep `OPERATIONS_LIVE=0` until preflight, migrations 0009-0014, runtime grants
+and real site assignments are verified; then set it to `1` on Vercel and redeploy.
+`OPERATIONS_PREVIEW` is loopback development-only. Owner credentials and
+`OPERATIONS_SITE_*` provisioning values are local operator settings, never
+Vercel runtime secrets. Render still hosts only the existing classifiers.
+
 ## Optional FYP dataset connector
 
 Workbench Phase 2 uses four Neon staging tables and a separate outbound Python

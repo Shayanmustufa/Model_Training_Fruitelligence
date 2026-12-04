@@ -1,14 +1,14 @@
 services:
   - type: web
-    name: agrovisoon-classifier-api
+    name: fruitelligence-fyp-api
     runtime: python
     rootDir: backend
-    buildCommand: pip install -r api_server/requirements.txt
+    buildCommand: python api_server/check_deployment.py && pip install -r api_server/requirements.txt
     startCommand: uvicorn main:app --app-dir api_server --host 0.0.0.0 --port $PORT --workers 1
     plan: free
     envVars:
-      - key: GDRIVE_GATE_ONNX_ID
-        sync: false          # Optional if Gate/mobilenetv4_gate.onnx is in the repo clone
+      - key: PYTHON_VERSION
+        value: 3.11.11
       - key: MODEL_CACHE_DIR
-        value: /tmp/agrovisoon_model
+        value: /tmp/fruitelligence_models
     healthCheckPath: /health

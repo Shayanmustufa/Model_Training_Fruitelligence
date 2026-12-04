@@ -1,0 +1,15 @@
+# Render Blueprint entry point. Kept identical to backend/api_server/render.yaml.
+services:
+  - type: web
+    name: fruitelligence-fyp-api
+    runtime: python
+    rootDir: backend
+    buildCommand: python api_server/check_deployment.py && pip install -r api_server/requirements.txt
+    startCommand: uvicorn main:app --app-dir api_server --host 0.0.0.0 --port $PORT --workers 1
+    plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: MODEL_CACHE_DIR
+        value: /tmp/fruitelligence_models
+    healthCheckPath: /health

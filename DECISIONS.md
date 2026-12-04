@@ -1,5 +1,17 @@
 # Project decisions
 
+## Package the existing three-service deployment
+
+**Date:** 2026-12-04
+**Status:** Accepted
+**Files:** render.yaml, backend/api_server/check_deployment.py, frontend/.env.production.example, docs/technical/reference/deployment/vercel-render-neon.md
+
+In the context of deploying the combined FYP application, facing monorepo roots,
+large inference assets and existing guarded Neon setup, we decided for a root
+Render Blueprint with a model preflight and explicit production environment guide,
+to retain server-only Next.js database access and single-worker Python inference,
+accepting manual database provisioning and capacity checks before a hosted release.
+
 ## Make FYP the combined NIC and administration application
 
 **Date:** 2026-12-02
@@ -346,4 +358,16 @@ checkpoints larger than ordinary source files and a duplicate ZIP archive, we
 decided to track the extracted checkpoints with Git LFS and keep their reports
 in Git. We leave the byte-identical ZIP local, accepting LFS storage and download
 requirements to avoid storing the same training run twice.
+
+## Release version-3 operations after database readiness
+
+**Date:** 2026-12-04
+**Status:** Accepted
+**Files:** frontend/.env.production.example, frontend/scripts/db-check.ts, docs/technical/reference/deployment/vercel-render-neon.md
+
+In the context of deploying version-3 farm operations, facing new tables,
+column-scoped runtime grants and unprovisioned sites, we decided to retain the
+Vercel/Render/Neon split, check the expanded permission contract, and enable
+`OPERATIONS_LIVE` only after migrations and assignment provisioning, accepting
+a staged activation step to preserve the existing accounts and classifier.
 

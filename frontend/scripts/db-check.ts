@@ -18,7 +18,17 @@ async function main() {
     assert.equal(memberships.rowCount, 0);
     const tables = await client.query(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`);
     const expected = ["user", "session", "account", "verification", "two_factor", "rate_limit", "admin_accounts", "visitors", "visitor_sessions", "health_profiles", "consents", "scans", "subscribers", "app_settings", "admin_audit_logs", "workbench_submissions", "workbench_images", "workbench_image_chunks", "workbench_pull_leases"];
-    assert.deepEqual(tables.rows.map((row: { table_name: string }) => row.table_name).sort(), expected.sort());
+    const operationPrivileges: Record<string, boolean[]> = {
+      exhibition_operation_sites: [true, false, false, false],
+      exhibition_operation_assignments: [true, false, false, false],
+      exhibition_operation_events: [true, true, false, false],
+      exhibition_operation_rule_sets: [true, false, false, false],
+      exhibition_operation_trace_tokens: [true, true, false, false],
+      exhibition_operation_consignment_tokens: [true, true, false, false],
+      exhibition_operation_inventory_outbox: [false, true, false, false],
+      exhibition_operation_attachments: [true, true, false, false],
+    };
+    assert.deepEqual(tables.rows.map((row: { table_name: string }) => row.table_name).sort(), [...expected, ...Object.keys(operationPrivileges)].sort());
     for (const { table_name: name } of tables.rows as { table_name: string }[]) {
       const privileges = await client.query(`SELECT
         has_table_privilege(current_user, $1, 'SELECT') AS read,
@@ -28,11 +38,25 @@ async function main() {
         has_table_privilege(current_user, $1, 'TRUNCATE') AS truncate`, [`public."${name}"`]);
       const p = privileges.rows[0];
       assert.equal(p.truncate, false);
+      if (name in operationPrivileges) {
+        assert.deepEqual([p.read, p.insert, p.update, p.delete], operationPrivileges[name], name);
+        continue;
+      }
       assert.equal(p.read, true);
       if (name === "admin_accounts") assert.deepEqual([p.insert, p.update, p.delete], [false, false, false]);
       else if (name === "app_settings") assert.deepEqual([p.insert, p.update, p.delete], [false, true, false]);
       else if (name === "admin_audit_logs") assert.deepEqual([p.insert, p.update, p.delete], [true, false, false]);
       else assert.deepEqual([p.insert, p.update, p.delete], [true, true, true]);
+    }
+    for (const [table, column, privilege] of [
+      ["exhibition_operation_sites", "revision", "UPDATE"],
+      ["exhibition_operation_sites", "snapshot", "UPDATE"],
+      ...["exhibition_operation_trace_tokens", "exhibition_operation_consignment_tokens"].flatMap(table =>
+        ["token", "issued_at", "revoked_at"].map(column => [table, column, "UPDATE"])),
+      ...["site_id", "revision", "acknowledged_at"].map(column => ["exhibition_operation_inventory_outbox", column, "SELECT"]),
+    ]) {
+      const grant = await client.query("SELECT has_column_privilege(current_user, $1, $2, $3) AS allowed", [table, column, privilege]);
+      assert.equal(grant.rows[0].allowed, true, `${table}.${column} ${privilege}`);
     }
     const schema = await client.query("SELECT has_schema_privilege(current_user, 'public', 'CREATE') AS allowed");
     assert.equal(schema.rows[0].allowed, false);
