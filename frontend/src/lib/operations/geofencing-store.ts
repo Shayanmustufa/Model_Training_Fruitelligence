@@ -7,7 +7,7 @@ import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import project from "../../../neon.project.json";
 import { calendarDay, FenceError, transition, type FenceState, type fenceRequest } from "./geofencing";
-import type { Boundary } from "./workflow";
+import { exampleFence } from "./geofencing-browser";
 import type { z } from "zod";
 
 const directory = resolve(process.cwd(), "..", ".dev-runtime");
@@ -15,36 +15,19 @@ const path = resolve(directory, "geofencing-v1.json");
 const queue = globalThis as typeof globalThis & { fruitelligenceFenceQueue?: Promise<unknown> };
 
 export function isGeofencingPreview(host: string | null) {
-  return process.env.NODE_ENV === "development" && process.env.OPERATIONS_PREVIEW === "1" &&
-    /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host ?? "");
+  return isPublicGeofencingPreview() || (process.env.NODE_ENV === "development" && process.env.OPERATIONS_PREVIEW === "1" &&
+    /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host ?? ""));
 }
 
-function rectangle(w: number, s: number, e: number, n: number): Boundary {
-  return { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] };
-}
-
-function example(): FenceState {
-  const farmId = "88125ffb-8689-4b21-ac20-8529d205d9b8";
-  const blockId = "4462eb43-3402-4619-8694-01e36bb5f19a";
-  return {
-    revision: 0,
-    zones: [
-      { id: farmId, name: "Ajwa Farm", kind: "farm", boundary: rectangle(67.107, 25.101, 67.119, 25.117) },
-      { id: blockId, farmId, name: "East Orchard", kind: "block", boundary: rectangle(67.11, 25.104, 67.115, 25.11) },
-      { id: "a6c5e685-afc0-46e1-8c45-b537a98dd361", name: "Orchard Packing House", kind: "warehouse",
-        boundary: rectangle(67.121, 25.111, 67.123, 25.113) },
-    ],
-    plantings: [{ id: "5533ffb0-7d34-4fd4-b022-f88f77a08c0e", blockId, fruit: "Date", variety: "Ajwa", trees: 120 }],
-    crops: [{ id: "7671801c-f95b-49f1-b66d-780ea7c97d64", blockId, fruit: "Date", variety: "Ajwa",
-      grower: "Amina", due: calendarDay(), treatments: ["eu-548"], submittedAt: new Date().toISOString(), stage: "pending" }],
-  };
+export function isPublicGeofencingPreview() {
+  return process.env.NODE_ENV === "production" && process.env.GEOFENCING_PUBLIC_PREVIEW === "1";
 }
 
 async function readLocalFence(): Promise<FenceState> {
   try { return JSON.parse(await readFile(path, "utf8")) as FenceState; }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return example();
+    return exampleFence();
   }
 }
 

@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import OperationsPreview from "@/components/operations/OperationsPreview";
 import GeofencingWorkspace from "@/components/operations/GeofencingWorkspace";
-import { isGeofencingPreview } from "@/lib/operations/geofencing-store";
+import { isGeofencingPreview, isPublicGeofencingPreview } from "@/lib/operations/geofencing-store";
 
 export default async function OperationsPreviewPage({ searchParams }: {
   searchParams: Promise<{ box?: string; consignment?: string }>;
@@ -11,5 +11,5 @@ export default async function OperationsPreviewPage({ searchParams }: {
   const { box, consignment } = await searchParams;
   if (box === "fast-box") redirect("/fast-box-trace.html");
   if (box || consignment !== undefined) return <OperationsPreview />;
-  return <GeofencingWorkspace />;
+  return <GeofencingWorkspace publicDemo={isPublicGeofencingPreview()} />;
 }

@@ -43,11 +43,13 @@ passed. Its pooled URL is stored only in the ignored local operator file
 through the provider's secret settings. The Neon CLI may still display its
 previous generated password; do not use that stale URL or commit the local file.
 Keep `OPERATIONS_LIVE=0` until real site assignments and rules are ready.
-The final-v4 geofencing preview remains development-only and loopback-only;
-the new table and its scoped grants are deployed, but `OPERATIONS_PREVIEW` and
-`GEOFENCING_PREVIEW_STORAGE` are not enabled on Vercel. The development Neon
-branch can receive migration 0015 separately when shared preview storage is
-needed.
+The final-v4 public geofencing preview is enabled separately with
+`GEOFENCING_PUBLIC_PREVIEW=1` on Vercel Production. Its synthetic workspace is
+browser-local: visitors do not share demo state, it never writes the real farm
+database, and its practice trace links work only in the creating browser.
+No public QR is issued. `OPERATIONS_PREVIEW` and `GEOFENCING_PREVIEW_STORAGE`
+remain unset on Vercel; the development Neon branch can receive migration 0015
+separately when shared development preview storage is needed.
 
 On a trusted local operator shell, set these process environment values without
 putting secrets in command history or source control (a password manager or
@@ -210,8 +212,9 @@ clearance policy. See [operations handoff](../../../../reference/source-runbook.
 for catalog imports, inventory handoff and rule replacement.
 
 Once migrations, grants and site assignments are verified, set Vercel Production
-`OPERATIONS_LIVE=1` and redeploy. Keep `OPERATIONS_PREVIEW` unset: its route is
-restricted to loopback development servers. Provisioning variables and direct
+`OPERATIONS_LIVE=1` and redeploy. Keep `OPERATIONS_PREVIEW` unset; the public
+synthetic demo uses `GEOFENCING_PUBLIC_PREVIEW=1` and browser-local storage.
+Provisioning variables and direct
 database URLs are operator-only, not runtime parameters. Render requires no new
 operations settings because this workflow runs in Next.js and Neon.
 

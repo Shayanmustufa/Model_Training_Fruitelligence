@@ -7,7 +7,8 @@ import { Bell, ChevronRight, Layers3, LocateFixed, MapPinned, Maximize2, Minimiz
 import QRCode from "qrcode";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import ThemeToggle from "@/components/layout/ThemeToggle";
-import { destinations, dispatchFlags, farmers, harvestTreatments, hasReportedRestrictionCoverage, reportedRestrictionEdition, reportedRestrictionFlags, reportedRestrictionSource, substanceCatalog, substanceName, type Actor, type Crop, type FenceAction, type FenceState, type Role, type Zone, type ZoneKind } from "@/lib/operations/geofencing";
+import { calendarDay, destinations, dispatchFlags, farmers, fenceRequest, harvestTreatments, hasReportedRestrictionCoverage, reportedRestrictionEdition, reportedRestrictionFlags, reportedRestrictionSource, substanceCatalog, substanceName, transition, type Actor, type Crop, type FenceAction, type FenceState, type Role, type Zone, type ZoneKind } from "@/lib/operations/geofencing";
+import { readBrowserFence, writeBrowserFence } from "@/lib/operations/geofencing-browser";
 import { blockStatus, boundaryCrossings, includeSimulationPoint, zoneGeometryIssue, zoneInterior } from "@/lib/operations/geofencing-map";
 import type { Boundary, Position } from "@/lib/operations/workflow";
 import styles from "./geofencing.module.css";
@@ -25,18 +26,20 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return <section className={styles.panel}><h2>{title}</h2>{children}</section>;
 }
 
-function TraceCode({ token }: { token: string }) {
+function TraceCode({ token, publicDemo = false }: { token: string; publicDemo?: boolean }) {
   const t = useTranslations("geofencing");
   const href = "/operations-preview/trace/" + token;
   const [qr, setQr] = useState("");
   useEffect(() => {
     let active = true;
+    if (publicDemo) return;
     QRCode.toDataURL(new URL(href, location.origin).href, { width: 180, margin: 2 })
       .then(value => { if (active) setQr(value); }).catch(() => undefined);
     return () => { active = false; };
-  }, [href]);
+  }, [href, publicDemo]);
   return <div className={styles.traceCode}>
-    {qr && <img src={qr} width={132} height={132} alt={t("qrAlt")} />}
+    {qr && !publicDemo && <img src={qr} width={132} height={132} alt={t("qrAlt")} />}
+    {publicDemo && <span className={styles.muted}>{t("browserOnlyTrace")}</span>}
     <Link className={styles.secondary} href={href}>{t("openTrace")} <ChevronRight size={16} /></Link>
   </div>;
 }
@@ -164,7 +167,7 @@ function HarvestForm({ crop, busy, run }: { crop: Crop; busy: boolean; run: (act
   </form>;
 }
 
-export default function GeofencingWorkspace() {
+export default function GeofencingWorkspace({ publicDemo = false }: { publicDemo?: boolean }) {
   const t = useTranslations("geofencing");
   const format = useFormatter();
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -191,6 +194,11 @@ export default function GeofencingWorkspace() {
 
   const refresh = useCallback(async () => {
     try {
+      if (publicDemo) {
+        const incoming: Snapshot = { state: readBrowserFence(), today: calendarDay() };
+        setSnapshot(incoming);
+        return;
+      }
       const response = await fetch(endpoint, { cache: "no-store" });
       if (!response.ok) throw Error();
       const incoming: Snapshot = await response.json();
@@ -198,7 +206,7 @@ export default function GeofencingWorkspace() {
     } catch {
       setStatus(current => current ?? { error: true, key: "connectionError" });
     }
-  }, []);
+  }, [publicDemo]);
   useEffect(() => {
     void refresh();
     const timer = window.setInterval(() => void refresh(), 10000);
@@ -225,6 +233,21 @@ export default function GeofencingWorkspace() {
     setBusy(true);
     setStatus(null);
     try {
+      if (publicDemo) {
+        const request = fenceRequest.parse({ action, actor, revision: snapshot.state.revision });
+        const current = readBrowserFence();
+        if (current.revision !== request.revision) {
+          await refresh();
+          setStatus({ error: true, key: "revisionConflict" });
+          return;
+        }
+        const updated = transition(current, request.actor, request.action, new Date(), () => crypto.randomUUID());
+        writeBrowserFence(updated);
+        setSnapshot({ state: updated, today: calendarDay() });
+        setStatus({ error: false, key: "saved" });
+        after?.(updated);
+        return;
+      }
       const response = await fetch(endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, actor, revision: snapshot.state.revision }),
@@ -366,6 +389,7 @@ export default function GeofencingWorkspace() {
         <Link className={styles.back} href="/ecosystem">{t("ecosystem")} <ChevronRight size={14} /></Link>
         <h1>{t("title")}</h1>
         <p>{t("subtitle")}</p>
+        {publicDemo && <p>{t("publicDemoNotice")}</p>}
       </div>
       <div className={styles.controls}><ThemeToggle /><label>{t("previewRole")}
         <select value={actor.role} disabled={busy} onChange={event => {
@@ -539,7 +563,7 @@ export default function GeofencingWorkspace() {
         <p>{zoneName(crop.blockId)}{crop.warehouseId && " → " + zoneName(crop.warehouseId)}</p>
         {crop.harvest && <p>{t("harvestedMass", { mass: mass(crop.harvest.grams) })}</p>}
         {crop.packing && <p>{t("packedSummary", { count: crop.packing.packages, mass: mass(crop.packing.grams), label: crop.packing.label })}</p>}
-        {crop.shipment ? <TraceCode token={crop.shipment.token} /> : ["inventory", "packed"].includes(crop.stage) &&
+        {crop.shipment ? <TraceCode token={crop.shipment.token} publicDemo={publicDemo} /> : ["inventory", "packed"].includes(crop.stage) &&
           <button className={styles.secondary} onClick={() => setTab("inbox")}><ScanLine size={16} />{t("inbox")}</button>}
       </article>)}</div>
     </Section>}

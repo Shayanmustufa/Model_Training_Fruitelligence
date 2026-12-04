@@ -144,6 +144,8 @@
     "holdExplanation": "A declared substance matches an EU residue-limit rule. The preview holds dispatch for review. Choose another destination or cancel.",
     "openTrace": "Open shipment trace",
     "qrAlt": "QR code for this shipment trace",
+    "browserOnlyTrace": "This practice trace is available only in the browser where it was created; no public QR is issued.",
+    "publicDemoNotice": "Practice data stays in this browser. It does not change real farm records or sync across devices.",
     "journeyMap": "Journey map",
     "traceJourney": "From dispatch to orchard",
     "playJourney": "Play journey backwards",

@@ -399,3 +399,15 @@ apply migration 0015 and its column-scoped runtime grants while leaving
 `OPERATIONS_LIVE=0` and the loopback geofencing preview disabled on Vercel,
 accepting a separate operator activation step for real site assignments.
 
+## Isolate the public geofencing demo in each browser
+
+**Date:** 2026-12-04
+**Status:** Accepted
+**Files:** frontend/src/lib/operations/geofencing-browser.ts, frontend/src/components/operations/GeofencingWorkspace.tsx, frontend/src/app/api/geofencing-preview/route.ts
+
+In the context of allowing visitors to preview final-v4 geofencing online,
+facing a single shared demo row and ephemeral server files, we decided for
+browser-local synthetic state with the production preview API closed, to keep
+visitors isolated from each other and real farm data, accepting that practice
+traces are available only in the creating browser and do not issue public QR.
+
