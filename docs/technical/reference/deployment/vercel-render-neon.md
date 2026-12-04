@@ -168,12 +168,13 @@ cron and recovery secrets, and `OPERATIONS_LIVE=0`. Its pre-existing
 Only one Vercel
 project should run the retention cron against a given production database.
 
-Render's only accessible workspace had no services when checked on 2026-12-04.
-Creating `fruitelligence-fyp-api` was rejected with HTTP 402 until payment
-information is supplied in Render billing. The frontend can be deployed with
-its existing classifier URL, but date/fruit inference must be verified against
-that endpoint; do not claim a new Render backend is live until creation and
-model-health checks pass.
+The FYP backend is now a separate Render service in the authorized workspace:
+`https://fruitelligence-fyp-api.onrender.com`. It builds from the same
+`decryptedsoul/FYP_Fruitelligence/main` commit as Vercel, with `backend` as
+root and `/health` as its health check. Its first deploy reported both models
+loaded and both gates active. Vercel Production `CLASSIFY_API_URL` points to
+this service; the public `/api/keepalive` proxy confirmed the complete health
+payload. The older portfolio classifier service remains unchanged.
 
 ## 5. Activate version-3 operations
 
