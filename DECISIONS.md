@@ -1,5 +1,17 @@
 # Project decisions
 
+## Consolidate grower showcase into Traceability & Supplies
+
+**Date:** 2026-12-05
+**Status:** Accepted
+**Files:** frontend/src/components/operations/, frontend/src/lib/operations/supply-view.ts, frontend/src/app/showcase/page.tsx, frontend/messages/, PRODUCT.md
+
+In the context of moving the orchard dashboard and farmer assistant into role-based operations,
+facing incompatible preview crop state and authenticated site workflow records plus duplicated showcase fixtures,
+we decided for shared read-only supply projections with separate preview and live adapters, supervisor-only dashboard and farmer-only scripted assistant views, and a compatibility redirect for old showcase links,
+to keep site records authoritative and public sample data isolated,
+accepting that preview-only grades and simulated voice interactions disappear where no truthful live equivalent exists.
+
 ## Support live camera detection on mobile web
 
 **Date:** 2026-12-05

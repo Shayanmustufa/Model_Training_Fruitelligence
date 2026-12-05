@@ -56,8 +56,8 @@ export default function StakeholderBenefits({ previewAvailable }: { previewAvail
           <span className={status}>{t("status.interactiveDemonstration")}</span>
           <p className={copy}>{t("growersIntro")}</p>
           <div className="space-y-5">
-            <div><h4 className="font-semibold text-white">{t("orchardOwners.title")}</h4><p className={`${copy} mt-1`}>{t("orchardOwners.benefit")}</p><Link href="/showcase#dashboard" className={`${action} mt-3`}>{t("openDashboard")}</Link></div>
-            <div className="border-t border-white/40 pt-4"><h4 className="font-semibold text-white">{t("farmers.title")}</h4><p className={`${copy} mt-1`}>{t("farmers.benefit")}</p><Link href="/showcase#assistant" className={`${action} mt-3`}>{t("openAssistant")}</Link></div>
+            <div><h4 className="font-semibold text-white">{t("orchardOwners.title")}</h4><p className={`${copy} mt-1`}>{t("orchardOwners.benefit")}</p>{previewAvailable && <Link href="/operations-preview?view=dashboard" className={`${action} mt-3`}>{t("openDashboard")}</Link>}</div>
+            <div className="border-t border-white/40 pt-4"><h4 className="font-semibold text-white">{t("farmers.title")}</h4><p className={`${copy} mt-1`}>{t("farmers.benefit")}</p>{previewAvailable && <Link href="/operations-preview?view=assistant" className={`${action} mt-3`}>{t("openAssistant")}</Link>}</div>
             <div className="border-t border-white/40 pt-4"><h4 className="font-semibold text-white">{platform("geofencing.title")}</h4><p className={`${copy} mt-1`}>{platform("geofencing.description")}</p>
               {previewAvailable ? <Link href="/operations-preview" className={`${action} mt-3`}>{platform("geofencing.action")}</Link> : <p className="mt-3 text-sm font-semibold text-white">{platform("unavailable")}</p>}</div>
           </div>

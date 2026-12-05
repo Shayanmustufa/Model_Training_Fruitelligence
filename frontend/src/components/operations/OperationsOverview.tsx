@@ -5,8 +5,8 @@ import styles from "./operations.module.css";
 const kg = (grams: number) => `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(grams / 1000)} kg`;
 type Area = "Farms" | "Stock" | "Processing" | "Shipments";
 
-export default function OperationsOverview({ state, roles, open }: {
-  state: Workflow; roles: readonly OperationRole[]; open: (area: Area, record: string, target: string) => void;
+export default function OperationsOverview({ state, roles, open, showStockSummary = true }: {
+  state: Workflow; roles: readonly OperationRole[]; open: (area: Area, record: string, target: string) => void; showStockSummary?: boolean;
 }) {
   const can = (action: OperationAction) => canOperate({
     userId: "operator", assignments: roles.map(role => ({ siteId: "current", role })),
@@ -50,9 +50,9 @@ export default function OperationsOverview({ state, roles, open }: {
   }
   return <>
     <section className={styles.card}><h2>Needs attention</h2>{list(attention, "No actions are waiting for your role.")}</section>
-    <section className={styles.card}><h2>Stock summary</h2><dl>
+    {showStockSummary && <section className={styles.card}><h2>Stock summary</h2><dl>
       <dt>Available warehouse stock</dt><dd>{kg(available)}</dd><dt>In transit</dt><dd>{kg(transit)}</dd>
-    </dl></section>
+    </dl></section>}
     <section className={styles.card}><h2>Open work</h2>{list(work, "No open work for your role.")}</section>
   </>;
 }

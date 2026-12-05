@@ -11,6 +11,9 @@ import { canOperate, operationRoles, type OperationRole } from "@/lib/operations
 import type { CatalogKind } from "@/lib/operations/catalog";
 import ClearanceForm from "./ClearanceForm";
 import OperationsOverview from "./OperationsOverview";
+import SupplyDashboard from "./SupplyDashboard";
+import OperationsAssistant from "./OperationsAssistant";
+import { liveSupplyRecords } from "@/lib/operations/supply-view";
 import OperationsAudit from "./OperationsAudit";
 import ConsignmentLabel, { printQr } from "./ConsignmentLabel";
 import DateVarietyObservation from "./DateVarietyObservation";
@@ -22,7 +25,7 @@ import styles from "./operations.module.css";
 const BoundaryMap = dynamic(() => import("./BoundaryMap"), { ssr: false, loading: () => <p>Loading boundary editor…</p> });
 const storageKey = "fruitelligence.operations-preview.v1";
 const demoSite = "ajwa-demo-site";
-const modules = ["Overview", "Farms", "Stock", "Processing", "Shipments", "Trace and recall", "Audit"] as const;
+const modules = ["Overview", "Dashboard", "Assistant", "Farms", "Stock", "Processing", "Shipments", "Trace and recall", "Audit"] as const;
 type Module = typeof modules[number];
 const kg = (grams: number) => `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(grams / 1000)} kg`;
 const field = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -284,6 +287,7 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
     }));
   }
   const currentRoles = live?.roles ?? (role === "all" ? operationRoles : [role]);
+  const supplyRecords = useMemo(() => liveSupplyRecords(state), [state]);
   const allowed = (type: Command["type"]) => canOperate({
     userId: "operator", assignments: currentRoles.map(value => ({ siteId: demoSite, role: value })),
   }, type, [demoSite]);
@@ -321,7 +325,7 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
       <ThemeToggle />
     </div>
     <header className={styles.hero}>
-      <p className={styles.kicker}>{live ? "Fruitelligence · Farm operations" : "Fruitelligence · Local preview"}</p>
+      <p className={styles.kicker}>{live ? "Fruitelligence · Traceability & Supplies" : "Fruitelligence · Local preview"}</p>
       <h1>{live?.name ?? "Farm operations"}</h1>
       {live ? <p><a href={workforce ? "/operations" : "/admin/operations"}>Change site</a> · Revision {revision} · Roles {live.roles.join(", ")}</p> : <>
       <p>Synthetic Ajwa records for manual testing. Changes stay in this browser.</p>
@@ -339,8 +343,8 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
       </label>
       </>}
     </header>
-    <nav className={styles.nav} aria-label="Operations workflows">
-      {modules.filter(name => !["Trace and recall", "Audit"].includes(name)).map(name => <button type="button" key={name} aria-pressed={module === name} onClick={() => setModule(name)}>{name}</button>)}
+    <nav className={styles.nav} aria-label="Traceability and supplies workflows">
+      {modules.filter(name => !["Trace and recall", "Audit"].includes(name) && (name !== "Dashboard" || currentRoles.includes("supervisor")) && (name !== "Assistant" || currentRoles.includes("farmer"))).map(name => <button type="button" key={name} aria-pressed={module === name} onClick={() => setModule(name)}>{name}</button>)}
       {showAudit && <details><summary>Settings</summary>
         <button type="button" onClick={() => setModule("Audit")}>Audit</button>
       </details>}
@@ -349,13 +353,15 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
     {notice && <p className={styles.notice} role="status">{notice}</p>}
     {saving && <p role="status">Saving operation…</p>}
     {!loaded ? <p>Opening local test workspace…</p> : <div className={styles.grid} aria-busy={saving}>
-      {module === "Overview" && <OperationsOverview state={state} roles={currentRoles}
+      {module === "Overview" && <OperationsOverview state={state} roles={currentRoles} showStockSummary={!currentRoles.includes("supervisor")}
         open={(area, record, target) => {
           if (area === "Farms") setSelectedCycle(record);
           if (target === "receive") setReceiptTransfer(record);
           if (target === "quality") { setPrediction(undefined); setInspectionLot(record); }
           openRecord(area, target);
         }} />}
+      {module === "Dashboard" && currentRoles.includes("supervisor") && <div className="col-span-full"><SupplyDashboard records={supplyRecords} preview={!live} /></div>}
+      {module === "Assistant" && currentRoles.includes("farmer") && <div className="col-span-full"><OperationsAssistant records={supplyRecords} preview={!live} /></div>}
       {module === "Audit" && showAudit && <OperationsAudit endpoint={endpoint || undefined} preview={state.events} />}
       {module === "Farms" && <>
         <Section title="Farm and orchard blocks">

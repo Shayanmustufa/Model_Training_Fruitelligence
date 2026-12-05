@@ -4,6 +4,8 @@ import { canOperate, type OperationActor } from "../src/lib/operations/permissio
 import { findCatalogEntry, searchCatalog } from "../src/lib/operations/catalog";
 import { demoBoundaries, exampleOperations, replayOperations, type OperationInput } from "../src/lib/operations/demo";
 import { ancestors, applyCommand, assignedShipment, balance, initialWorkflow, overlappingPlots, reconcileLot, toGrams, validateBoundary, type Boundary, type Command } from "../src/lib/operations/workflow";
+import { exampleFence } from "../src/lib/operations/geofencing-browser";
+import { liveSupplyRecords, previewSupplyRecords } from "../src/lib/operations/supply-view";
 
 const at = "2026-12-02T08:00:00.000Z";
 function command(input: OperationInput, id = "new-command"): Command {
@@ -12,6 +14,23 @@ function command(input: OperationInput, id = "new-command"): Command {
 
 const example = exampleOperations();
 const complete = replayOperations(example);
+const previewSummary = previewSupplyRecords(exampleFence());
+assert.equal(previewSummary.length, 1);
+assert.equal(previewSummary[0].stockGrams, 0);
+assert.equal(previewSummary[0].grade, undefined);
+const stockedPreview = exampleFence();
+stockedPreview.crops[0].stage = "inventory";
+stockedPreview.crops[0].harvest = { grams: 12_000, at };
+assert.equal(previewSupplyRecords(stockedPreview)[0].stockGrams, 12_000);
+const liveSummary = liveSupplyRecords(complete);
+assert.equal(liveSummary.length, complete.lots.filter(lot => !lot.returnInput).length);
+assert(liveSummary.every(record => record.stockGrams >= 0));
+assert(liveSummary.every(record => !record.fruit && !record.variety));
+assert(!liveSummary.some(record => record.id === "APP-A"));
+const firstLiveLot = complete.lots.find(lot => !lot.returnInput)!;
+const recalledSummary = liveSupplyRecords({ ...complete, recalledLots: [firstLiveLot.id] });
+assert.equal(recalledSummary.find(record => record.id === firstLiveLot.id)?.stage, "recalled");
+assert.equal(recalledSummary.find(record => record.id === firstLiveLot.id)?.attention, true);
 const firstReceipt = example.findIndex(item => item.type === "receipt");
 const afterPartial = replayOperations(example.slice(0, firstReceipt + 1));
 assert.equal(balance(afterPartial, "field-ajwa-01", "transit"), 10_000);

@@ -3,12 +3,15 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Bell, ChevronRight, Layers3, LocateFixed, MapPinned, Maximize2, Minimize2, Package, PanelRight, Route, ScanLine, Sprout, Warehouse } from "lucide-react";
+import { Bell, ChevronRight, Layers3, LocateFixed, MapPinned, Maximize2, Minimize2, Package, PanelRight, Route, ScanLine, Sprout, Warehouse, LayoutDashboard, MessageCircle } from "lucide-react";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { calendarDay, destinations, dispatchFlags, farmers, fenceRequest, harvestTreatments, hasReportedRestrictionCoverage, reportedRestrictionEdition, reportedRestrictionFlags, reportedRestrictionSource, substanceCatalog, substanceName, transition, type Actor, type Crop, type FenceAction, type FenceState, type Role, type Zone, type ZoneKind } from "@/lib/operations/geofencing";
 import { readBrowserFence, writeBrowserFence } from "@/lib/operations/geofencing-browser";
+import { previewSupplyRecords } from "@/lib/operations/supply-view";
+import SupplyDashboard from "./SupplyDashboard";
+import OperationsAssistant from "./OperationsAssistant";
 import { blockStatus, boundaryCrossings, includeSimulationPoint, zoneGeometryIssue, zoneInterior } from "@/lib/operations/geofencing-map";
 import type { Boundary, Position } from "@/lib/operations/workflow";
 import styles from "./geofencing.module.css";
@@ -19,7 +22,7 @@ const roles = ["supervisor", "farmer", "warehouse"] as const;
 const kinds: ZoneKind[] = ["farm", "block", "warehouse"];
 const inventoryStages = ["inventory", "warehouse", "packed", "dispatched", "cancelled"];
 type Snapshot = { state: FenceState; today: string };
-type Tab = "map" | "inbox" | "inventory";
+type Tab = "map" | "inbox" | "inventory" | "dashboard" | "assistant";
 const read = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -167,12 +170,12 @@ function HarvestForm({ crop, busy, run }: { crop: Crop; busy: boolean; run: (act
   </form>;
 }
 
-export default function GeofencingWorkspace({ publicDemo = false }: { publicDemo?: boolean }) {
+export default function GeofencingWorkspace({ publicDemo = false, initialView }: { publicDemo?: boolean; initialView?: "dashboard" | "assistant" }) {
   const t = useTranslations("geofencing");
   const format = useFormatter();
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [actor, setActor] = useState<Actor>({ role: "supervisor", farmer: farmers[0] });
-  const [tab, setTab] = useState<Tab>("map");
+  const [actor, setActor] = useState<Actor>({ role: initialView === "assistant" ? "farmer" : "supervisor", farmer: farmers[0] });
+  const [tab, setTab] = useState<Tab>(initialView ?? "map");
   const [focus, setFocus] = useState("");
   const [focusRevision, setFocusRevision] = useState(0);
   const [fit, setFit] = useState(0);
@@ -275,6 +278,7 @@ export default function GeofencingWorkspace({ publicDemo = false }: { publicDemo
   }
 
   const state = snapshot?.state;
+  const supplyRecords = useMemo(() => state ? previewSupplyRecords(state) : [], [state]);
   const today = snapshot?.today ?? "";
   const zones = state?.zones;
   const plantings = state?.plantings;
@@ -404,12 +408,14 @@ export default function GeofencingWorkspace({ publicDemo = false }: { publicDemo
     </header>
 
     <nav className={styles.nav} aria-label={t("workspaceNav")} inert={expanded}>
+      {actor.role === "supervisor" && <button aria-current={tab === "dashboard" ? "page" : undefined} onClick={() => setTab("dashboard")}><LayoutDashboard size={18} />{t("dashboard")}</button>}
       <button aria-current={tab === "map" ? "page" : undefined} onClick={() => setTab("map")}><MapPinned size={18} />{t("map")}</button>
       <button aria-current={tab === "inbox" ? "page" : undefined} onClick={() => setTab("inbox")}><Bell size={18} />{t("inbox")}{pending.length > 0 && <span>{pending.length}</span>}</button>
       {actor.role === "supervisor" && <button aria-current={tab === "inventory" ? "page" : undefined} onClick={() => setTab("inventory")}><Package size={18} />{t("inventory")}</button>}
+      {actor.role === "farmer" && <button aria-current={tab === "assistant" ? "page" : undefined} onClick={() => setTab("assistant")}><MessageCircle size={18} />{t("assistant")}</button>}
     </nav>
     {tab !== "map" && statusMessage}
-    {!state ? <>{tab === "map" && statusMessage}<p>{t("loading")}</p></> : tab === "map" ? <div className={[styles.mapLayout, styles.mapWorkspace, expanded ? styles.expanded : "", panelOpen ? "" : styles.panelCollapsed].join(" ")}>
+    {!state ? <>{tab === "map" && statusMessage}<p>{t("loading")}</p></> : tab === "dashboard" && actor.role === "supervisor" ? <SupplyDashboard records={supplyRecords} preview /> : tab === "assistant" && actor.role === "farmer" ? <OperationsAssistant key={actor.farmer} records={supplyRecords.filter(item => state.crops.some(crop => crop.id === item.id && (crop.grower === actor.farmer || crop.assignee === actor.farmer)))} preview /> : tab === "map" ? <div className={[styles.mapLayout, styles.mapWorkspace, expanded ? styles.expanded : "", panelOpen ? "" : styles.panelCollapsed].join(" ")}>
       <section className={styles.mapPanel}>
         <div className={styles.mapHeader}>
           <h2 ref={mapHeading}>{t("map")}</h2>

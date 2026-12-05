@@ -56,8 +56,10 @@
     "sampleSimulation": "Sample simulation between the orchard and warehouse. No tracked GPS positions are shown.",
     "editTreatments": "Edit reported treatments",
     "actualTreatments": "Active substances used on this harvest",
-    "title": "Geofencing workspace",
-    "subtitle": "Map the orchard, manage handoffs, and trace the harvest.",
+    "title": "Traceability & Supplies",
+    "subtitle": "Explore orchard activity, available supplies, and shipment traces.",
+    "dashboard": "Orchard dashboard",
+    "assistant": "Farmer assistant",
     "ecosystem": "Ecosystem",
     "supervisor": "Supervisor",
     "farmer": "Farmer",
@@ -784,12 +786,12 @@
     "orchardOwners": {
       "title": "Orchard owners",
       "challenge": "Harvest batches and stock needing attention can be difficult to see together.",
-      "benefit": "Explore sample inventory, batch-grade summaries, handling alerts, and a supply-chain journey in an interactive dashboard demonstration."
+      "benefit": "Review sample orchard records, available stock, and items needing attention in the supervisor dashboard."
     },
     "farmers": {
       "title": "Farmers",
       "challenge": "Practical information about fruit quality, handling, and stock needs to be easy to access.",
-      "benefit": "Try scripted text conversations and a simulated voice example about quality, handling, and available stock. No microphone recording or chatbot service is used."
+      "benefit": "Use a guided, scripted assistant to ask about stock, harvest records, and tasks needing attention. No microphone or generative AI is used."
     },
     "buyers": {
       "title": "Buyers, distributors, and retailers",
@@ -798,159 +800,6 @@
     },
     "openDashboard": "Explore the dashboard",
     "openAssistant": "Try the farmer assistant"
-  },
-  "showcaseData": {
-    "fruits": {
-      "apple": "Apple",
-      "banana": "Banana",
-      "guava": "Guava"
-    },
-    "grade": "Grade {grade}",
-    "quantity": "{quantity} kg",
-    "orchards": {
-      "riverbend": "Riverbend Orchard (sample)",
-      "sunrise": "Sunrise Orchard (sample)",
-      "greenValley": "Green Valley Orchard (sample)"
-    },
-    "stages": {
-      "harvest": "Harvest",
-      "grading": "Grading",
-      "storage": "Storage",
-      "ready": "Ready for dispatch",
-      "retail": "Retail"
-    },
-    "handling": {
-      "A": "Illustrative action: keep the batch protected and arrange a handling review before dispatch. This demonstration does not book transport.",
-      "B": "Illustrative action: keep this batch separate, check storage conditions, and review visible condition before choosing its next destination.",
-      "C": "Illustrative action: separate this batch for a qualified handling review. A sample grade does not determine whether fruit is safe to eat."
-    }
-  },
-  "showcaseDashboard": {
-    "title": "Orchard dashboard",
-    "intro": "Explore a sample orchard owner's view of harvest batches, available stock, and handling priorities. All figures and journey stages are illustrative.",
-    "summary": {
-      "stock": "Available stock",
-      "batches": "Harvest batches",
-      "attention": "Batches requiring attention"
-    },
-    "fruitFilter": "Fruit",
-    "gradeFilter": "Sample grade",
-    "searchBatch": "Search batch ID",
-    "allFruits": "All fruits",
-    "allGrades": "All grades",
-    "clearFilters": "Clear filters",
-    "gradingDisclaimer": "A/B/C are project demonstration grades, not certifications, model predictions, or food-safety guarantees. They describe sample inventory only.",
-    "distribution": "Sample grade distribution",
-    "alerts": "Handling-review alerts",
-    "alertsExplanation": "These sample alerts flag Grade C batches for review; they are not measured defects or safety assessments.",
-    "reviewAlert": "Review handling for {quantity}. Open batch details.",
-    "noAlerts": "No handling-review alerts match these filters.",
-    "inventory": "Harvest inventory",
-    "inventoryCaption": "Illustrative harvest batches matching your filters",
-    "datesNote": "Dates retain their existing variety-classification experience on the home page.",
-    "empty": "No sample batches match these filters. Clear filters to see all batches.",
-    "columns": {
-      "batch": "Batch ID",
-      "fruit": "Fruit",
-      "grade": "Sample grade",
-      "stock": "Available stock",
-      "stage": "Journey stage",
-      "details": "Details"
-    },
-    "viewDetails": "View details",
-    "viewBatch": "View details for batch {batchId}",
-    "batchDetails": "Batch {batchId}",
-    "closeDetails": "Close batch details",
-    "orchard": "Sample orchard",
-    "harvestDate": "Illustrative harvest date",
-    "handling": "Suggested handling",
-    "journey": "Sample supply-chain journey",
-    "journeyNote": "The current stage and earlier steps are illustrative. Later stages are pending; this page does not initiate deliveries.",
-    "journeyStatus": {
-      "completed": "Sample completed step",
-      "current": "Sample current stage",
-      "pending": "Illustrative — pending"
-    }
-  },
-  "showcaseAssistant": {
-    "title": "Farmer Assistant",
-    "subtitle": "Scripted conversations · sample orchard data",
-    "conversation": "Demonstration conversation",
-    "you": "You",
-    "assistant": "Assistant",
-    "welcome": "Welcome! Choose an example to explore how a farmer assistant could help with quality, storage, stock and handling. These replies are scripted demonstrations, not live advice.",
-    "unsupported": "This demonstration supports the suggested examples only. Choose a question about quality, storage, stock or handling to see a scripted conversation.",
-    "listening": "Simulated listening… No audio is being recorded.",
-    "typing": "Preparing scripted reply…",
-    "messageLabel": "Your message",
-    "placeholder": "Type a message to try the demonstration",
-    "send": "Send",
-    "examples": "Suggested questions",
-    "voiceTitle": "Try simulated voice",
-    "voiceNotice": "This plays a sample voice interaction. No microphone access or recording takes place.",
-    "simulateVoice": "Simulate voice",
-    "replay": "Replay last example",
-    "reset": "Reset conversation",
-    "questions": {
-      "quality": "Which batch needs a quality review?",
-      "storage": "How could I review banana storage?",
-      "stock": "What apple stock is available?",
-      "handling": "Which guava batch needs handling attention?"
-    },
-    "replies": {
-      "quality": "In the sample inventory, {batchId} contains {quantity} of {fruit} marked {grade}. It has an illustrative handling-review alert. A trained person would inspect its condition; the sample grade is not a model prediction or a food-safety decision.",
-      "storage": "Sample batch {batchId} has {quantity} of {fruit}, marked {grade}, in storage. The completed service could help record storage checks and handling notes. This scripted example does not assess actual storage conditions.",
-      "stock": "The shared sample inventory lists {quantity} of {fruit} in batch {batchId}, marked {grade}, ready for dispatch. This illustrates stock visibility; it does not reserve stock or initiate a sale.",
-      "handling": "Sample batch {batchId} contains {quantity} of {fruit}, marked {grade}. Its illustrative alert asks for a handling review before deciding the next step. The demonstration cannot determine whether real produce is safe to consume."
-    }
-  },
-  "showcaseNotifications": {
-    "title": "Notifications",
-    "description": "Play a repeating sequence of sample orchard notifications. These previews use the same batches as the dashboard and assistant.",
-    "playing": "Playing demonstration",
-    "paused": "Paused",
-    "countdown": "Next notification in {seconds} seconds",
-    "play": "Play",
-    "pause": "Pause",
-    "reset": "Reset",
-    "timingNote": "A popup appears every 6 seconds and closes after 5 seconds. Leaving this tab or hiding the page pauses playback.",
-    "previewTitle": "Notification preview",
-    "previewDescription": "Popups stay inside this panel. No device notifications, messages or deliveries are sent.",
-    "sampleLabel": "Demonstration · sample data",
-    "dismiss": "Dismiss notification",
-    "waiting": "Press Play to preview the next sample notification.",
-    "scenarioNumber": "Scenario {number}",
-    "scenarios": {
-      "handling": {
-        "title": "Handling review requested",
-        "body": "Sample batch {batchId}: {quantity} of {fruit}, marked {grade}, has an illustrative handling-review alert."
-      },
-      "stock": {
-        "title": "Available stock",
-        "body": "Sample batch {batchId} lists {quantity} of {fruit}, marked {grade}, in the demonstration inventory."
-      },
-      "ready": {
-        "title": "Ready for dispatch",
-        "body": "Sample batch {batchId}: {quantity} of {fruit}, marked {grade}, is shown as ready for dispatch. No delivery is scheduled."
-      }
-    }
-  },
-  "showcasePage": {
-    "metaTitle": "Product Showcase | Fruitelligence",
-    "metaDescription": "Explore an illustrative orchard dashboard, scripted farmer assistant, and timed sample notifications. All showcase information is sample data.",
-    "brand": "Fruitelligence",
-    "brandHome": "Fruitelligence home",
-    "backHome": "Back to home",
-    "demonstration": "Demonstration — sample data",
-    "title": "Explore the orchard experience",
-    "description": "Discover how stock visibility and practical conversations could support orchard owners and farmers. These interactive examples use illustrative batches, scripted replies, and sample alerts; they do not measure your harvest or save changes.",
-    "tabList": "Product demonstrations",
-    "tabs": {
-      "dashboard": "Orchard Dashboard",
-      "assistant": "Farmer Assistant",
-      "notifications": "Notifications"
-    },
-    "footerNote": "Illustrative experience. No stock changes, transactions, recordings, or messages are sent."
   },
   "liveDemo": {
     "initializationFallback": "Detector unavailable - mock overlay",
@@ -1050,7 +899,7 @@
         }
       },
       "workflowTitle": "One workflow, from harvest to sale",
-      "plannedNotice": "Storefronts, POS, and connected supply-chain operations describe the planned finished product. Purchasing and POS are not yet available in this showcase.",
+      "plannedNotice": "Storefronts, POS, and connected supply-chain operations remain planned. Purchasing and POS are not available in this preview.",
       "inventoryNote": "Online orders and physical sales would share inventory, giving growers one view of stock and sales.",
       "steps": {
         "harvest": "Harvest",
@@ -1119,12 +968,11 @@
       "tracking": "Location-based batch tracking"
     },
     "closing": {
-      "preview": "Open the geofencing demo",
+      "preview": "Open Traceability & Supplies",
       "workspace": "Grower workspace",
       "title": "Explore the beginning of the ecosystem.",
-      "description": "Try today's fruit identification experience and see the grower workflow showcase behind our vision.",
-      "classifier": "Try fruit identification",
-      "showcase": "Explore the grower showcase"
+      "description": "Try fruit identification and explore the sample traceability and supplies workspace.",
+      "classifier": "Try fruit identification"
     },
     "footerNote": "Fruitelligence — connecting informed choices with grower opportunity."
   },
@@ -2180,10 +2028,15 @@
     "flowAlt": "Concept illustration showing dates moving from a palm and harvest crate through a digital view to a shipping box.",
     "flowCaption": "Concept illustration of a possible harvest-to-distribution journey, not live shipment tracking."
   },
+  "supplyViews": {
+    "dashboardTitle": "Orchard dashboard", "previewNotice": "Sample orchard records in this preview. No live inventory is shown.", "liveNotice": "Authorized site records. Grades appear only when recorded.",
+    "stock": "Recorded stock", "batches": "Records", "attention": "Needs attention", "search": "Search records", "fruitFilter": "Fruit", "gradeFilter": "Grade", "gradeDistribution": "Recorded grade distribution", "all": "All", "details": "Record details", "close": "Close", "empty": "No matching records yet.", "stage": "Stage", "location": "Location", "grade": "Recorded grade",
+    "assistantTitle": "Farmer assistant", "assistantPreviewNotice": "Guided, scripted answers from this preview's sample records. No AI chat or microphone is used.", "assistantLiveNotice": "Guided, scripted answers from this authorized site's records. No AI chat or microphone is used.", "assistantWelcome": "Choose a question below or ask about stock, harvest, or attention.", "conversation": "Assistant conversation", "user": "You", "assistant": "Assistant", "stockQuestion": "What is in stock?", "attentionQuestion": "What needs attention?", "harvestQuestion": "Which harvest records are here?", "stockAnswer": "The current records show {count} kg of recorded stock.", "attentionAnswer": "Items needing attention: {count}.", "harvestAnswer": "Harvest records: {count}. First references: {ids}.", "noHarvest": "No harvest records yet.", "unsupported": "I can only answer about stock, harvest records, and items needing attention. Choose one of the suggested questions.", "ask": "Ask a question", "send": "Send", "opening": "Opening Traceability & Supplies…"
+  },
   "platformAccess": {
     "title": "Explore the platform", "intro": "See how the public experience connects to the grower preview and protected project tools.", "skip": "Skip to main content", "unavailable": "Preview is not enabled here",
     "ecosystem": { "title": "Ecosystem", "description": "See how fruit identification, guidance and grower workflows fit together. Purchasing and store discovery are still planned.", "action": "Explore the ecosystem" },
-    "geofencing": { "title": "Geofencing operations", "description": "Try a sample orchard map, handoffs and harvest trace. This preview uses demonstration data, not live farm records.", "action": "Open the geofencing preview" },
+    "geofencing": { "title": "Traceability & Supplies", "description": "Explore orchard records, stock, handoffs, and shipment traces. The public preview uses sample data.", "action": "Open Traceability & Supplies" },
     "admin": { "title": "Admin panel", "description": "Authorized administrators can review consented activity and manage project operations. Sign-in and admin permissions are required.", "action": "Go to admin sign-in" }
   }
 }
