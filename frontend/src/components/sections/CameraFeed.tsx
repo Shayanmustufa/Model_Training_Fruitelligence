@@ -130,7 +130,7 @@ const CameraFeed = React.forwardRef<HTMLVideoElement, CameraFeedProps>(
             <p className="text-sm text-center text-white/80">{error}</p>
             <button
               onClick={loadDevices}
-              className="text-xs px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 transition-colors cursor-pointer"
+              className="min-h-11 text-sm px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Retry
             </button>

@@ -1407,7 +1407,7 @@
     "retrying": "retrying…",
     "backendRetrying": "Backend retrying…",
     "scanning": "Scanning…",
-    "placeFruit": "Place a date fruit in front of the camera. Results update every {ms} ms.",
+    "placeFruit": "Place a date fruit in front of the camera. Results update automatically.",
     "readyTitle": "Ready to Classify",
     "readyDesc": "Upload an image of a date fruit and click 'Classify Date Variety' to identify the variety and see nutritional information.",
     "supportedVarieties": "Supported date varieties:",

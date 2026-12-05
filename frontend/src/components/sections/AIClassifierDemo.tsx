@@ -980,7 +980,9 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
             <button
               type="button"
               onClick={handleLiveToggle}
-              className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/20 bg-primary/5 text-primary font-body text-sm font-semibold hover:bg-primary/10 transition-all cursor-pointer"
+              aria-pressed={isLiveDemo}
+              data-live-toggle
+              className="inline-flex min-h-11 items-center gap-2 px-4 py-2 rounded-xl border border-primary/40 bg-primary/5 text-primary font-body text-sm font-semibold hover:bg-primary/10 transition-colors cursor-pointer focus-ring-custom"
             >
               <Monitor className="h-4 w-4" />
               {isLiveDemo ? tClass("exitLive") : tClass("viewLive")}

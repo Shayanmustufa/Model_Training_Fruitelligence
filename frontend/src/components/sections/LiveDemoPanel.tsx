@@ -96,6 +96,7 @@ function drawBoxes(
 // ──────────────────────────────────────────────────────────────────────────────
 export default function LiveDemoPanel() {
   const t = useTranslations("liveDemo");
+  const exitButtonRef = useRef<HTMLButtonElement>(null);
   const {
     setIsLiveDemo,
     setCapturedImage,
@@ -187,6 +188,10 @@ export default function LiveDemoPanel() {
     return () => classifier.stop();
   }, [isLiveDemo, setLiveResult, setIsLiveRetrying]);
 
+  useEffect(() => {
+    if (isLiveDemo && window.matchMedia("(max-width: 1023px)").matches) exitButtonRef.current?.focus();
+  }, [isLiveDemo]);
+
   // ──────────────────────────────────────────────────────────────────────────
   return (
     <div className="relative w-full h-full bg-black overflow-hidden">
@@ -230,18 +235,23 @@ export default function LiveDemoPanel() {
       )}
 
       {/* ── Right-edge floating icon controls ────────────────────────────── */}
-      <div className="absolute top-1/2 right-3 -translate-y-1/2 flex flex-col gap-3 z-30">
+      <div className="absolute top-1/2 end-3 -translate-y-1/2 flex flex-col gap-3 z-30">
         <div
           title={t("liveCamera")}
-          className="flex items-center justify-center w-10 h-10 rounded-xl bg-black/50 backdrop-blur-md border border-white/10 text-white/80 cursor-default"
+          className="flex items-center justify-center w-11 h-11 rounded-xl bg-black/50 backdrop-blur-md border border-white/10 text-white/80 cursor-default"
         >
           <CameraIcon className="w-5 h-5" />
         </div>
         <div className="w-1.5 h-1.5 rounded-full bg-white/20 mx-auto" />
         <button
-          onClick={() => setIsLiveDemo(false)}
+          ref={exitButtonRef}
+          onClick={() => {
+            setIsLiveDemo(false);
+            requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("[data-live-toggle]")?.focus());
+          }}
           title={t("exit")}
-          className="flex items-center justify-center w-10 h-10 rounded-xl bg-black/50 backdrop-blur-md border border-white/10 text-white/60 hover:text-red-400 hover:border-red-400/40 hover:bg-red-950/50 transition-all cursor-pointer"
+          aria-label={t("exit")}
+          className="flex items-center justify-center w-11 h-11 rounded-xl bg-black/50 backdrop-blur-md border border-white/10 text-white/90 hover:text-red-400 hover:border-red-400/40 hover:bg-red-950/50 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <X className="w-5 h-5" />
         </button>

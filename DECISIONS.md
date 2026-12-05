@@ -1,5 +1,17 @@
 # Project decisions
 
+## Support live camera detection on mobile web
+
+**Date:** 2026-12-05
+**Status:** Accepted
+**Files:** frontend/src/components/layout/LiveDemoLayout.tsx, frontend/src/components/sections/AIClassifierDemo.tsx, frontend/src/components/sections/LiveDemoPanel.tsx, frontend/src/components/sections/CameraFeed.tsx, frontend/messages/
+
+In the context of making the existing live date demo available on phones,
+facing a desktop-only entry and a side panel that automatically closed below 1024px,
+we decided for a mobile bottom camera panel with a visible entry, 44px exit control, focus handoff, and reserved scroll space while retaining the desktop side panel,
+to make camera access and exit usable by touch and keyboard without changing classification or profile rules,
+accepting that the camera occupies part of the phone viewport during live mode.
+
 ## Use optimized audience photos with a conceptual ecosystem illustration
 
 **Date:** 2026-12-05
