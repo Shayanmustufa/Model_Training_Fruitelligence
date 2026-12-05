@@ -85,9 +85,8 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 font-body text-xs text-foreground-dark-muted">
           <p>{t("copyright", { year: new Date().getFullYear() })}</p>
           <div className="flex flex-wrap justify-center items-center gap-6">
-            <a href="#" className="hover:text-secondary-dark focus-ring-custom rounded">{t("privacy")}</a>
-            <a href="#" className="hover:text-secondary-dark focus-ring-custom rounded">{t("terms")}</a>
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-secondary-dark focus-ring-custom rounded">
+            <a href="/privacy" className="hover:text-secondary-dark focus-ring-custom rounded">{t("privacy")}</a>
+            <a href="https://github.com/decryptedsoul/FYP_Fruitelligence" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-secondary-dark focus-ring-custom rounded">
               <Github className="h-4 w-4" aria-hidden="true" /><span>{t("github")}</span>
             </a>
           </div>

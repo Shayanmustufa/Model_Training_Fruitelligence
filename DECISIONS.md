@@ -1,5 +1,65 @@
 # Project decisions
 
+## Use optimized audience photos with a conceptual ecosystem illustration
+
+**Date:** 2026-12-05
+**Status:** Superseded in part by photo-backed cards below; ecosystem illustration remains accepted
+**Files:** frontend/src/components/sections/StakeholderBenefits.tsx, frontend/src/components/ecosystem/Ecosystem.tsx, frontend/public/assets/audiences/, frontend/messages/
+
+In the context of adding the user's five supplied photos to the audience story,
+facing multi-megabyte WebP originals, repeated imagery in an intro collage, and a flow illustration that could imply live tracking,
+we decided for responsive WebP derivatives, a decorative four-photo collage, four audience-specific image rows, and a captioned conceptual figure on the Ecosystem grower workflow,
+to preserve desktop impact and usable mobile reading without transferring the originals,
+accepting additional below-the-fold image requests while relying on lazy loading and browser caching.
+
+## Put audience photos behind their own content cards
+
+**Date:** 2026-12-05
+**Status:** Accepted
+**Files:** frontend/src/components/sections/StakeholderBenefits.tsx
+
+In the context of the user's correction to the audience imagery,
+facing a collage and separate image columns that did not match the requested composition,
+we decided for four photo-backed audience cards with a consistent dark readability overlay and no intro collage,
+to keep each role's description and action directly associated with its image,
+accepting less unobstructed photography in exchange for legible text in both themes.
+
+## Make evaluation journeys explicit without server-side behavioral collection
+
+**Date:** 2026-12-05
+**Status:** Superseded by homepage platform access section below
+**Files:** frontend/src/app/journeys/, frontend/src/components/journeys/, frontend/src/components/layout/, frontend/messages/
+
+In the context of making public and protected page access easier to evaluate,
+facing separate demo/live workflows and an existing consent model limited to health history and marketing,
+we decided for a localized journey guide plus explicit opt-in, tab-local event recording with download and clear controls,
+to make route progress inspectable without sending behavioral data to the server,
+accepting that team-wide aggregate analytics will need a separate consent and retention design before deployment.
+
+## Show platform destinations on the homepage
+
+**Date:** 2026-12-05
+**Status:** Superseded by integrated audience section below
+**Files:** frontend/src/components/sections/PlatformAccess.tsx, frontend/src/app/page.tsx, frontend/messages/
+
+In the context of simplifying evaluation access,
+facing a separate journey page that added navigation and tracking complexity,
+we decided for one localized homepage section describing the ecosystem, demo geofencing, and protected admin access,
+to make destinations discoverable in the main scroll while preserving authentication and preview flags,
+accepting that the site does not collect journey analytics.
+
+## Integrate audience needs and access points in one homepage section
+
+**Date:** 2026-12-05
+**Status:** Accepted
+**Files:** frontend/src/components/sections/StakeholderBenefits.tsx, frontend/src/app/page.tsx, frontend/messages/
+
+In the context of simplifying the homepage after the platform-access addition,
+facing two sections that repeated audience and destination information,
+we decided for one editorial audience section with contextual links to the ecosystem, classifier, grower demos, conditional geofencing preview, and protected admin sign-in,
+to keep the main scroll concise and accessible,
+accepting a denser grower subsection while retaining explicit demo and planned-capability labels.
+
 ## Package the existing three-service deployment
 
 **Date:** 2026-12-04

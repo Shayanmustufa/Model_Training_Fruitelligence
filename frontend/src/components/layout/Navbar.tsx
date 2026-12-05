@@ -27,6 +27,7 @@ const navigationIcons: Record<string, LucideIcon> = {
 
 export default function Navbar({ navLinks }: NavbarProps) {
   const t = useTranslations("navbar");
+  const access = useTranslations("platformAccess");
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -67,7 +68,7 @@ export default function Navbar({ navLinks }: NavbarProps) {
 
   if (isLiveDemo) {
     return (
-      <nav aria-label={t("label")} className="fixed inset-y-0 start-0 z-50 hidden w-20 flex-col items-center gap-5 border-e border-border/20 bg-background-light py-5 shadow-sm lg:flex">
+      <><a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-surface focus:p-3 focus:text-primary">{access("skip")}</a><nav aria-label={t("label")} className="fixed inset-y-0 start-0 z-50 hidden w-20 flex-col items-center gap-5 border-e border-border/20 bg-background-light py-5 shadow-sm lg:flex">
         <a href="#hero" onClick={(event) => handleLinkClick(event, "#hero")} aria-label={t("brand")}
           className="rounded-xl bg-primary/10 p-2.5 text-primary hover:bg-primary/20 focus-ring-custom">
           <Leaf className="h-6 w-6" aria-hidden="true" />
@@ -87,18 +88,18 @@ export default function Navbar({ navLinks }: NavbarProps) {
           <LanguageSwitcher compact />
           <ThemeToggle />
         </div>
-      </nav>
+      </nav></>
     );
   }
 
   return (
-    <nav aria-label={t("label")} className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${scrolled || isOpen
+    <><a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-surface focus:p-3 focus:text-primary">{access("skip")}</a><nav aria-label={t("label")} className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${scrolled || isOpen
       ? "bg-background-light/95 backdrop-blur-md border-b border-border shadow-sm py-3"
       : "bg-background-light/85 backdrop-blur-sm py-5"}`}>
       <Container className="xl:max-w-[1400px]">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <a href="#hero" onClick={(event) => handleLinkClick(event, "#hero")}
-            className="flex shrink-0 items-center gap-1.5 text-primary font-display font-bold text-base md:text-2xl focus-ring-custom rounded-lg">
+            className="flex min-w-0 items-center gap-1.5 text-primary font-display font-bold text-base md:text-2xl focus-ring-custom rounded-lg">
             <span className="hidden sm:block bg-primary/10 p-1.5 rounded-lg"><Leaf className="h-5 w-5" aria-hidden="true" /></span>
             <span>{t("brand")}</span>
           </a>
@@ -109,9 +110,9 @@ export default function Navbar({ navLinks }: NavbarProps) {
               {link.name}
             </a>)}
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
             <AuthNavLink compact />
-            <LanguageSwitcher />
+            <LanguageSwitcher compact />
             <ThemeToggle />
             <button type="button" onClick={() => setIsOpen(!isOpen)} aria-label={isOpen ? t("close") : t("open")}
               aria-expanded={isOpen} aria-controls="mobile-navigation"
@@ -129,6 +130,6 @@ export default function Navbar({ navLinks }: NavbarProps) {
           <AuthNavLink />
         </div>}
       </Container>
-    </nav>
+    </nav></>
   );
 }

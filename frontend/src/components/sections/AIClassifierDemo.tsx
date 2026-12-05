@@ -997,7 +997,7 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
           : "grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch max-w-5xl mx-auto"
         }>
           {/* ── Left Column: Image Upload ─────────────────────────────── */}
-          <div className={`${isLiveDemo ? "" : "lg:col-span-5 "}bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-between shadow-sm`}>
+          <div className={`${isLiveDemo ? "" : "lg:col-span-5 "}bg-surface border border-border rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-between shadow-sm`}>
             <div className="flex flex-col gap-5 sm:gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <h3 className="font-display font-semibold text-lg sm:text-xl text-primary">
@@ -1012,7 +1012,7 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
                       onClick={() => setInputMode("upload")}
                       className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         inputMode === "upload"
-                          ? "bg-white text-primary shadow-sm"
+                          ? "bg-surface text-primary shadow-sm"
                           : "text-foreground-muted hover:text-primary"
                       }`}
                     >
@@ -1023,7 +1023,7 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
                       onClick={() => setInputMode("camera")}
                       className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         inputMode === "camera"
-                          ? "bg-white text-primary shadow-sm"
+                          ? "bg-surface text-primary shadow-sm"
                           : "text-foreground-muted hover:text-primary"
                       }`}
                     >
@@ -1054,7 +1054,7 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
                     className={`relative flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-2xl p-8 sm:p-10 cursor-pointer transition-all duration-300 ${
                       isDragOver
                         ? "border-accent bg-accent/5 scale-[1.02]"
-                        : "border-border/20 bg-background-alt/30 hover:border-primary/30 hover:bg-primary/5"
+                        : "border-border/70 bg-background-alt/50 hover:border-primary/60 hover:bg-primary/5"
                     }`}
                   >
                     <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center border border-primary/15">
@@ -1092,7 +1092,7 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
                   <button
                     onClick={handleRemoveImage}
                     disabled={scanning}
-                    className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm border border-border/20 rounded-full p-1.5 text-foreground-muted hover:text-destructive hover:border-destructive/30 transition-colors cursor-pointer disabled:opacity-50"
+                    className="absolute top-3 right-3 bg-surface/90 backdrop-blur-sm border border-border/60 rounded-full p-1.5 text-foreground-muted hover:text-destructive hover:border-destructive/30 transition-colors cursor-pointer disabled:opacity-50"
                     aria-label="Remove image"
                   >
                     <X className="h-4 w-4" />
@@ -1172,7 +1172,7 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
               >
                 {scanning ? (
                   <>
-                    <Cpu className="h-5 w-5 animate-spin text-white shrink-0" />
+                    <Cpu className="h-5 w-5 animate-spin text-on-primary shrink-0" />
                     <span>{tClass("classifying")}</span>
                   </>
                 ) : (
@@ -1224,21 +1224,21 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
                     : tClass("modelConnecting")}
               </div>
 
-              <p className="font-body text-[10px] text-foreground-muted/60 text-center">
+              <p className="font-body text-[10px] text-foreground-muted text-center">
                 {tClass("modelSpecs")}
               </p>
             </div>
           </div>
 
           {/* ── Right Column: Classification Results ──────────────────── */}
-          <div className={`${isLiveDemo ? "" : "lg:col-span-7 "}bg-white border border-border/10 rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-center shadow-sm relative min-h-[350px]`}>
+          <div className={`${isLiveDemo ? "" : "lg:col-span-7 "}bg-surface border border-border rounded-3xl p-5 sm:p-6 md:p-8 flex flex-col justify-center shadow-sm relative min-h-[350px]`}>
 
             {/* ── Live Demo: result from 500ms classify loop ───────────── */}
             {isLiveDemo && liveResult && (
               <div className="text-center py-4 flex flex-col items-center justify-start gap-1 animate-in fade-in duration-300">
                 <div className="flex items-center gap-2">
                   <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  <span className="font-body text-xs font-semibold text-green-700 uppercase tracking-wider">{tClass("liveResult")}</span>
+                  <span className="font-body text-xs font-semibold text-primary uppercase tracking-wider">{tClass("liveResult")}</span>
                   {isLiveRetrying && (
                     <span className="text-[10px] text-amber-600 font-medium">· {tClass("retrying")}</span>
                   )}

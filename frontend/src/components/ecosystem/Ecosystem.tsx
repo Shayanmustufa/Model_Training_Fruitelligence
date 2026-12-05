@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ArrowLeftRight, Check, Leaf, Users, Trees, ScanL
 import Container from "@/components/layout/Container";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import Asset from "@/components/ui/Asset";
 
 const consumerBenefits = [
   { id: "identify", icon: ScanLine }, { id: "guidance", icon: Heart },
@@ -25,6 +26,7 @@ const body = "text-base leading-relaxed text-foreground-muted";
 
 export default function Ecosystem({ growerAccess, growerPreview }: { growerAccess: boolean; growerPreview: boolean }) {
   const t = useTranslations("ecosystemPage");
+  const images = useTranslations("audienceImages");
   const locale = useLocale();
   const number = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 });
 
@@ -100,6 +102,15 @@ export default function Ecosystem({ growerAccess, growerPreview }: { growerAcces
               </ol>
               <p className="flex items-start gap-3 border-t border-primary/20 pt-5 text-sm leading-relaxed"><Repeat2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />{t("growers.inventoryNote")}</p>
             </div>
+            <figure className="mx-auto mt-10 max-w-5xl">
+              <div className="aspect-video overflow-hidden rounded-2xl bg-background-alt">
+                <Asset src="/assets/audiences/flow-960.webp"
+                  srcSet="/assets/audiences/flow-480.webp 480w, /assets/audiences/flow-960.webp 960w, /assets/audiences/flow-1440.webp 1440w"
+                  sizes="(min-width: 1024px) 960px, 100vw" width={960} height={536}
+                  alt={images("flowAlt")} className="h-full w-full object-cover" />
+              </div>
+              <figcaption className="mt-3 text-sm leading-relaxed text-foreground-muted">{images("flowCaption")}</figcaption>
+            </figure>
           </Container>
         </section>
 

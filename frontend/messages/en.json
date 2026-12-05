@@ -764,6 +764,8 @@
     }
   },
   "audiences": {
+    "growersTitle": "Growers and supply chain",
+    "growersIntro": "Explore sample tools for orchard owners and farmers. These demonstrations are separate from live farm operations.",
     "eyebrow": "Who it helps",
     "title": "From the orchard to everyday choices",
     "intro": "Explore what works today and how the planned platform could help each part of the fruit supply chain.",
@@ -2169,5 +2171,19 @@
       "failed": "Training failed"
     },
     "imageError": "Choose a valid JPEG, PNG or WebP photograph no larger than 2 MiB."
+  },
+  "audienceImages": {
+    "consumerAlt": "Illustrative scene of a shopper holding a date beside a phone camera at a market.",
+    "growerAlt": "Illustrative scene of a farmer using a tablet beside fruit crates in an orchard.",
+    "buyerAlt": "Illustrative scene of a distributor checking crates of fruit in a warehouse.",
+    "adminAlt": "Illustrative scene of an administrator at a desk reviewing a protected dashboard.",
+    "flowAlt": "Concept illustration showing dates moving from a palm and harvest crate through a digital view to a shipping box.",
+    "flowCaption": "Concept illustration of a possible harvest-to-distribution journey, not live shipment tracking."
+  },
+  "platformAccess": {
+    "title": "Explore the platform", "intro": "See how the public experience connects to the grower preview and protected project tools.", "skip": "Skip to main content", "unavailable": "Preview is not enabled here",
+    "ecosystem": { "title": "Ecosystem", "description": "See how fruit identification, guidance and grower workflows fit together. Purchasing and store discovery are still planned.", "action": "Explore the ecosystem" },
+    "geofencing": { "title": "Geofencing operations", "description": "Try a sample orchard map, handoffs and harvest trace. This preview uses demonstration data, not live farm records.", "action": "Open the geofencing preview" },
+    "admin": { "title": "Admin panel", "description": "Authorized administrators can review consented activity and manage project operations. Sign-in and admin permissions are required.", "action": "Go to admin sign-in" }
   }
 }

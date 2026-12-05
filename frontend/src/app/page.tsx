@@ -14,10 +14,10 @@ export default function Home() {
   return (
     <LiveDemoLayout rightPanel={<LiveDemoPanel />}>
       <Navbar />
-      <main className="flex-grow">
+      <main id="main-content" className="flex-grow">
         <HeroSection />
         <ProblemStatement />
-        <StakeholderBenefits />
+        <StakeholderBenefits previewAvailable={(process.env.NODE_ENV === "development" && process.env.OPERATIONS_PREVIEW === "1") || (process.env.NODE_ENV === "production" && process.env.GEOFENCING_PUBLIC_PREVIEW === "1")} />
         <ClassifierStage />
         <FutureScope />
         <ImpactSection />

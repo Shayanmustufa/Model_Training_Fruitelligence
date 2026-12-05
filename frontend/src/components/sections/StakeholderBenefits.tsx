@@ -1,73 +1,80 @@
 "use client";
 
-import { Apple, ArrowRight, MessageCircle, Store, Trees } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import Container from "@/components/layout/Container";
 import SectionWrapper from "@/components/layout/SectionWrapper";
-import { Badge } from "@/components/ui/Badge";
-import { Card, CardTitle } from "@/components/ui/Card";
+import Asset from "@/components/ui/Asset";
 
-const audiences = [
-  { id: "consumers", icon: Apple, status: "availableNow" },
-  { id: "orchardOwners", icon: Trees, status: "interactiveDemonstration" },
-  { id: "farmers", icon: MessageCircle, status: "interactiveDemonstration" },
-  { id: "buyers", icon: Store, status: "plannedCapability" },
-] as const;
+const action = "inline-flex min-h-11 w-fit items-center rounded-lg border border-white/75 bg-black/20 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+const status = "inline-flex w-fit rounded-full border border-white/60 bg-black/35 px-3 py-1 text-xs font-semibold text-white";
+const copy = "max-w-2xl text-sm leading-relaxed text-white sm:text-base";
 
-export default function StakeholderBenefits() {
+const photos = {
+  consumer: { height: 536, position: "object-[62%_center]" },
+  grower: { height: 717, position: "object-[32%_center]" },
+  buyer: { height: 717, position: "object-[33%_center]" },
+  admin: { height: 536, position: "object-[47%_center]" },
+} as const;
+type Photo = keyof typeof photos;
+
+function AudienceCard({ name, children }: { name: Photo; children: ReactNode }) {
+  const photo = photos[name];
+  return <article className="relative isolate flex min-h-[26rem] min-w-0 flex-col justify-end overflow-hidden rounded-2xl bg-background-dark p-6 text-white sm:p-8">
+    <Asset src={`/assets/audiences/${name}-960.webp`}
+      srcSet={`/assets/audiences/${name}-480.webp 480w, /assets/audiences/${name}-960.webp 960w, /assets/audiences/${name}-1440.webp 1440w`}
+      sizes="(min-width: 1024px) 45vw, 100vw" width={960} height={photo.height}
+      alt="" decorative className={`absolute inset-0 h-full w-full object-cover ${photo.position}`} />
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/70" />
+    <div className="relative z-10 flex flex-col gap-4">{children}</div>
+  </article>;
+}
+
+export default function StakeholderBenefits({ previewAvailable }: { previewAvailable: boolean }) {
   const t = useTranslations("audiences");
+  const platform = useTranslations("platformAccess");
 
-  return (
-    <SectionWrapper id="audiences" aria-labelledby="audiences-title" className="bg-background-alt py-20 sm:py-24">
-      <Container>
-        <div className="mx-auto mb-12 max-w-3xl text-center">
-          <p className="mb-4 font-body text-sm font-bold uppercase tracking-widest text-accent-deep">
-            {t("eyebrow")}
-          </p>
-          <h2 id="audiences-title" className="mb-5 font-display text-3xl font-bold text-primary sm:text-4xl">
-            {t("title")}
-          </h2>
-          <p className="font-body text-base leading-relaxed text-foreground-muted">
-            {t("intro")}
-          </p>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {audiences.map(({ id, icon: Icon, status }) => (
-            <Card key={id} className="flex h-full flex-col text-start">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Icon aria-hidden="true" className="h-6 w-6" />
-              </div>
-              <Badge variant={id === "consumers" ? "success" : "outline"} className="mb-4 self-start whitespace-normal leading-relaxed">
-                {t(`status.${status}`)}
-              </Badge>
-              <CardTitle className="mb-3">{t(`${id}.title`)}</CardTitle>
-              <p className="mb-3 font-body text-sm leading-relaxed text-foreground-muted">
-                {t(`${id}.challenge`)}
-              </p>
-              <p className="font-body text-sm leading-relaxed text-foreground">
-                {t(`${id}.benefit`)}
-              </p>
-              {id === "consumers" && (
-                <div className="mt-auto pt-5">
-                  <a href="#classifier" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 font-body text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
-                    {t("tryClassifier")}
-                    <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 rtl:rotate-180" />
-                  </a>
-                </div>
-              )}
-              {(id === "orchardOwners" || id === "farmers") && (
-                <div className="mt-auto pt-5">
-                  <Link href={id === "orchardOwners" ? "/showcase#dashboard" : "/showcase#assistant"} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary px-4 py-2 font-body text-sm font-semibold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
-                    {t(id === "orchardOwners" ? "openDashboard" : "openAssistant")}
-                    <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 rtl:rotate-180" />
-                  </Link>
-                </div>
-              )}
-            </Card>
-          ))}
-        </div>
-      </Container>
-    </SectionWrapper>
-  );
+  return <SectionWrapper id="audiences" aria-labelledby="audiences-title" className="bg-background-alt py-16 sm:py-24">
+    <Container>
+      <div className="max-w-3xl">
+        <h2 id="audiences-title" className="font-display text-3xl font-bold leading-tight text-primary sm:text-4xl">{t("title")}</h2>
+        <p className="mt-4 text-base leading-relaxed text-foreground-muted">{t("intro")}</p>
+        <Link href="/ecosystem" className="btn-secondary mt-5 inline-flex min-h-11 w-fit items-center rounded-lg px-4 focus-ring-custom">{platform("ecosystem.action")}</Link>
+      </div>
+
+      <div className="mt-10 grid gap-5 lg:grid-cols-2 lg:items-stretch">
+        <AudienceCard name="consumer">
+          <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">{t("consumers.title")}</h3>
+          <span className={status}>{t("status.availableNow")}</span>
+          <p className={copy}>{t("consumers.benefit")}</p>
+          <a href="#classifier" className={action}>{t("tryClassifier")}</a>
+        </AudienceCard>
+
+        <AudienceCard name="grower">
+          <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">{t("growersTitle")}</h3>
+          <span className={status}>{t("status.interactiveDemonstration")}</span>
+          <p className={copy}>{t("growersIntro")}</p>
+          <div className="space-y-5">
+            <div><h4 className="font-semibold text-white">{t("orchardOwners.title")}</h4><p className={`${copy} mt-1`}>{t("orchardOwners.benefit")}</p><Link href="/showcase#dashboard" className={`${action} mt-3`}>{t("openDashboard")}</Link></div>
+            <div className="border-t border-white/40 pt-4"><h4 className="font-semibold text-white">{t("farmers.title")}</h4><p className={`${copy} mt-1`}>{t("farmers.benefit")}</p><Link href="/showcase#assistant" className={`${action} mt-3`}>{t("openAssistant")}</Link></div>
+            <div className="border-t border-white/40 pt-4"><h4 className="font-semibold text-white">{platform("geofencing.title")}</h4><p className={`${copy} mt-1`}>{platform("geofencing.description")}</p>
+              {previewAvailable ? <Link href="/operations-preview" className={`${action} mt-3`}>{platform("geofencing.action")}</Link> : <p className="mt-3 text-sm font-semibold text-white">{platform("unavailable")}</p>}</div>
+          </div>
+        </AudienceCard>
+
+        <AudienceCard name="buyer">
+          <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">{t("buyers.title")}</h3>
+          <span className={status}>{t("status.plannedCapability")}</span>
+          <p className={copy}>{t("buyers.benefit")}</p>
+        </AudienceCard>
+
+        <AudienceCard name="admin">
+          <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">{platform("admin.title")}</h3>
+          <p className={copy}>{platform("admin.description")}</p>
+          <Link href="/admin/login" className={action}>{platform("admin.action")}</Link>
+        </AudienceCard>
+      </div>
+    </Container>
+  </SectionWrapper>;
 }
