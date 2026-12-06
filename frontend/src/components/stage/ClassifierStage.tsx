@@ -50,12 +50,24 @@ import Asset from "@/components/ui/Asset";
 import SectionWrapper from "@/components/layout/SectionWrapper";
 import Container from "@/components/layout/Container";
 import AIClassifierDemo from "@/components/sections/AIClassifierDemo";
+import FruitClassifierDemo from "@/components/sections/FruitClassifierDemo";
+import { useLiveDemo } from "@/components/layout/LiveDemoLayout";
+import { useTranslations } from "next-intl";
 import type { StageStatus } from "@/hooks/useStageStatus";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useGSAP } from "@gsap/react";
 
 export default function ClassifierStage() {
+  const t = useTranslations("classifierModes");
+  const { setIsLiveDemo } = useLiveDemo();
+  const [mode, setMode] = useState<"dates" | "fruits">("dates");
   const [status, setStatus] = useState<StageStatus>("idle");
+  function selectMode(next: "dates" | "fruits") {
+    if (next === mode) return;
+    setIsLiveDemo(false);
+    setStatus("idle");
+    setMode(next);
+  }
   const stageRef = useRef<HTMLElement>(null);
 
   // Store all decorative loops so the status effect can pause/resume them
@@ -485,8 +497,11 @@ export default function ClassifierStage() {
 
       {/* ── Stage content ────────────────────────────────────────────────── */}
       <Container className="relative z-10">
-        {/* The existing AIClassifierDemo — untouched logic */}
-        <AIClassifierDemo onStatusChange={setStatus} />
+        <div role="group" aria-label={t("label")} className="mx-auto mb-8 flex w-fit max-w-full flex-wrap gap-2 rounded-xl border border-border bg-surface p-1.5">
+          {(["dates", "fruits"] as const).map(item => <button key={item} type="button" aria-pressed={mode === item} onClick={() => selectMode(item)}
+            className={`min-h-11 rounded-lg px-5 text-sm font-semibold focus-ring-custom ${mode === item ? "bg-primary text-on-primary" : "text-primary hover:bg-primary/10"}`}>{t(item)}</button>)}
+        </div>
+        {mode === "dates" ? <AIClassifierDemo onStatusChange={setStatus} /> : <FruitClassifierDemo />}
       </Container>
     </SectionWrapper>
   );

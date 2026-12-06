@@ -1,5 +1,17 @@
 # Project decisions
 
+## Expose the existing fruit and quality classifier beside dates
+
+**Date:** 2026-12-06
+**Status:** Accepted
+**Files:** frontend/src/components/stage/ClassifierStage.tsx, frontend/src/components/sections/FruitClassifierDemo.tsx, frontend/src/app/api/classify/fruits/route.ts, frontend/messages/
+
+In the context of the FYP homepage showing only date classification despite an available fruit model,
+facing an unmounted fruit UI and a fruit proxy that diverged from the bounded pitching backend-for-frontend contract,
+we decided to keep the FYP inference backend as source of truth, expose a localized Dates/Fruits switch, and route fruit uploads through the bounded server proxy without persisting scans until the fruit UI has an explicit storage-consent choice,
+to make Apple, Banana, and Guava identity and quality results usable without disturbing the date-only live detector,
+accepting that fruit quality is a model prediction and not a food-safety assessment.
+
 ## Consolidate grower showcase into Traceability & Supplies
 
 **Date:** 2026-12-05
