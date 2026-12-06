@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { Camera, CheckCircle2, ImageIcon, Scan, Upload, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import CameraFeed from "./CameraFeed";
+import HealthProfileModal from "./HealthProfileModal";
 import { resizeImageForInference } from "@/lib/resizeForInference";
+import { getFruitRecommendations, type UserProfile, type SingleConditionRecommendation } from "@/lib/healthRecommendations";
+import { classifierTextKeys } from "@/lib/classifierTextKeys";
 
 type FruitResult = {
   variety: string | null;
@@ -17,16 +20,42 @@ type FruitResult = {
   error?: string;
 };
 
-export default function FruitClassifierDemo() {
+export default function FruitClassifierDemo({ profile, onProfileChange }: {
+  profile: (UserProfile & { saved?: boolean }) | null;
+  onProfileChange: (profile: UserProfile & { saved?: boolean }) => void;
+}) {
   const t = useTranslations("fruitDemo");
+  const tClass = useTranslations("ClassifierUI");
+  const tHealth = useTranslations("healthRules");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [input, setInput] = useState<"upload" | "camera">("upload");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<FruitResult | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  const recommendation = result?.is_fruit && result.variety && result.quality?.label !== "Rotten"
+    ? getFruitRecommendations(result.variety, profile) : null;
+
+  function reason(item: SingleConditionRecommendation) {
+    const separator = item.reason.indexOf(" — ");
+    const source = separator < 0 ? "" : item.reason.slice(separator + 3).replace(/\.$/, "");
+    const key = source && classifierTextKeys[source];
+    return key ? tClass(key) : t("guidanceUnavailable");
+  }
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  useEffect(() => {
+    if (profile?.exists) return;
+    let active = true;
+    fetch("/api/profile", { cache: "no-store" })
+      .then(async response => response.ok ? response.json() : null)
+      .then(saved => { if (active && saved?.exists) onProfileChange(saved as UserProfile & { saved?: boolean }); })
+      .catch(() => { /* The fruit classifier remains available without a profile. */ });
+    return () => { active = false; };
+  }, [profile, onProfileChange]);
 
   function selectFile(next: File, suppliedPreview?: string) {
     setFile(next);
@@ -56,6 +85,7 @@ export default function FruitClassifierDemo() {
   }
 
   return <div className="relative py-8 sm:py-12">
+    <HealthProfileModal isOpen={profileOpen} onClose={() => setProfileOpen(false)} onSaved={onProfileChange} mode="fruits" />
     <div className="mx-auto mb-10 max-w-3xl text-center">
       <h2 className="font-display text-3xl font-bold text-primary sm:text-4xl">{t("title")}</h2>
       <p className="mt-3 text-base leading-relaxed text-foreground-muted">{t("intro")}</p>
@@ -82,6 +112,7 @@ export default function FruitClassifierDemo() {
         <button type="button" onClick={classify} disabled={busy || !file} className="btn-primary mt-6 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold focus-ring-custom disabled:cursor-not-allowed disabled:opacity-50">
           <Scan className="size-5" aria-hidden="true" />{t(busy ? "classifying" : "classify")}
         </button>
+        <button type="button" onClick={() => setProfileOpen(true)} disabled={busy} className="mt-3 min-h-11 w-full rounded-xl border border-border bg-background-alt/50 px-4 text-sm font-semibold text-primary hover:bg-primary/10 focus-ring-custom disabled:opacity-50">{t(profile?.exists ? "updateProfile" : "setProfile")}</button>
       </div>
       <div aria-live="polite" className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7 lg:col-span-7">
         <h3 className="font-display text-xl font-semibold text-primary">{t("resultTitle")}</h3>
@@ -91,6 +122,17 @@ export default function FruitClassifierDemo() {
         {result?.is_fruit && result.variety && <div className="mt-6 space-y-6">
           <div className="flex items-start gap-3"><CheckCircle2 className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" /><div><p className="font-display text-2xl font-bold text-primary">{result.variety}</p><p className="text-sm text-foreground-muted">{t("fruitConfidence", { confidence: result.confidence.toFixed(1) })}</p></div></div>
           {result.quality && <div className="rounded-xl bg-background-alt p-4"><p className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">{t("qualityLabel")}</p><p className="mt-1 font-display text-xl font-semibold text-primary">{t(`quality.${result.quality.label}`)}</p><p className="mt-1 text-sm text-foreground-muted">{t("gradeConfidence", { confidence: result.quality.confidence.toFixed(1) })}</p></div>}
+          {result.quality?.label === "Rotten" ? <p role="note" className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm leading-relaxed text-foreground">{tClass("rottenFruitGuidance")}</p>
+            : recommendation && <section aria-label={t("guidanceTitle")} className="space-y-3 rounded-xl border border-border bg-background-alt/50 p-4">
+              <h4 className="font-display text-lg font-semibold text-primary">{t("guidanceTitle")}</h4>
+              {!recommendation.hasProfile ? <p className="text-sm text-foreground-muted">{tClass("addHealthProfilePersonalizedFeedbackFruit")}</p>
+                : recommendation.items.length === 0 ? <p className="text-sm text-foreground-muted">{t("noConcerns")}</p>
+                  : <><p className="text-sm font-semibold text-foreground">{t(`status.${recommendation.overallStatus}`)}</p><ul className="space-y-3">{recommendation.items.map(item => <li key={item.key} className="rounded-lg border border-border bg-surface p-3 text-sm">
+                    <div className="flex flex-wrap items-center gap-2"><span className="font-semibold text-foreground">{tHealth(`${item.key}.label`)}</span><span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">{t(`status.${item.status}`)}</span></div>
+                    <p className="mt-2 leading-relaxed text-foreground-muted">{reason(item)}</p>
+                  </li>)}</ul></>}
+              <p className="text-xs leading-relaxed text-foreground-muted">{t("disclaimer")}</p>
+            </section>}
           {result.all_probabilities && <div><p className="text-sm font-semibold text-primary">{t("probabilities")}</p><dl className="mt-3 space-y-2">{Object.entries(result.all_probabilities).map(([name, probability]) => <div key={name} className="flex justify-between gap-4 text-sm"><dt className="text-foreground-muted">{name}</dt><dd className="font-semibold tabular-nums text-primary">{probability.toFixed(1)}%</dd></div>)}</dl></div>}
         </div>}
       </div>

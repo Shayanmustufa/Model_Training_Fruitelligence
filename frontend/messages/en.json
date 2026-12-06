@@ -1129,6 +1129,7 @@
     "phase3M3": "Publishing AI classification SDK for third-party agricultural inspection agents."
   },
   "healthProfile": {
+    "fruitSubtitle": "Personalises fruit guidance",
     "title": "Health Questionnaire",
     "subtitle": "Personalises AI date recommendations",
     "loading": "Loading questionnaire…",
@@ -2040,6 +2041,8 @@
     "classify": "Classify fruit", "classifying": "Classifying fruit…", "resultTitle": "Classification result", "idle": "Choose or capture a fruit image, then classify it to see the fruit and quality result.",
     "chooseFirst": "Choose or capture a fruit image first.", "tooLarge": "This image is too large to classify. Choose a smaller image.", "failed": "Fruit classification failed. Please try again.", "unsupported": "The model did not recognize an apple, banana, or guava in this image.",
     "fruitConfidence": "Fruit confidence: {confidence}%", "qualityLabel": "Quality result", "gradeConfidence": "Quality confidence: {confidence}%", "probabilities": "Fruit probabilities", "qualityUnavailable": "The quality result is unavailable. Please try again.",
+    "setProfile": "Set health profile", "updateProfile": "Update health profile", "guidanceTitle": "Health considerations", "noConcerns": "No specific concerns selected. This tool cannot assess whether this fruit is safe for you.", "guidanceUnavailable": "Fruit-specific explanation is unavailable.", "disclaimer": "Educational comparison only, not medical advice. Portion size and your care plan matter.",
+    "status": { "beneficial": "May be more favorable", "not_recommended": "Consider portion", "neutral": "No clear preference", "mixed": "Mixed considerations" },
     "quality": { "A_grade": "Grade A", "B_grade": "Grade B", "Rotten": "Rotten" }
   },
   "platformAccess": {

@@ -119,6 +119,73 @@ export const HEALTH_RULES: Record<
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Fruit Condition Rules
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const FRUIT_HEALTH_RULES: Record<
+  keyof Omit<UserProfile, "exists" | "country">,
+  ConditionRule
+> = {
+  diabetes: {
+    label: "Diabetes / Blood-Glucose Management",
+    beneficial: ["Apple", "Guava"],
+    not_recommended: ["Banana"],
+    neutral: [],
+    beneficial_reason:
+      "lower total sugar and carbohydrate profile alongside good fiber content, supporting blood-glucose regulation",
+    avoid_reason:
+      "relatively high carbohydrate and sugar load compared to other fruits — consume with portion control",
+  },
+
+  hypertension: {
+    label: "High Blood Pressure (Hypertension)",
+    beneficial: ["Apple", "Banana", "Guava"],
+    not_recommended: [],
+    neutral: [],
+    beneficial_reason:
+      "provides potassium with negligible sodium, supporting healthy blood pressure regulation",
+    avoid_reason: "",
+  },
+
+  anemia: {
+    label: "Iron-Deficiency Anemia",
+    beneficial: [],
+    not_recommended: ["Apple"],
+    neutral: ["Banana", "Guava"],
+    beneficial_reason: "",
+    avoid_reason:
+      "very low iron content, not a substantial source",
+    neutral_reason:
+      "not a major iron source, but Vitamin C content can help absorb non-heme iron from other foods",
+  },
+
+  constipation: {
+    label: "Constipation / Inadequate Fiber",
+    beneficial: ["Apple", "Guava"],
+    not_recommended: [],
+    neutral: ["Banana"],
+    beneficial_reason:
+      "good dietary fiber content supports healthy digestion and regular bowel movements",
+    avoid_reason: "",
+    neutral_reason:
+      "provides some dietary fiber, but a modest amount relative to higher-fiber fruits",
+  },
+
+  weight_management: {
+    label: "Weight Management",
+    beneficial: ["Guava"],
+    not_recommended: ["Banana"],
+    neutral: ["Apple"],
+    beneficial_reason:
+      "higher dietary fiber content with a moderate calorie and sugar profile can support fullness and healthier energy intake",
+    avoid_reason:
+      "higher calorie and carbohydrate load per 100 g with lower dietary fiber compared with guava",
+    neutral_reason:
+      "moderate calorie and carbohydrate profile with some dietary fiber, making it suitable as a neutral option within the project's decision-support framework",
+  },
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Multi-Condition Recommendation Engine
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -162,6 +229,92 @@ export function getRecommendations(
 
   const items: SingleConditionRecommendation[] = activeKeys.map((key) => {
     const rule = HEALTH_RULES[key];
+
+    if (rule.not_recommended.includes(variety)) {
+      return {
+        key,
+        label: rule.label,
+        status: "not_recommended",
+        reason: `Less favorable for ${rule.label.toLowerCase()} — ${rule.avoid_reason}.`,
+      };
+    }
+
+    if (rule.beneficial.includes(variety)) {
+      return {
+        key,
+        label: rule.label,
+        status: "beneficial",
+        reason: `Recommended for ${rule.label.toLowerCase()} — ${rule.beneficial_reason}.`,
+      };
+    }
+
+    if (rule.neutral.includes(variety) && rule.neutral_reason) {
+      return {
+        key,
+        label: rule.label,
+        status: "neutral",
+        reason: `Neutral for ${rule.label.toLowerCase()} — ${rule.neutral_reason}.`,
+      };
+    }
+
+    return {
+      key,
+      label: rule.label,
+      status: "neutral",
+      reason: `Neutral impact for ${rule.label.toLowerCase()}.`,
+    };
+  });
+
+  // Calculate overall summary status
+  const statuses = items.map((item) => item.status);
+  const allBeneficial = statuses.every((s) => s === "beneficial");
+  const allAvoid = statuses.every((s) => s === "not_recommended");
+  const allNeutral = statuses.every((s) => s === "neutral");
+
+  let overallStatus: RecommendationStatus | "mixed" = "mixed";
+  if (allBeneficial) overallStatus = "beneficial";
+  else if (allAvoid) overallStatus = "not_recommended";
+  else if (allNeutral) overallStatus = "neutral";
+
+  return {
+    hasProfile: true,
+    activeCount: items.length,
+    overallStatus,
+    items,
+  };
+}
+
+/**
+ * Evaluates all active health conditions in the user profile against the classified FRUIT variety.
+ */
+export function getFruitRecommendations(
+  variety: string,
+  profile: UserProfile | null
+): MultiRecommendationResult {
+  if (!profile || !profile.exists) {
+    return {
+      hasProfile: false,
+      activeCount: 0,
+      overallStatus: "neutral",
+      items: [],
+      fallbackMessage: "Add your health profile for personalized feedback on this fruit.",
+    };
+  }
+
+  const activeKeys = CONDITION_KEYS.filter((k) => Boolean(profile[k]));
+
+  if (activeKeys.length === 0) {
+    return {
+      hasProfile: true,
+      activeCount: 0,
+      overallStatus: "neutral",
+      items: [],
+      fallbackMessage: "No specific health concerns selected in your profile. Fruit guidance is general information, not a personal safety assessment.",
+    };
+  }
+
+  const items: SingleConditionRecommendation[] = activeKeys.map((key) => {
+    const rule = FRUIT_HEALTH_RULES[key];
 
     if (rule.not_recommended.includes(variety)) {
       return {

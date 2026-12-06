@@ -53,6 +53,7 @@ import AIClassifierDemo from "@/components/sections/AIClassifierDemo";
 import FruitClassifierDemo from "@/components/sections/FruitClassifierDemo";
 import { useLiveDemo } from "@/components/layout/LiveDemoLayout";
 import { useTranslations } from "next-intl";
+import type { UserProfile } from "@/lib/healthRecommendations";
 import type { StageStatus } from "@/hooks/useStageStatus";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useGSAP } from "@gsap/react";
@@ -61,6 +62,7 @@ export default function ClassifierStage() {
   const t = useTranslations("classifierModes");
   const { setIsLiveDemo } = useLiveDemo();
   const [mode, setMode] = useState<"dates" | "fruits">("dates");
+  const [profile, setProfile] = useState<(UserProfile & { saved?: boolean }) | null>(null);
   const [status, setStatus] = useState<StageStatus>("idle");
   function selectMode(next: "dates" | "fruits") {
     if (next === mode) return;
@@ -501,7 +503,8 @@ export default function ClassifierStage() {
           {(["dates", "fruits"] as const).map(item => <button key={item} type="button" aria-pressed={mode === item} onClick={() => selectMode(item)}
             className={`min-h-11 rounded-lg px-5 text-sm font-semibold focus-ring-custom ${mode === item ? "bg-primary text-on-primary" : "text-primary hover:bg-primary/10"}`}>{t(item)}</button>)}
         </div>
-        {mode === "dates" ? <AIClassifierDemo onStatusChange={setStatus} /> : <FruitClassifierDemo />}
+        {mode === "dates" ? <AIClassifierDemo onStatusChange={setStatus} initialProfile={profile} onProfileChange={setProfile} />
+          : <FruitClassifierDemo profile={profile} onProfileChange={setProfile} />}
       </Container>
     </SectionWrapper>
   );

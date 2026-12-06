@@ -1,5 +1,17 @@
 # Project decisions
 
+## Share one consent-aware profile across date and fruit guidance
+
+**Date:** 2026-12-06
+**Status:** Accepted
+**Files:** frontend/src/lib/healthRecommendations.ts, frontend/src/components/stage/ClassifierStage.tsx, frontend/src/components/sections/AIClassifierDemo.tsx, frontend/src/components/sections/FruitClassifierDemo.tsx, frontend/src/components/sections/HealthProfileModal.tsx, frontend/messages/
+
+In the context of adding the missing fruit recommendation flow,
+facing a separate fruit UI while date and fruit modes use the same five-question health profile,
+we decided to share the profile in memory across modes, reuse the existing questionnaire and pitching fruit rules, and present fruit-specific educational guidance only for non-rotten results,
+to avoid duplicate profile storage and preserve the existing consent boundary,
+accepting that the rules are project decision support rather than clinically validated medical advice.
+
 ## Expose the existing fruit and quality classifier beside dates
 
 **Date:** 2026-12-06

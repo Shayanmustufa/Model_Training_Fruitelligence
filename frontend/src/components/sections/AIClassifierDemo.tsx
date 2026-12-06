@@ -618,7 +618,11 @@ async function classifyWithRetry(
 // Main Component
 // ─────────────────────────────────────────────────────────────────────────────
 
-export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: (status: StageStatus) => void } = {}) {
+export default function AIClassifierDemo({ onStatusChange, initialProfile = null, onProfileChange }: {
+  onStatusChange?: (status: StageStatus) => void;
+  initialProfile?: (UserProfile & { saved?: boolean }) | null;
+  onProfileChange?: (profile: UserProfile & { saved?: boolean }) => void;
+} = {}) {
   const tClass = useTranslations("classifier");
   const tVar = useTranslations("varieties");
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -637,8 +641,8 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
   const [isNonDate, setIsNonDate] = useState<boolean>(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [preserveLiveConfirmation, setPreserveLiveConfirmation] = useState(false);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [scanStorageEnabled, setScanStorageEnabled] = useState(false);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(initialProfile);
+  const [scanStorageEnabled, setScanStorageEnabled] = useState(initialProfile?.saved === true);
   const [showProfileWarning, setShowProfileWarning] = useState(false);
   const [recommendation, setRecommendation] = useState<MultiRecommendationResult | null>(null);
   const [backendStatus, markBackendReady] = useBackendStatus();
@@ -717,6 +721,7 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
   // ── File handling ────────────────────────────────────────────────────────
 
   useEffect(() => {
+    if (initialProfile?.exists) return;
     let active = true;
     const choiceRevision = profileChoiceRevisionRef.current;
     fetch("/api/profile", { cache: "no-store" })
@@ -725,10 +730,11 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
         if (!active || choiceRevision !== profileChoiceRevisionRef.current || !profile?.exists) return;
         setUserProfile(profile as UserProfile);
         setScanStorageEnabled(profile.saved === true);
+        onProfileChange?.(profile as UserProfile & { saved?: boolean });
       })
       .catch(() => { /* The questionnaire remains available when the network is offline. */ });
     return () => { active = false; };
-  }, []);
+  }, [initialProfile, onProfileChange]);
 
   const handleFile = useCallback((file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -960,6 +966,7 @@ export default function AIClassifierDemo({ onStatusChange }: { onStatusChange?: 
           savedLiveProfileRef.current = pendingLiveEntryRef.current;
           setUserProfile(profile);
           setScanStorageEnabled(profile.saved === true);
+          onProfileChange?.(profile);
           setShowProfileWarning(false);
           if (classifiedResult) {
             const rec = getRecommendations(classifiedResult.name, profile);

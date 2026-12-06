@@ -72,6 +72,7 @@ interface HealthProfileModalProps {
   onClose: () => void;
   onSaved: (profile: UserProfile & { saved?: boolean }) => void;
   preserveSaveConfirmation?: boolean;
+  mode?: "dates" | "fruits";
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -82,6 +83,7 @@ export default function HealthProfileModal({
   onClose,
   onSaved,
   preserveSaveConfirmation = false,
+  mode = "dates",
 }: HealthProfileModalProps) {
   const t = useTranslations("healthProfile");
   const auth = useTranslations("auth");
@@ -217,7 +219,7 @@ export default function HealthProfileModal({
             </div>
             <div>
               <h2 className="font-display font-bold text-lg text-primary">{t("title")}</h2>
-              <p className="font-body text-xs text-foreground-muted">{t("subtitle")}</p>
+              <p className="font-body text-xs text-foreground-muted">{t(mode === "fruits" ? "fruitSubtitle" : "subtitle")}</p>
             </div>
           </div>
           <button

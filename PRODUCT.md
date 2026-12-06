@@ -20,7 +20,7 @@ The product combines date variety identification, fruit identity and quality cla
 
 ## Operating Context
 
-The application runs as a Next.js frontend with a FastAPI inference backend. The public classifier offers date-variety and Apple/Banana/Guava identity-and-quality modes; continuous camera detection remains date-only. Public pages are used on phones and desktop browsers; live detection is available on supported camera layouts. The public Traceability & Supplies preview uses browser-local sample data in production. Consented visitor records and authenticated site operations use the existing Neon database.
+The application runs as a Next.js frontend with a FastAPI inference backend. The public classifier offers date-variety and Apple/Banana/Guava identity-and-quality modes with a shared, consent-aware health profile; continuous camera detection remains date-only. Public pages are used on phones and desktop browsers; live detection is available on supported camera layouts. The public Traceability & Supplies preview uses browser-local sample data in production. Consented visitor records and authenticated site operations use the existing Neon database.
 
 ## Capabilities and Constraints
 
