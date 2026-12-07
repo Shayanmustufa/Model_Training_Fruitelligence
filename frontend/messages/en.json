@@ -56,7 +56,7 @@
     "sampleSimulation": "Sample simulation between the orchard and warehouse. No tracked GPS positions are shown.",
     "editTreatments": "Edit reported treatments",
     "actualTreatments": "Active substances used on this harvest",
-    "title": "Traceability & Supplies",
+    "title": "Geofencing Traceability and supplies",
     "subtitle": "Explore orchard activity, available supplies, and shipment traces.",
     "dashboard": "Orchard dashboard",
     "assistant": "Farmer assistant",
@@ -968,10 +968,10 @@
       "tracking": "Location-based batch tracking"
     },
     "closing": {
-      "preview": "Open Traceability & Supplies",
+      "preview": "Open Geofencing Traceability and supplies",
       "workspace": "Grower workspace",
       "title": "Explore the beginning of the ecosystem.",
-      "description": "Try fruit identification and explore the sample traceability and supplies workspace.",
+      "description": "Try fruit identification and explore the sample Geofencing Traceability and supplies workspace.",
       "classifier": "Try fruit identification"
     },
     "footerNote": "Fruitelligence — connecting informed choices with grower opportunity."
@@ -2032,7 +2032,7 @@
   "supplyViews": {
     "dashboardTitle": "Orchard dashboard", "previewNotice": "Sample orchard records in this preview. No live inventory is shown.", "liveNotice": "Authorized site records. Grades appear only when recorded.",
     "stock": "Recorded stock", "batches": "Records", "attention": "Needs attention", "search": "Search records", "fruitFilter": "Fruit", "gradeFilter": "Grade", "gradeDistribution": "Recorded grade distribution", "all": "All", "details": "Record details", "close": "Close", "empty": "No matching records yet.", "stage": "Stage", "location": "Location", "grade": "Recorded grade",
-    "assistantTitle": "Farmer assistant", "assistantPreviewNotice": "Guided, scripted answers from this preview's sample records. No AI chat or microphone is used.", "assistantLiveNotice": "Guided, scripted answers from this authorized site's records. No AI chat or microphone is used.", "assistantWelcome": "Choose a question below or ask about stock, harvest, or attention.", "conversation": "Assistant conversation", "user": "You", "assistant": "Assistant", "stockQuestion": "What is in stock?", "attentionQuestion": "What needs attention?", "harvestQuestion": "Which harvest records are here?", "stockAnswer": "The current records show {count} kg of recorded stock.", "attentionAnswer": "Items needing attention: {count}.", "harvestAnswer": "Harvest records: {count}. First references: {ids}.", "noHarvest": "No harvest records yet.", "unsupported": "I can only answer about stock, harvest records, and items needing attention. Choose one of the suggested questions.", "ask": "Ask a question", "send": "Send", "opening": "Opening Traceability & Supplies…"
+    "assistantTitle": "Farmer assistant", "assistantPreviewNotice": "Guided, scripted answers from this preview's sample records. No AI chat or microphone is used.", "assistantLiveNotice": "Guided, scripted answers from this authorized site's records. No AI chat or microphone is used.", "assistantWelcome": "Choose a question below or ask about stock, harvest, or attention.", "conversation": "Assistant conversation", "user": "You", "assistant": "Assistant", "stockQuestion": "What is in stock?", "attentionQuestion": "What needs attention?", "harvestQuestion": "Which harvest records are here?", "stockAnswer": "The current records show {count} kg of recorded stock.", "attentionAnswer": "Items needing attention: {count}.", "harvestAnswer": "Harvest records: {count}. First references: {ids}.", "noHarvest": "No harvest records yet.", "unsupported": "I can only answer about stock, harvest records, and items needing attention. Choose one of the suggested questions.", "ask": "Ask a question", "send": "Send", "opening": "Opening Geofencing Traceability and supplies…"
   },
   "classifierModes": { "label": "Choose classifier", "dates": "Date varieties", "fruits": "Other fruits" },
   "fruitDemo": {
@@ -2048,7 +2048,7 @@
   "platformAccess": {
     "title": "Explore the platform", "intro": "See how the public experience connects to the grower preview and protected project tools.", "skip": "Skip to main content", "unavailable": "Preview is not enabled here",
     "ecosystem": { "title": "Ecosystem", "description": "See how fruit identification, guidance and grower workflows fit together. Purchasing and store discovery are still planned.", "action": "Explore the ecosystem" },
-    "geofencing": { "title": "Traceability & Supplies", "description": "Explore orchard records, stock, handoffs, and shipment traces. The public preview uses sample data.", "action": "Open Traceability & Supplies" },
+    "geofencing": { "title": "Geofencing Traceability and supplies", "description": "Explore orchard records, stock, handoffs, and shipment traces. The public preview uses sample data.", "action": "Open Geofencing Traceability and supplies" },
     "admin": { "title": "Admin panel", "description": "Authorized administrators can review consented activity and manage project operations. Sign-in and admin permissions are required.", "action": "Go to admin sign-in" }
   }
 }

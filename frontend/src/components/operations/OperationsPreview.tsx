@@ -325,7 +325,7 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
       <ThemeToggle />
     </div>
     <header className={styles.hero}>
-      <p className={styles.kicker}>{live ? "Fruitelligence · Traceability & Supplies" : "Fruitelligence · Local preview"}</p>
+      <p className={styles.kicker}>{live ? "Fruitelligence · Geofencing Traceability and supplies" : "Fruitelligence · Local preview"}</p>
       <h1>{live?.name ?? "Farm operations"}</h1>
       {live ? <p><a href={workforce ? "/operations" : "/admin/operations"}>Change site</a> · Revision {revision} · Roles {live.roles.join(", ")}</p> : <>
       <p>Synthetic Ajwa records for manual testing. Changes stay in this browser.</p>
@@ -343,7 +343,7 @@ export default function OperationsPreview({ live, workforce = false }: { live?: 
       </label>
       </>}
     </header>
-    <nav className={styles.nav} aria-label="Traceability and supplies workflows">
+    <nav className={styles.nav} aria-label="Geofencing Traceability and supplies workflows">
       {modules.filter(name => !["Trace and recall", "Audit"].includes(name) && (name !== "Dashboard" || currentRoles.includes("supervisor")) && (name !== "Assistant" || currentRoles.includes("farmer"))).map(name => <button type="button" key={name} aria-pressed={module === name} onClick={() => setModule(name)}>{name}</button>)}
       {showAudit && <details><summary>Settings</summary>
         <button type="button" onClick={() => setModule("Audit")}>Audit</button>
